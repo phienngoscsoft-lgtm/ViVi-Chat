@@ -1890,6 +1890,32 @@ còn đổ chuông trước khi hiển thị UI từ push (chống chuông ma). 
 (403); id không tồn tại → 404. Contract:
 [specs/018-call-background-ring/contracts/call-push.md](../specs/018-call-background-ring/contracts/call-push.md).
 
+### GET `/api/calls/history?limit=&cursor=` — lịch sử cuộc gọi (feature 046)
+
+Tab "Cuộc gọi" kiểu Viber: mọi cuộc gọi **đã kết thúc** mà người đang đăng nhập được
+mời hoặc tham gia, gom từ mọi hội thoại, mới nhất lên đầu. Cuộc gọi trước mốc
+"xoá lịch sử" của hội thoại bị ẩn (cùng quy tắc với tin nhắn). `limit` mặc định 30,
+tối đa 100.
+
+```json
+{
+  "items": [{
+    "callId": "call_01J…", "conversationId": "c_…", "conversationType": "dm",
+    "title": "Bob", "peerUserId": "u_bob", "mediaType": "audio",
+    "direction": "OUTGOING", "result": "ANSWERED",
+    "startedAt": "2026-12-01T08:00:00Z", "durationSeconds": 95
+  }],
+  "nextCursor": "MjAyNi0xMi0wMVQw…"
+}
+```
+
+- `title`: tên người kia (DM) hoặc tên nhóm (null nếu nhóm chưa đặt tên); `peerUserId` null với nhóm.
+- `direction`: `OUTGOING` (mình gọi) | `INCOMING`.
+- `result` theo góc nhìn người xem: `ANSWERED`, `MISSED` (gọi đến không nghe),
+  `DECLINED` (gọi đến bấm từ chối), `NOT_ANSWERED` (gọi đi không ai nghe), `CANCELLED` (gọi đi tự huỷ).
+- `durationSeconds` chỉ có khi `ANSWERED`.
+- `nextCursor` null khi hết; trang sau gửi lại nguyên giá trị. Con trỏ hỏng → 400 `INVALID_CURSOR`.
+
 ### POST `/api/livekit/webhook` — LiveKit gọi vào (không dùng app JWT)
 
 Xác thực JWT HS256 (API secret) + claim `sha256(body)`. Idempotent.
