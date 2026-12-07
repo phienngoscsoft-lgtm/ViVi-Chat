@@ -11,6 +11,12 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: chat
     password: chat
+    # Spring giữ cache mỗi cấu hình context test (LDAP giả lập, chính sách 2FA, mock
+    # storage…), mỗi context một pool. Pool mặc định 10 kết nối × hơn chục context
+    # vượt max_connections=100 của Postgres dev ("too many clients") → nhiều IT đỏ giả.
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
   jpa:
     hibernate:
       ddl-auto: validate
