@@ -3377,5 +3377,9 @@
   "formatColorBlue": "Blue",
   "formatColorPurple": "Purple",
   "formatHintWithShortcut": "Press {shortcut} to format your message",
-  "formatTooLarge": "This message has too much formatting"
+  "formatTooLarge": "This message has too much formatting",
+  "errLdapUnavailable": "Can't reach your company's sign-in server. Please try again later.",
+  "errLdapAccessDenied": "Your account hasn't been granted access to this app. Please contact your administrator.",
+  "errPasswordManagedByLdap": "This account's password is managed by your company's system. Please change it there.",
+  "authSourceLdapBadge": "LDAP"
 }

@@ -40,7 +40,12 @@ class AuthServiceTest {
         // Hiệu lực thật của việc thu hồi phiên được kiểm ở AccountStatusEnforcementFilterTest
         // và AdminUserManagementIT; ở đây chỉ cần nó không ném.
         sessionRevoker = org.mockito.Mockito.mock(SessionRevoker.class);
-        service = new AuthService(repo, hasher, jwt, avatarProps, refreshTokenRepo, licenseSeatGuard, sessionRevoker);
+        // LDAP tắt: các test ở đây chỉ phủ luồng mật khẩu nội bộ (LDAP có LdapLoginIT riêng).
+        var ldapDisabled = new com.example.chat.auth.ldap.LdapProperties(false, null, false, null, null,
+                null, null, null, null, null, null, null, null, null, null);
+        var ldapLoginService = org.mockito.Mockito.mock(com.example.chat.auth.ldap.LdapLoginService.class);
+        service = new AuthService(repo, hasher, jwt, avatarProps, refreshTokenRepo, licenseSeatGuard, sessionRevoker,
+                ldapDisabled, ldapLoginService);
     }
 
     @Test

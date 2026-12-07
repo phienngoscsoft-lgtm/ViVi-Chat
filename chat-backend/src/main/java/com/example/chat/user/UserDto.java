@@ -10,6 +10,7 @@ import com.example.chat.avatar.AvatarTrashEntity;
  * <p>Feature 015: thêm field {@code avatar} là {@link AvatarDto} (4 size URL).
  * {@code null} khi user chưa có avatar — client render fallback chữ cái.
  * V82: thêm {@code cover} (ảnh bìa hồ sơ), {@code null} khi chưa đặt.
+ * V83: thêm {@code authSource} để client ẩn thao tác mật khẩu với tài khoản LDAP.
  * KHÔNG bao giờ trả {@code passwordHash}.
  */
 public record UserDto(
@@ -23,7 +24,8 @@ public record UserDto(
         String workEmail,
         UserRole role,
         boolean active,
-        boolean mustChangePassword
+        boolean mustChangePassword,
+        AuthSource authSource
 ) {
 
     /** Map từ domain {@link User} sang DTO. {@code publicBaseUrl} là prefix MinIO/CDN. */
@@ -40,7 +42,8 @@ public record UserDto(
                 u.workEmail(),
                 u.role(),
                 u.isActive(),
-                u.mustChangePassword()
+                u.mustChangePassword(),
+                u.authSource()
         );
     }
 }

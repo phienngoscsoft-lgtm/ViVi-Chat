@@ -47,4 +47,9 @@ public class ApiException extends RuntimeException {
     public static ApiException notFound(String code, String message) {
         return new ApiException(HttpStatus.NOT_FOUND, code, message);
     }
+
+    /** Phụ thuộc bên ngoài (vd máy chủ LDAP) không phục vụ được — lỗi hạ tầng, không phải của người dùng. */
+    public static ApiException serviceUnavailable(String code, String message) {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, code, message);
+    }
 }

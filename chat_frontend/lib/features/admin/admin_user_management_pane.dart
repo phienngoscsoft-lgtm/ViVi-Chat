@@ -551,6 +551,7 @@ class _AdminUserManagementPaneState
             ),
           ),
           if (user.isAdmin) ...[const SizedBox(width: 6), _adminBadge],
+          if (user.isLdapAccount) ...[const SizedBox(width: 6), _ldapBadge],
           if (locked) ...[const SizedBox(width: 6), _lockedBadge],
         ],
       ),
@@ -598,6 +599,10 @@ class _AdminUserManagementPaneState
                       if (user.isAdmin) ...[
                         const SizedBox(width: 6),
                         _adminBadge,
+                      ],
+                      if (user.isLdapAccount) ...[
+                        const SizedBox(width: 6),
+                        _ldapBadge,
                       ],
                     ],
                   ),
@@ -658,11 +663,13 @@ class _AdminUserManagementPaneState
             ),
             onSelected: (action) => _handleRowAction(action, user),
             itemBuilder: (context) => [
-              PopupMenuItem(
-                value: _RowAction.resetPassword,
-                enabled: user.active,
-                child: Text(AppLocalizations.of(context)!.adminResetPassword),
-              ),
+              // Mật khẩu tài khoản LDAP thuộc hệ thống của công ty (feature 041).
+              if (!user.isLdapAccount)
+                PopupMenuItem(
+                  value: _RowAction.resetPassword,
+                  enabled: user.active,
+                  child: Text(AppLocalizations.of(context)!.adminResetPassword),
+                ),
               PopupMenuItem(
                 value: user.isAdmin
                     ? _RowAction.revokeAdmin
@@ -941,6 +948,13 @@ const _adminBadge = _Badge(
   text: 'Admin',
   color: AppColors.brandBlue,
   background: AppColors.brandBlueSoft,
+);
+
+/// Tài khoản đăng nhập bằng danh bạ công ty (feature 041).
+_Badge get _ldapBadge => _Badge(
+  text: currentL10n().authSourceLdapBadge,
+  color: AppColors.textSecondary,
+  background: AppColors.paneAltBg,
 );
 
 _Badge get _lockedBadge => _Badge(

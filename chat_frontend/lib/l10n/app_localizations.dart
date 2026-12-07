@@ -9271,6 +9271,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tin nhắn có quá nhiều định dạng'**
   String get formatTooLarge;
+
+  /// No description provided for @errLdapUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được máy chủ xác thực của công ty. Vui lòng thử lại sau.'**
+  String get errLdapUnavailable;
+
+  /// No description provided for @errLdapAccessDenied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản của bạn chưa được cấp quyền dùng ứng dụng. Vui lòng liên hệ quản trị viên.'**
+  String get errLdapAccessDenied;
+
+  /// No description provided for @errPasswordManagedByLdap.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu tài khoản này do hệ thống của công ty quản lý. Vui lòng đổi mật khẩu ở đó.'**
+  String get errPasswordManagedByLdap;
+
+  /// No description provided for @authSourceLdapBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'LDAP'**
+  String get authSourceLdapBadge;
 }
 
 class _AppLocalizationsDelegate

@@ -3417,5 +3417,9 @@
       }
     }
   },
-  "formatTooLarge": "Tin nhắn có quá nhiều định dạng"
+  "formatTooLarge": "Tin nhắn có quá nhiều định dạng",
+  "errLdapUnavailable": "Không kết nối được máy chủ xác thực của công ty. Vui lòng thử lại sau.",
+  "errLdapAccessDenied": "Tài khoản của bạn chưa được cấp quyền dùng ứng dụng. Vui lòng liên hệ quản trị viên.",
+  "errPasswordManagedByLdap": "Mật khẩu tài khoản này do hệ thống của công ty quản lý. Vui lòng đổi mật khẩu ở đó.",
+  "authSourceLdapBadge": "LDAP"
 }

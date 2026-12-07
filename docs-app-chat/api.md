@@ -87,6 +87,12 @@ Response 200: cùng shape như `/register`.
 Lỗi:
 - `401 UNAUTHENTICATED` với CÙNG message `"Invalid credentials"` cho cả 2 trường hợp "user không tồn tại" và "password sai" (chống user enumeration).
 - `403 ACCOUNT_DEACTIVATED` khi mật khẩu ĐÚNG nhưng tài khoản đã bị admin khoá. Chỉ kiểm tra sau khi xác thực mật khẩu nên không lộ trạng thái tài khoản cho người dò. `POST /api/auth/refresh` trả cùng mã lỗi này.
+- `403 LDAP_ACCESS_DENIED` (feature 041) — đúng mật khẩu domain nhưng không thuộc `app.auth.ldap.allowed-group-dn`.
+- `503 LDAP_UNAVAILABLE` (feature 041) — không liên lạc được máy chủ danh bạ, hết thời gian chờ, hoặc tài khoản dịch vụ bị từ chối.
+
+#### Đăng nhập bằng LDAP / Active Directory (feature 041)
+
+Khi `app.auth.ldap.enabled=true`, tên chưa có tài khoản hoặc tài khoản nguồn `LDAP` được xác thực bằng danh bạ công ty (tìm bằng tài khoản dịch vụ → bind bằng DN người dùng). Lần đầu thành công tự tạo tài khoản `authSource: "LDAP"` với tên hiển thị / email / phòng ban / chức danh từ danh bạ; các lần sau không ghi đè hồ sơ. Tài khoản `LOCAL` (vd admin) **luôn** dùng mật khẩu nội bộ, kể cả khi danh bạ hỏng hoặc có người trùng tên trong danh bạ. Sai mật khẩu, tên không tồn tại, mật khẩu rỗng, tên khớp nhiều người đều trả cùng `401 "Invalid credentials"`. Cấu hình: [ldap-login.md](ldap-login.md).
 
 #### Giới hạn số thiết bị đăng nhập cùng lúc
 
@@ -118,7 +124,7 @@ Response 200:
 }
 ```
 
-`role` (`USER` | `ADMIN`), `active` và `mustChangePassword` có mặt ở mọi response mang shape `UserDto`. Client dùng `role` để quyết định có hiện màn quản trị hay không — nhưng đó chỉ là lớp hiển thị, backend vẫn kiểm tra quyền trên từng request.
+`role` (`USER` | `ADMIN`), `active`, `mustChangePassword` và `authSource` (`LOCAL` | `LDAP`, feature 041) có mặt ở mọi response mang shape `UserDto`. Client ẩn mọi thao tác đổi/đặt lại mật khẩu khi `authSource = LDAP`. Client dùng `role` để quyết định có hiện màn quản trị hay không — nhưng đó chỉ là lớp hiển thị, backend vẫn kiểm tra quyền trên từng request.
 
 Lỗi: `401 UNAUTHENTICATED` (thiếu/sai/hết hạn token).
 
@@ -531,6 +537,8 @@ Response 200:
 `temporaryPassword` là lần **duy nhất** chuỗi này xuất hiện — server chỉ giữ hash. Gọi lại sẽ sinh mật khẩu khác.
 
 Admin cũng có thể tự gõ mật khẩu qua `PUT /api/users/{userId}`; đường nào cũng bật cờ buộc đổi, vì mật khẩu admin biết thì không được phép sống lâu.
+
+**Tài khoản LDAP (feature 041):** mọi đường đặt mật khẩu — `reset-password`, `PUT /api/users/{id}` có `password`, `reactivate` có `password`, và `PUT /api/auth/change-password` của chính chủ — trả `400 PASSWORD_MANAGED_BY_LDAP` và không ghi gì. Mở khoá không kèm mật khẩu vẫn được.
 
 ### Buộc đổi mật khẩu ở lần đăng nhập kế tiếp
 

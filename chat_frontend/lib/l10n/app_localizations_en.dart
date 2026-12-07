@@ -5321,4 +5321,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get formatTooLarge => 'This message has too much formatting';
+
+  @override
+  String get errLdapUnavailable =>
+      'Can\'t reach your company\'s sign-in server. Please try again later.';
+
+  @override
+  String get errLdapAccessDenied =>
+      'Your account hasn\'t been granted access to this app. Please contact your administrator.';
+
+  @override
+  String get errPasswordManagedByLdap =>
+      'This account\'s password is managed by your company\'s system. Please change it there.';
+
+  @override
+  String get authSourceLdapBadge => 'LDAP';
 }

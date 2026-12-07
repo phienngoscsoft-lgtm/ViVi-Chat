@@ -50,6 +50,30 @@ public class UserRepository {
         }
     }
 
+    /**
+     * Tạo tài khoản nguồn {@link AuthSource#LDAP} ở lần đăng nhập danh bạ đầu tiên (feature 041).
+     *
+     * @param unusablePasswordHash giá trị không phải BCrypt — tài khoản không bao giờ đăng nhập
+     *                             được bằng mật khẩu nội bộ
+     * @throws UsernameTakenException một tài khoản cùng tên (không phân biệt hoa thường) vừa được tạo
+     */
+    public User saveLdapUser(String username, String unusablePasswordHash, String displayName,
+                             String department, String jobTitle, String workEmail) {
+        var id = "u_" + UlidCreator.nextUlid();
+        var entity = UserEntity.newLdapUser(id, username, unusablePasswordHash, displayName, Instant.now());
+        entity.setDepartment(department);
+        entity.setJobTitle(jobTitle);
+        entity.setWorkEmail(workEmail);
+        try {
+            return jpa.saveAndFlush(entity).toDomain();
+        } catch (DataIntegrityViolationException e) {
+            if (violatesUsernameUniqueness(e)) {
+                throw new UsernameTakenException(username, e);
+            }
+            throw e;
+        }
+    }
+
     private static boolean violatesUsernameUniqueness(DataIntegrityViolationException e) {
         return e.getCause() instanceof ConstraintViolationException violation
                 && USERNAME_UNIQUE_CONSTRAINTS.contains(violation.getConstraintName());

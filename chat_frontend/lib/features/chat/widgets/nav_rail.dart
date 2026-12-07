@@ -338,27 +338,29 @@ class _UserAvatarButton extends ConsumerWidget {
             ],
           ),
         ),
-        PopupMenuItem<_ProfileMenuAction>(
-          value: _ProfileMenuAction.changePassword,
-          height: 40,
-          child: Row(
-            children: [
-              const Icon(
-                Icons.lock_outline,
-                size: 18,
-                color: AppColors.textPrimary,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                l10n.changePassword,
-                style: const TextStyle(
-                  fontSize: 14,
+        // Tài khoản LDAP đổi mật khẩu ở hệ thống của công ty (feature 041).
+        if (!user.isLdapAccount)
+          PopupMenuItem<_ProfileMenuAction>(
+            value: _ProfileMenuAction.changePassword,
+            height: 40,
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.lock_outline,
+                  size: 18,
                   color: AppColors.textPrimary,
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Text(
+                  l10n.changePassword,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
         const PopupMenuDivider(height: 1),
         PopupMenuItem<_ProfileMenuAction>(
           value: _ProfileMenuAction.logout,

@@ -13,9 +13,22 @@ enum UserRole {
   String toJson() => this == UserRole.admin ? 'ADMIN' : 'USER';
 }
 
+/// Nơi giữ mật khẩu của tài khoản (V83, feature 041). Giá trị lạ hoặc thiếu
+/// (backend cũ) được coi như [local] — chỉ dùng để ẩn/hiện thao tác mật khẩu.
+enum AuthSource {
+  local,
+  ldap;
+
+  static AuthSource fromJson(Object? raw) =>
+      raw == 'LDAP' ? AuthSource.ldap : AuthSource.local;
+
+  String toJson() => this == AuthSource.ldap ? 'LDAP' : 'LOCAL';
+}
+
 /// User entity public-facing. Feature 015: bổ sung field [avatar].
 /// V62: bổ sung [role] và [active] (tài khoản bị admin khoá thì `active = false`).
 /// V82: bổ sung [cover] — ảnh bìa hồ sơ.
+/// V83: bổ sung [authSource] — tài khoản LDAP không đổi/đặt lại mật khẩu trong app.
 class AppUser {
   final String id;
   final String username;
@@ -33,6 +46,8 @@ class AppUser {
   /// hiển thị.
   final bool mustChangePassword;
 
+  final AuthSource authSource;
+
   const AppUser({
     required this.id,
     required this.username,
@@ -45,9 +60,13 @@ class AppUser {
     this.role = UserRole.user,
     this.active = true,
     this.mustChangePassword = false,
+    this.authSource = AuthSource.local,
   });
 
   bool get isAdmin => role == UserRole.admin;
+
+  /// Mật khẩu do danh bạ công ty quản lý — ẩn mọi thao tác đổi/đặt lại mật khẩu.
+  bool get isLdapAccount => authSource == AuthSource.ldap;
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
     id: json['id'] as String,
@@ -61,6 +80,7 @@ class AppUser {
     role: UserRole.fromJson(json['role']),
     active: json['active'] as bool? ?? true,
     mustChangePassword: json['mustChangePassword'] as bool? ?? false,
+    authSource: AuthSource.fromJson(json['authSource']),
   );
 
   AppUser copyWith({
@@ -87,6 +107,7 @@ class AppUser {
     role: role ?? this.role,
     active: active ?? this.active,
     mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+    authSource: authSource,
   );
 
   Map<String, dynamic> toJson() => {
@@ -101,5 +122,6 @@ class AppUser {
     'role': role.toJson(),
     'active': active,
     'mustChangePassword': mustChangePassword,
+    'authSource': authSource.toJson(),
   };
 }

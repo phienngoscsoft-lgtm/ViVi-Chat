@@ -53,6 +53,16 @@ String friendlyErrorMessage(Object? error, {String? fallback}) {
 
 String _messageForApi(ApiException error, String fallback) {
   final l10n = currentL10n();
+  // Mã nghiệp vụ được ưu tiên hơn status: 503 LDAP_UNAVAILABLE phải nói "máy chủ
+  // xác thực của công ty", không phải "lỗi máy chủ" chung (feature 041).
+  switch (error.code) {
+    case ldapUnavailableErrorCode:
+      return l10n.errLdapUnavailable;
+    case ldapAccessDeniedErrorCode:
+      return l10n.errLdapAccessDenied;
+    case passwordManagedByLdapErrorCode:
+      return l10n.errPasswordManagedByLdap;
+  }
   switch (error.status) {
     case 401:
       return l10n.errSessionExpired;

@@ -95,6 +95,11 @@ public class UserEntity {
     @Column(name = "sessions_revoked_reason", length = 32)
     private SessionRevocationReason sessionsRevokedReason;
 
+    // V83 — nguồn xác thực (feature 041). Không có setter: tài khoản không chuyển nguồn.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_source", nullable = false, length = 16)
+    private AuthSource authSource = AuthSource.LOCAL;
+
     protected UserEntity() {}
 
     public UserEntity(String id, String username, String passwordHash, String displayName, Instant createdAt) {
@@ -106,12 +111,21 @@ public class UserEntity {
         this.role = UserRole.USER;
     }
 
+    /** Tài khoản tạo từ danh bạ công ty ở lần đăng nhập LDAP đầu tiên. */
+    public static UserEntity newLdapUser(String id, String username, String unusablePasswordHash,
+                                         String displayName, Instant createdAt) {
+        var entity = new UserEntity(id, username, unusablePasswordHash, displayName, createdAt);
+        entity.authSource = AuthSource.LDAP;
+        return entity;
+    }
+
     public User toDomain() {
         return new User(id, username, passwordHash, displayName, createdAt,
                 avatarBaseKey, avatarMime,
                 department, jobTitle, workEmail,
                 role == null ? UserRole.USER : role, deactivatedAt, mustChangePassword,
-                coverBaseKey, coverMime);
+                coverBaseKey, coverMime,
+                authSource == null ? AuthSource.LOCAL : authSource);
     }
 
     public String getId() { return id; }
@@ -132,6 +146,7 @@ public class UserEntity {
     public Instant getDeactivatedAt() { return deactivatedAt; }
     public boolean isActive() { return deactivatedAt == null; }
     public boolean isMustChangePassword() { return mustChangePassword; }
+    public AuthSource getAuthSource() { return authSource == null ? AuthSource.LOCAL : authSource; }
     public Instant getSessionsValidFrom() { return sessionsValidFrom; }
     public SessionRevocationReason getSessionsRevokedReason() { return sessionsRevokedReason; }
 

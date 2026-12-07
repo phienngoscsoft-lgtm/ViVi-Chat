@@ -28,6 +28,15 @@ const String licenseExpiredErrorCode = 'LICENSE_EXPIRED';
 /// Mã lỗi máy chủ trả về khi tài khoản đã bị quản trị viên khoá.
 const String accountDeactivatedErrorCode = 'ACCOUNT_DEACTIVATED';
 
+/// Feature 041 — máy chủ danh bạ công ty (LDAP/AD) không liên lạc được (503).
+const String ldapUnavailableErrorCode = 'LDAP_UNAVAILABLE';
+
+/// Feature 041 — đúng mật khẩu domain nhưng không thuộc nhóm được dùng app (403).
+const String ldapAccessDeniedErrorCode = 'LDAP_ACCESS_DENIED';
+
+/// Feature 041 — tài khoản LDAP: mật khẩu đổi ở hệ thống công ty, không trong app (400).
+const String passwordManagedByLdapErrorCode = 'PASSWORD_MANAGED_BY_LDAP';
+
 /// Mã lỗi máy chủ trả về khi phiên đăng nhập đã bị thu hồi (mật khẩu vừa đặt lại,
 /// hoặc tài khoản đăng nhập trên quá nhiều thiết bị).
 const String sessionRevokedErrorCode = 'SESSION_REVOKED';

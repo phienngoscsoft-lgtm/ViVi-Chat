@@ -1251,13 +1251,15 @@ class _MockMeScreen extends ConsumerWidget {
                     thickness: 8,
                     color: AppColors.divider,
                   ),
-                  _buildMeItem(
-                    Icons.security_outlined,
-                    Colors.green,
-                    l10n.accountSecurity,
-                    l10n.accountSecurityDesc,
-                    onTap: () => ChangePasswordDialog.show(context),
-                  ),
+                  // Tài khoản LDAP đổi mật khẩu ở hệ thống của công ty (feature 041).
+                  if (!user.isLdapAccount)
+                    _buildMeItem(
+                      Icons.security_outlined,
+                      Colors.green,
+                      l10n.accountSecurity,
+                      l10n.accountSecurityDesc,
+                      onTap: () => ChangePasswordDialog.show(context),
+                    ),
                   _buildMeItem(
                     Icons.settings_outlined,
                     Colors.grey,

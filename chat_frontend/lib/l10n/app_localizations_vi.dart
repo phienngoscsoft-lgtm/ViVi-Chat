@@ -5261,4 +5261,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get formatTooLarge => 'Tin nhắn có quá nhiều định dạng';
+
+  @override
+  String get errLdapUnavailable =>
+      'Không kết nối được máy chủ xác thực của công ty. Vui lòng thử lại sau.';
+
+  @override
+  String get errLdapAccessDenied =>
+      'Tài khoản của bạn chưa được cấp quyền dùng ứng dụng. Vui lòng liên hệ quản trị viên.';
+
+  @override
+  String get errPasswordManagedByLdap =>
+      'Mật khẩu tài khoản này do hệ thống của công ty quản lý. Vui lòng đổi mật khẩu ở đó.';
+
+  @override
+  String get authSourceLdapBadge => 'LDAP';
 }

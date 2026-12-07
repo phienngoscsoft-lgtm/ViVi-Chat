@@ -1,5 +1,7 @@
 package com.example.chat.user;
 
+import com.example.chat.auth.AuthService;
+
 import com.example.chat.auth.AuthDtos;
 import com.example.chat.auth.PasswordHasher;
 import com.example.chat.auth.SessionRevoker;
@@ -121,7 +123,11 @@ public class UserAdminService {
 
     public UserDto updateUser(String callerUserId, String targetUserId, AdminUpdateUserRequest req) {
         requireAdmin(callerUserId);
-        requireExistingUser(targetUserId);
+        User target = requireExistingUser(targetUserId);
+        if (hasNewPassword(req.password())) {
+            // Chặn trước khi ghi hồ sơ để yêu cầu bị từ chối không để lại thay đổi dở dang.
+            AuthService.requirePasswordManagedLocally(target);
+        }
 
         // Qua UserProfileService để admin đổi tên hộ cũng lan tin như người dùng
         // tự đổi.
@@ -150,6 +156,7 @@ public class UserAdminService {
     public ResetPasswordResponse resetPassword(String callerUserId, String targetUserId) {
         requireAdmin(callerUserId);
         User target = requireExistingUser(targetUserId);
+        AuthService.requirePasswordManagedLocally(target);
 
         String temporaryPassword = temporaryPasswordGenerator.generate();
         userRepository.updatePassword(targetUserId, passwordHasher.hash(temporaryPassword), true);
@@ -289,6 +296,7 @@ public class UserAdminService {
         User target = requireExistingUser(targetUserId);
 
         if (hasNewPassword(newPassword)) {
+            AuthService.requirePasswordManagedLocally(target);
             requireValidPassword(newPassword);
             userRepository.updatePassword(targetUserId, passwordHasher.hash(newPassword), true);
             // Tài khoản đang hoạt động thì các máy của họ vẫn còn phiên mở bằng mật

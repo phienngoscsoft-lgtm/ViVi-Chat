@@ -1,5 +1,8 @@
 package com.example.chat.auth;
 
+import com.example.chat.auth.ldap.LdapErrorCodes;
+import com.example.chat.auth.ldap.LdapLoginService;
+import com.example.chat.auth.ldap.LdapProperties;
 import com.example.chat.avatar.AvatarProperties;
 import com.example.chat.common.ApiException;
 import com.example.chat.license.LicenseSeatGuard;
@@ -22,6 +25,9 @@ public class AuthService {
     /** Mã lỗi client dùng để hiện thông báo riêng cho tài khoản bị khoá. */
     public static final String ACCOUNT_DEACTIVATED_CODE = "ACCOUNT_DEACTIVATED";
 
+    /** Cùng một câu cho "sai mật khẩu" và "không tồn tại", ở cả luồng nội bộ lẫn LDAP — chống dò tài khoản. */
+    public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid credentials";
+
     private static final String USERNAME_TAKEN_MESSAGE = "Username already exists";
     private static final String INVALID_REFRESH_TOKEN_MESSAGE = "Invalid or expired refresh token";
 
@@ -32,6 +38,8 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepo;
     private final LicenseSeatGuard licenseSeatGuard;
     private final SessionRevoker sessionRevoker;
+    private final LdapProperties ldapProps;
+    private final LdapLoginService ldapLoginService;
 
     public AuthService(UserRepository userRepo,
                        PasswordHasher hasher,
@@ -39,7 +47,9 @@ public class AuthService {
                        AvatarProperties avatarProps,
                        RefreshTokenRepository refreshTokenRepo,
                        LicenseSeatGuard licenseSeatGuard,
-                       SessionRevoker sessionRevoker) {
+                       SessionRevoker sessionRevoker,
+                       LdapProperties ldapProps,
+                       LdapLoginService ldapLoginService) {
         this.userRepo = userRepo;
         this.hasher = hasher;
         this.jwt = jwt;
@@ -47,6 +57,8 @@ public class AuthService {
         this.refreshTokenRepo = refreshTokenRepo;
         this.licenseSeatGuard = licenseSeatGuard;
         this.sessionRevoker = sessionRevoker;
+        this.ldapProps = ldapProps;
+        this.ldapLoginService = ldapLoginService;
     }
 
     @Transactional
@@ -69,19 +81,31 @@ public class AuthService {
 
     @Transactional
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req) {
-        User user = userRepo.findByUsername(req.username()).orElse(null);
-        if (user == null) {
-            hasher.spendMatchTime(req.password());
-            throw ApiException.unauthorized("Invalid credentials");
-        }
-        if (!hasher.matches(req.password(), user.passwordHash())) {
-            throw ApiException.unauthorized("Invalid credentials");
-        }
+        User existing = userRepo.findByUsername(req.username()).orElse(null);
+        // Tài khoản LOCAL luôn dùng mật khẩu nội bộ, kể cả khi danh bạ bật hoặc hỏng —
+        // admin không bao giờ bị khoá ngoài, và người trùng tên trong danh bạ không
+        // chiếm được tài khoản (FR-009).
+        boolean useDirectory = ldapProps.enabled()
+                && (existing == null || existing.isLdapAccount());
+        User user = useDirectory
+                ? ldapLoginService.authenticate(req.username(), req.password())
+                : verifyLocalPassword(existing, req.password());
         // Kiểm tra SAU khi mật khẩu đã đúng: người đã chứng minh sở hữu tài khoản
         // thì nói rõ lý do bị chặn là đúng, và cũng không lộ thông tin cho người lạ
         // dò tài khoản.
         requireActiveAccount(user);
         return tokenFor(user);
+    }
+
+    private User verifyLocalPassword(User user, String password) {
+        if (user == null) {
+            hasher.spendMatchTime(password);
+            throw ApiException.unauthorized(INVALID_CREDENTIALS_MESSAGE);
+        }
+        if (!hasher.matches(password, user.passwordHash())) {
+            throw ApiException.unauthorized(INVALID_CREDENTIALS_MESSAGE);
+        }
+        return user;
     }
 
     /**
@@ -125,6 +149,7 @@ public class AuthService {
     public AuthDtos.AuthResponse changePassword(String userId, AuthDtos.ChangePasswordRequest req) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> ApiException.notFound("User not found"));
+        requirePasswordManagedLocally(user);
         if (!hasher.matches(req.oldPassword(), user.passwordHash())) {
             throw ApiException.badRequest("INVALID_PASSWORD", "Mật khẩu hiện tại không chính xác");
         }
@@ -147,6 +172,17 @@ public class AuthService {
         if (!user.isActive()) {
             throw ApiException.forbidden(ACCOUNT_DEACTIVATED_CODE,
                     "Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
+        }
+    }
+
+    /**
+     * @throws ApiException 400 {@code PASSWORD_MANAGED_BY_LDAP} — mật khẩu tài khoản danh bạ
+     *         chỉ đổi được ở hệ thống của công ty (FR-014).
+     */
+    public static void requirePasswordManagedLocally(User user) {
+        if (user.isLdapAccount()) {
+            throw ApiException.badRequest(LdapErrorCodes.PASSWORD_MANAGED_BY_LDAP,
+                    "Mật khẩu tài khoản này do hệ thống của công ty quản lý. Vui lòng đổi mật khẩu ở đó.");
         }
     }
 

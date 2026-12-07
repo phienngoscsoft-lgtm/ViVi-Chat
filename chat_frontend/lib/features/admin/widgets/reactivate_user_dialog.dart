@@ -114,34 +114,39 @@ class _ReactivateUserDialogState extends State<ReactivateUserDialog> {
                         height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _password,
-                      obscureText: true,
-                      style: const TextStyle(color: AppColors.textPrimary),
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.adminNewPasswordOptional,
-                        labelStyle: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 13,
-                        ),
-                        hintText: AppLocalizations.of(context)!.adminMin8Chars,
-                        hintStyle: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11,
-                        ),
-                      ),
-                      validator: (val) {
-                        if (val != null && val.isNotEmpty && val.length < 8) {
-                          return AppLocalizations.of(
+                    // Tài khoản LDAP: mật khẩu thuộc hệ thống công ty (feature 041).
+                    if (!widget.user.isLdapAccount) ...[
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _password,
+                        obscureText: true,
+                        style: const TextStyle(color: AppColors.textPrimary),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(
                             context,
-                          )!.adminNewPasswordMin8;
-                        }
-                        return null;
-                      },
-                    ),
+                          )!.adminNewPasswordOptional,
+                          labelStyle: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                          hintText: AppLocalizations.of(
+                            context,
+                          )!.adminMin8Chars,
+                          hintStyle: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                        validator: (val) {
+                          if (val != null && val.isNotEmpty && val.length < 8) {
+                            return AppLocalizations.of(
+                              context,
+                            )!.adminNewPasswordMin8;
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 16),
                       Text(
