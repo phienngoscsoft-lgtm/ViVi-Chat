@@ -9607,6 +9607,60 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tự xoá tin quá hạn giữ'**
   String get auditActionMessagesExpired;
+
+  /// No description provided for @adminExportUserData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu'**
+  String get adminExportUserData;
+
+  /// No description provided for @adminEraseUserData.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá dữ liệu cá nhân'**
+  String get adminEraseUserData;
+
+  /// No description provided for @adminEraseUserDataBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá vĩnh viễn hồ sơ của {name}: tên, phòng ban, chức danh, email, ảnh đại diện, ảnh bìa và tên đăng nhập. Không hoàn tác được.'**
+  String adminEraseUserDataBody(String name);
+
+  /// No description provided for @adminEraseAlsoMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá cả mọi tin nhắn và tệp người này đã gửi'**
+  String get adminEraseAlsoMessages;
+
+  /// No description provided for @adminEraseAlsoMessagesHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ chọn để giữ lại tin nhắn làm hồ sơ công việc của nhóm (hiện tên \"Người dùng đã xoá\").'**
+  String get adminEraseAlsoMessagesHint;
+
+  /// No description provided for @adminEraseConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá vĩnh viễn'**
+  String get adminEraseConfirm;
+
+  /// No description provided for @adminEraseDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá dữ liệu cá nhân'**
+  String get adminEraseDone;
+
+  /// No description provided for @auditActionUserDataExported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất dữ liệu người dùng'**
+  String get auditActionUserDataExported;
+
+  /// No description provided for @auditActionUserDataErased.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá dữ liệu cá nhân'**
+  String get auditActionUserDataErased;
 }
 
 class _AppLocalizationsDelegate

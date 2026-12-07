@@ -162,6 +162,7 @@ public class UserEntity {
     public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
     public void setWorkEmail(String workEmail) { this.workEmail = workEmail; }
     public void setRole(UserRole role) { this.role = role; }
+    public void setUsername(String username) { this.username = username; }
     public void setDeactivatedAt(Instant deactivatedAt) { this.deactivatedAt = deactivatedAt; }
     public void setMustChangePassword(boolean mustChangePassword) { this.mustChangePassword = mustChangePassword; }
 }

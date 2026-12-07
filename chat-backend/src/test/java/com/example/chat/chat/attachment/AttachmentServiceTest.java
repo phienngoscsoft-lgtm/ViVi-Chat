@@ -418,6 +418,11 @@ class AttachmentServiceTest {
 
     /** Spy: ghi nhận mọi cuộc gọi upload để assert nội dung. */
     private static class RecordingStorageClient implements StorageClient {
+        @Override
+        public java.io.InputStream open(String objectKey) {
+            throw new UnsupportedOperationException();
+        }
+
         record Call(String key, byte[] bytes, String contentType) {}
         final List<Call> uploads = new ArrayList<>();
         final List<String> deletedKeys = new java.util.ArrayList<>();

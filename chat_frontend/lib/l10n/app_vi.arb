@@ -3476,5 +3476,15 @@
   "auditActionTwoFactorRecoveryCodeUsed": "Dùng mã dự phòng",
   "messageRetentionNotice": "Theo chính sách của công ty, tin nhắn và tệp cũ hơn {days} ngày được tự động xoá vĩnh viễn.",
   "@messageRetentionNotice": {"placeholders": {"days": {"type": "int"}}},
-  "auditActionMessagesExpired": "Tự xoá tin quá hạn giữ"
+  "auditActionMessagesExpired": "Tự xoá tin quá hạn giữ",
+  "adminExportUserData": "Xuất dữ liệu",
+  "adminEraseUserData": "Xoá dữ liệu cá nhân",
+  "adminEraseUserDataBody": "Xoá vĩnh viễn hồ sơ của {name}: tên, phòng ban, chức danh, email, ảnh đại diện, ảnh bìa và tên đăng nhập. Không hoàn tác được.",
+  "@adminEraseUserDataBody": {"placeholders": {"name": {"type": "String"}}},
+  "adminEraseAlsoMessages": "Xoá cả mọi tin nhắn và tệp người này đã gửi",
+  "adminEraseAlsoMessagesHint": "Bỏ chọn để giữ lại tin nhắn làm hồ sơ công việc của nhóm (hiện tên \"Người dùng đã xoá\").",
+  "adminEraseConfirm": "Xoá vĩnh viễn",
+  "adminEraseDone": "Đã xoá dữ liệu cá nhân",
+  "auditActionUserDataExported": "Xuất dữ liệu người dùng",
+  "auditActionUserDataErased": "Xoá dữ liệu cá nhân"
 }

@@ -124,6 +124,12 @@ public class TwoFactorService {
         auditRecorder.record(AuditEntry.adminAction(AuditAction.TWO_FACTOR_RESET, adminUserId, target, null));
     }
 
+    /** Feature 045 — xoá mọi dữ liệu 2FA khi xoá dữ liệu cá nhân (đã có nhật ký riêng của thao tác xoá). */
+    @Transactional
+    public void forgetUser(String userId) {
+        repository.deleteAllOf(userId);
+    }
+
     /** Kiểm mã ở bước 2 đăng nhập. Mã TOTP không dùng lại được; mã dự phòng chỉ dùng một lần. */
     @Transactional
     public boolean verifyLoginCode(User user, String code) {

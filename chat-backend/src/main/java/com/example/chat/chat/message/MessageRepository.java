@@ -122,6 +122,33 @@ public interface MessageRepository extends JpaRepository<MessageEntity, String>,
                                           @Param("afterId") String afterId,
                                           Limit limit);
 
+    /** Feature 045 — lịch sử một hội thoại theo thứ tự thời gian (bỏ tin đã xoá), phân trang con trỏ. */
+    @Query("""
+            SELECT m FROM MessageEntity m
+            WHERE m.conversationId = :conversationId
+              AND m.deletedAt IS NULL
+              AND (m.createdAt > :afterCreatedAt
+                   OR (m.createdAt = :afterCreatedAt AND m.id > :afterId))
+            ORDER BY m.createdAt, m.id
+            """)
+    List<MessageEntity> findConversationPageAfter(@Param("conversationId") String conversationId,
+                                                  @Param("afterCreatedAt") Instant afterCreatedAt,
+                                                  @Param("afterId") String afterId,
+                                                  Limit limit);
+
+    /** Feature 045 — mọi tin một người đã gửi (mọi trạng thái), phân trang con trỏ — để xoá dữ liệu. */
+    @Query("""
+            SELECT m FROM MessageEntity m
+            WHERE m.senderId = :senderId
+              AND (m.createdAt > :afterCreatedAt
+                   OR (m.createdAt = :afterCreatedAt AND m.id > :afterId))
+            ORDER BY m.createdAt, m.id
+            """)
+    List<MessageEntity> findSentByAfter(@Param("senderId") String senderId,
+                                        @Param("afterCreatedAt") Instant afterCreatedAt,
+                                        @Param("afterId") String afterId,
+                                        Limit limit);
+
     /**
      * Bỏ tham chiếu tệp khỏi một tin đã thu hồi, sau khi {@link MessageGcJob} đã xoá tệp.
      * Dòng tin vẫn ở lại để lịch sử còn hiện "Tin nhắn đã được thu hồi"; metadata NULL

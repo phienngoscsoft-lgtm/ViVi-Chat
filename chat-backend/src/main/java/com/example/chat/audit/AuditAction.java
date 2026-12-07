@@ -20,5 +20,8 @@ public enum AuditAction {
     TWO_FACTOR_RESET,
     TWO_FACTOR_RECOVERY_CODE_USED,
     // Feature 044 — chính sách lưu giữ tin nhắn (hệ thống tự xoá, không có người làm)
-    MESSAGES_EXPIRED
+    MESSAGES_EXPIRED,
+    // Feature 045 — dữ liệu người dùng
+    USER_DATA_EXPORTED,
+    USER_DATA_ERASED
 }

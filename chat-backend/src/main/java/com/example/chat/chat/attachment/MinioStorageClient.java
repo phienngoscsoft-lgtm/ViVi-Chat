@@ -118,6 +118,14 @@ public class MinioStorageClient implements StorageClient {
         return presignedRequest.url().toString();
     }
 
+    @Override
+    public java.io.InputStream open(String objectKey) {
+        return s3.getObject(GetObjectRequest.builder()
+                .bucket(cfg.bucket())
+                .key(objectKey)
+                .build());
+    }
+
     /**
      * Object đã không còn thì coi như xoá xong (idempotent). Lỗi khác — storage mất kết
      * nối, quá trần thời gian — ném ra để bên gọi giữ nguyên trạng thái và thử lại sau.

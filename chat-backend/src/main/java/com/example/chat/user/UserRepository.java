@@ -128,6 +128,15 @@ public class UserRepository {
                 .toList();
     }
 
+    /** Feature 045 — đổi tên đăng nhập khi xoá dữ liệu cá nhân (tên cũ thường là họ tên). */
+    @Transactional
+    public void renameUsername(String userId, String newUsername) {
+        var entity = requireEntity(userId);
+        entity.setUsername(newUsername);
+        entity.setUpdatedAt(Instant.now());
+        jpa.save(entity);
+    }
+
     @Transactional
     public User updateRole(String userId, UserRole role) {
         var entity = requireEntity(userId);

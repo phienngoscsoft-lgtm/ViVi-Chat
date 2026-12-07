@@ -212,6 +212,19 @@ Cấu hình máy chủ: `APP_MESSAGE_RETENTION_DAYS` (mặc định 0, sàn 30),
 `APP_MESSAGE_RETENTION_MAX_PER_RUN` (50.000). Mỗi đêm xoá vĩnh viễn mọi tin cũ hơn hạn (còn sống, đã xoá, đã thu hồi)
 cùng dữ liệu con và tệp không còn tin nào dùng; ghi nhật ký `MESSAGES_EXPIRED`.
 
+## Xuất / xoá dữ liệu người dùng (feature 045, chỉ ADMIN)
+
+### POST `/api/users/{userId}/data-export`
+Trả `{ "downloadPath": "/api/data-exports/eyJ...", "fileName": "vivichat-alice.zip", "expiresIn": 300 }` và ghi
+`USER_DATA_EXPORTED`. `GET {downloadPath}` **không cần token** (chữ ký nằm trong đường dẫn, sống `APP_USER_DATA_EXPORT_LINK_TTL`)
+→ `application/zip`: `README.txt`, `profile.json`, `conversations/NNN-<tên>.txt` (mọi hội thoại người đó tham gia, giờ
+`APP_USER_DATA_TIME_ZONE`), `files/<mã tin>-<tên tệp>` (tệp chính người đó gửi). Link sai/hết hạn → 401.
+
+### POST `/api/users/{userId}/erase` `{ "deleteSentMessages": false }`
+Chỉ tài khoản đã khoá (`400 USER_MUST_BE_DEACTIVATED`). Ẩn danh hồ sơ ("Người dùng đã xoá", xoá phòng ban/chức danh/email/
+ảnh, tên đăng nhập → `deleted_…`), xoá 2FA và máy nhận thông báo; `deleteSentMessages: true` xoá vĩnh viễn mọi tin + tệp
+người đó gửi. Trả `{ "deletedMessages": N }`, ghi `USER_DATA_ERASED`. Không hoàn tác được.
+
 ## Nhật ký kiểm toán (feature 042, chỉ ADMIN)
 
 ### GET `/api/audit-events?action=&actorUserId=&targetUserId=&from=&to=&limit=50&offset=0`

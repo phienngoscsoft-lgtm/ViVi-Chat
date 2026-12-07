@@ -45,6 +45,14 @@ public interface StorageClient {
     void delete(String objectKey);
 
     /**
+     * Mở luồng đọc nội dung object (feature 045 — xuất dữ liệu người dùng). Bên gọi
+     * phải đóng luồng.
+     *
+     * @throws RuntimeException object không còn hoặc storage lỗi
+     */
+    java.io.InputStream open(String objectKey);
+
+    /**
      * Feature 016 — Sinh Pre-signed GET URL có thời hạn để client tải object.
      * Chữ ký là phép tính HMAC cục bộ, không round-trip sang storage.
      *

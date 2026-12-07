@@ -33,6 +33,11 @@ class AttachmentUrlSignerTest {
 
     /** Fake ghi lại TTL — chỉ presignGet có ý nghĩa trong test này. */
     private static class TtlRecordingStorage implements StorageClient {
+        @Override
+        public java.io.InputStream open(String objectKey) {
+            throw new UnsupportedOperationException();
+        }
+
         Duration lastTtl;
 
         @Override

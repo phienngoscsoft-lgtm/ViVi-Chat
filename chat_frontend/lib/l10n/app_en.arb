@@ -3433,5 +3433,14 @@
   "auditActionTwoFactorReset": "Two-factor removed by admin",
   "auditActionTwoFactorRecoveryCodeUsed": "Recovery code used",
   "messageRetentionNotice": "Per company policy, messages and files older than {days} days are permanently deleted.",
-  "auditActionMessagesExpired": "Expired messages deleted"
+  "auditActionMessagesExpired": "Expired messages deleted",
+  "adminExportUserData": "Export data",
+  "adminEraseUserData": "Erase personal data",
+  "adminEraseUserDataBody": "Permanently erase {name}'s profile: name, department, job title, email, avatar, cover and username. This cannot be undone.",
+  "adminEraseAlsoMessages": "Also delete every message and file this person sent",
+  "adminEraseAlsoMessagesHint": "Leave unchecked to keep messages as the team's work record (shown as \"Deleted user\").",
+  "adminEraseConfirm": "Erase permanently",
+  "adminEraseDone": "Personal data erased",
+  "auditActionUserDataExported": "User data exported",
+  "auditActionUserDataErased": "Personal data erased"
 }

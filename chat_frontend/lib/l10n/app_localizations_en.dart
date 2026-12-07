@@ -5509,4 +5509,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionMessagesExpired => 'Expired messages deleted';
+
+  @override
+  String get adminExportUserData => 'Export data';
+
+  @override
+  String get adminEraseUserData => 'Erase personal data';
+
+  @override
+  String adminEraseUserDataBody(String name) {
+    return 'Permanently erase $name\'s profile: name, department, job title, email, avatar, cover and username. This cannot be undone.';
+  }
+
+  @override
+  String get adminEraseAlsoMessages =>
+      'Also delete every message and file this person sent';
+
+  @override
+  String get adminEraseAlsoMessagesHint =>
+      'Leave unchecked to keep messages as the team\'s work record (shown as \"Deleted user\").';
+
+  @override
+  String get adminEraseConfirm => 'Erase permanently';
+
+  @override
+  String get adminEraseDone => 'Personal data erased';
+
+  @override
+  String get auditActionUserDataExported => 'User data exported';
+
+  @override
+  String get auditActionUserDataErased => 'Personal data erased';
 }

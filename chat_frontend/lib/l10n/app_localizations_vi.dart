@@ -5449,4 +5449,35 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActionMessagesExpired => 'Tự xoá tin quá hạn giữ';
+
+  @override
+  String get adminExportUserData => 'Xuất dữ liệu';
+
+  @override
+  String get adminEraseUserData => 'Xoá dữ liệu cá nhân';
+
+  @override
+  String adminEraseUserDataBody(String name) {
+    return 'Xoá vĩnh viễn hồ sơ của $name: tên, phòng ban, chức danh, email, ảnh đại diện, ảnh bìa và tên đăng nhập. Không hoàn tác được.';
+  }
+
+  @override
+  String get adminEraseAlsoMessages =>
+      'Xoá cả mọi tin nhắn và tệp người này đã gửi';
+
+  @override
+  String get adminEraseAlsoMessagesHint =>
+      'Bỏ chọn để giữ lại tin nhắn làm hồ sơ công việc của nhóm (hiện tên \"Người dùng đã xoá\").';
+
+  @override
+  String get adminEraseConfirm => 'Xoá vĩnh viễn';
+
+  @override
+  String get adminEraseDone => 'Đã xoá dữ liệu cá nhân';
+
+  @override
+  String get auditActionUserDataExported => 'Xuất dữ liệu người dùng';
+
+  @override
+  String get auditActionUserDataErased => 'Xoá dữ liệu cá nhân';
 }

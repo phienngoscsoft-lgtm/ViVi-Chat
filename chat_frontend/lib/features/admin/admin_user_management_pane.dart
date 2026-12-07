@@ -14,6 +14,8 @@ import '../profile/profile_state.dart';
 import 'admin_users_controller.dart';
 import 'audit/audit_log_screen.dart';
 import '../../data/two_factor_repository.dart';
+import '../../data/user_data_repository.dart';
+import '../../services/file_downloader.dart';
 import 'widgets/create_user_dialog.dart';
 import 'widgets/edit_user_dialog.dart';
 import 'widgets/reactivate_user_dialog.dart';
@@ -688,6 +690,19 @@ class _AdminUserManagementPaneState
                 child: Text(AppLocalizations.of(context)!.adminResetTwoFactor),
               ),
               PopupMenuItem(
+                value: _RowAction.exportData,
+                child: Text(AppLocalizations.of(context)!.adminExportUserData),
+              ),
+              // Xoá dữ liệu chỉ cho tài khoản đã khoá — backend cũng chặn.
+              if (!user.active)
+                PopupMenuItem(
+                  value: _RowAction.eraseData,
+                  child: Text(
+                    AppLocalizations.of(context)!.adminEraseUserData,
+                    style: const TextStyle(color: AppColors.unreadRed),
+                  ),
+                ),
+              PopupMenuItem(
                 value: user.isAdmin
                     ? _RowAction.revokeAdmin
                     : _RowAction.grantAdmin,
@@ -725,6 +740,10 @@ class _AdminUserManagementPaneState
         _confirmResetPassword(user);
       case _RowAction.resetTwoFactor:
         unawaited(_confirmResetTwoFactor(user));
+      case _RowAction.exportData:
+        unawaited(_exportUserData(user));
+      case _RowAction.eraseData:
+        unawaited(_confirmEraseUserData(user));
       case _RowAction.grantAdmin:
         _confirmRoleChange(user, UserRole.admin);
       case _RowAction.revokeAdmin:
@@ -741,6 +760,74 @@ class _AdminUserManagementPaneState
             onUserReactivated: _controller.refresh,
           ),
         );
+    }
+  }
+
+  /// Feature 045 — xin link ngắn hạn rồi tải ZIP bằng bộ tải tệp sẵn có.
+  Future<void> _exportUserData(AppUser user) async {
+    try {
+      final link = await ref
+          .read(userDataRepositoryProvider)
+          .requestExport(user.id);
+      if (!mounted) return;
+      await downloadFile(link.url, filename: link.fileName, context: context);
+    } catch (e) {
+      if (mounted) showErrorToast(context, e);
+    }
+  }
+
+  /// Feature 045 — xoá dữ liệu cá nhân; mặc định GIỮ tin nhắn.
+  Future<void> _confirmEraseUserData(AppUser user) async {
+    final l10n = AppLocalizations.of(context)!;
+    var deleteSentMessages = false;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(l10n.adminEraseUserData),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.adminEraseUserDataBody(user.displayName)),
+              const SizedBox(height: 12),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: deleteSentMessages,
+                onChanged: (value) =>
+                    setDialogState(() => deleteSentMessages = value ?? false),
+                title: Text(l10n.adminEraseAlsoMessages),
+                subtitle: Text(l10n.adminEraseAlsoMessagesHint),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.unreadRed,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(l10n.adminEraseConfirm),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await ref
+          .read(userDataRepositoryProvider)
+          .erase(user.id, deleteSentMessages: deleteSentMessages);
+      if (!mounted) return;
+      AppToast.show(context, l10n.adminEraseDone);
+      await _controller.refresh();
+    } catch (e) {
+      if (mounted) showErrorToast(context, e);
     }
   }
 
@@ -1014,6 +1101,8 @@ _Badge get _lockedBadge => _Badge(
 enum _RowAction {
   resetPassword,
   resetTwoFactor,
+  exportData,
+  eraseData,
   grantAdmin,
   revokeAdmin,
   deactivate,

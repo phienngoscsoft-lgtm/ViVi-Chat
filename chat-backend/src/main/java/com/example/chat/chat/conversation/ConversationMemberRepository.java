@@ -32,6 +32,10 @@ public interface ConversationMemberRepository
            "and other.id.conversationId = me.id.conversationId")
     List<String> findPeerUserIds(@Param("userId") String userId);
 
+    /** Feature 045 — mọi hội thoại người này đang là thành viên (để xuất dữ liệu). */
+    @Query("select m.id.conversationId from ConversationMemberEntity m where m.id.userId = :userId")
+    List<String> findConversationIdsOfUser(@Param("userId") String userId);
+
     /**
      * Tiến mốc đọc tới tin cho trước — CHỈ khi tin đó mới hơn mốc hiện có; phép so
      * nằm ngay trong câu UPDATE.

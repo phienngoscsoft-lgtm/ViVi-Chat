@@ -163,6 +163,10 @@ app:
     issuer: ${APP_TWO_FACTOR_ISSUER:ViVi Chat}
     encryption-key: ${APP_TWO_FACTOR_ENCRYPTION_KEY:}
     challenge-ttl: ${APP_TWO_FACTOR_CHALLENGE_TTL:5m}
+  # Feature 045 — xuất / xoá dữ liệu người dùng. time-zone: giờ in trong bản xuất.
+  user-data:
+    time-zone: ${APP_USER_DATA_TIME_ZONE:Asia/Ho_Chi_Minh}
+    export-link-ttl: ${APP_USER_DATA_EXPORT_LINK_TTL:5m}
   # Feature 042 — nhật ký kiểm toán. retention-days có sàn 365 (lưu nhật ký ≥ 12 tháng).
   audit:
     retention-days: ${APP_AUDIT_RETENTION_DAYS:400}

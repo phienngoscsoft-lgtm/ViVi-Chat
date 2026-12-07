@@ -3,6 +3,7 @@ package com.example.chat.auth;
 import com.example.chat.appupdate.AppUpdateController;
 import com.example.chat.common.ApiError;
 import com.example.chat.health.ServerHealthController;
+import com.example.chat.userdata.UserDataController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -64,6 +65,9 @@ public class AuthEnforcementFilter extends OncePerRequestFilter {
         // Kiểm tra phiên bản phải trả lời được khi chưa đăng nhập: app quá cũ cần
         // hiện thông báo "buộc cập nhật" ngay ở màn đăng nhập.
         if (path.equals(AppUpdateController.LATEST_VERSION_PATH)) return true;
+        // Feature 045 — link tải bản xuất dữ liệu tự mang chữ ký ngắn hạn trong đường dẫn
+        // (bộ tải tệp của app không gắn header Authorization).
+        if (path.startsWith(UserDataController.EXPORT_DOWNLOAD_PREFIX)) return true;
         return false;
     }
 
