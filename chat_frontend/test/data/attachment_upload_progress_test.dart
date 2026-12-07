@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Chỉ trả kết quả presign trỏ về [uploadUrl] — phần còn lại không được gọi.
 class _PresignOnlyApiClient implements ApiClient {
+  @override
+  Future<bool> refreshSession() async => false;
+
   _PresignOnlyApiClient(this.uploadUrl);
 
   final String uploadUrl;

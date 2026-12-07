@@ -37,6 +37,16 @@ const String ldapAccessDeniedErrorCode = 'LDAP_ACCESS_DENIED';
 /// Feature 041 — tài khoản LDAP: mật khẩu đổi ở hệ thống công ty, không trong app (400).
 const String passwordManagedByLdapErrorCode = 'PASSWORD_MANAGED_BY_LDAP';
 
+/// Feature 043 — mã 2FA sai hoặc đã dùng.
+const String invalidTwoFactorCodeErrorCode = 'INVALID_TWO_FACTOR_CODE';
+
+/// Feature 043 — quá thời gian nhập mã 2FA, phải nhập lại mật khẩu.
+const String twoFactorChallengeExpiredErrorCode =
+    'TWO_FACTOR_CHALLENGE_EXPIRED';
+
+/// Feature 043 — công ty bắt buộc bật 2FA trước khi dùng app.
+const String twoFactorSetupRequiredErrorCode = 'TWO_FACTOR_SETUP_REQUIRED';
+
 /// Mã lỗi máy chủ trả về khi phiên đăng nhập đã bị thu hồi (mật khẩu vừa đặt lại,
 /// hoặc tài khoản đăng nhập trên quá nhiều thiết bị).
 const String sessionRevokedErrorCode = 'SESSION_REVOKED';
@@ -459,6 +469,10 @@ class ApiClient {
     if (rotatedMeanwhile) return true;
     return _tryRefreshToken();
   }
+
+  /// Đổi refresh token lấy token mới ngay — dùng khi quyền/cờ trong token vừa
+  /// đổi phía máy chủ (vd vừa bật 2FA bắt buộc). `true` nếu đã có token mới.
+  Future<bool> refreshSession() => _tryRefreshToken();
 
   Future<bool> _tryRefreshToken() async {
     if (_refreshFuture != null) {

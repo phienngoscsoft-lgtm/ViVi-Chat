@@ -18,6 +18,7 @@ import 'state/active_peer_state.dart';
 import 'state/sidebar_tab_state.dart';
 import 'widgets/chat_panes_layout.dart';
 import 'widgets/nav_rail.dart';
+import '../auth/two_factor_setup_gate.dart';
 
 /// Shell layout cho khu chat.
 ///
@@ -56,7 +57,10 @@ class ChatShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Người vừa được admin đặt lại mật khẩu bị giữ ở màn đổi mật khẩu: mọi API
     // khác đằng nào cũng bị backend từ chối, hiện app ra chỉ gây bối rối.
-    return ForcedPasswordChangeGate(child: _buildShell(context, ref));
+    return ForcedPasswordChangeGate(
+      // Feature 043: công ty bắt buộc 2FA mà người này chưa bật.
+      child: TwoFactorSetupGate(child: _buildShell(context, ref)),
+    );
   }
 
   Widget _buildShell(BuildContext context, WidgetRef ref) {

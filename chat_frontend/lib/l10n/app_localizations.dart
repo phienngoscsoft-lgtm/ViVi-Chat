@@ -9385,6 +9385,216 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mở khoá tài khoản'**
   String get auditActionUserReactivated;
+
+  /// No description provided for @twoFactorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực 2 lớp'**
+  String get twoFactorTitle;
+
+  /// No description provided for @twoFactorDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài mật khẩu, mỗi lần đăng nhập cần thêm mã 6 số từ ứng dụng Google Authenticator hoặc Microsoft Authenticator trên điện thoại.'**
+  String get twoFactorDescription;
+
+  /// No description provided for @twoFactorStatusOn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật'**
+  String get twoFactorStatusOn;
+
+  /// No description provided for @twoFactorStatusOff.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt'**
+  String get twoFactorStatusOff;
+
+  /// No description provided for @twoFactorRecoveryRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} mã dự phòng'**
+  String twoFactorRecoveryRemaining(int count);
+
+  /// No description provided for @twoFactorEnable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật xác thực 2 lớp'**
+  String get twoFactorEnable;
+
+  /// No description provided for @twoFactorDisable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt xác thực 2 lớp'**
+  String get twoFactorDisable;
+
+  /// No description provided for @twoFactorScanQr.
+  ///
+  /// In vi, this message translates to:
+  /// **'1. Mở ứng dụng Authenticator và quét mã QR này'**
+  String get twoFactorScanQr;
+
+  /// No description provided for @twoFactorManualKey.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không quét được? Nhập khoá này vào ứng dụng:'**
+  String get twoFactorManualKey;
+
+  /// No description provided for @twoFactorEnterCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'2. Nhập mã 6 số đang hiện trong ứng dụng'**
+  String get twoFactorEnterCode;
+
+  /// No description provided for @twoFactorCodeHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã 6 số'**
+  String get twoFactorCodeHint;
+
+  /// No description provided for @twoFactorConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận'**
+  String get twoFactorConfirm;
+
+  /// No description provided for @twoFactorRecoveryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu mã dự phòng'**
+  String get twoFactorRecoveryTitle;
+
+  /// No description provided for @twoFactorRecoveryBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi mã dùng được một lần khi bạn mất điện thoại. Hãy lưu ở nơi an toàn — đây là lần duy nhất các mã này được hiện.'**
+  String get twoFactorRecoveryBody;
+
+  /// No description provided for @twoFactorCopyCodes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép tất cả'**
+  String get twoFactorCopyCodes;
+
+  /// No description provided for @twoFactorCodesCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép mã dự phòng'**
+  String get twoFactorCodesCopied;
+
+  /// No description provided for @twoFactorDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tôi đã lưu xong'**
+  String get twoFactorDone;
+
+  /// No description provided for @twoFactorDisableBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã 6 số hiện tại hoặc một mã dự phòng để tắt xác thực 2 lớp.'**
+  String get twoFactorDisableBody;
+
+  /// No description provided for @twoFactorLoginTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã xác thực'**
+  String get twoFactorLoginTitle;
+
+  /// No description provided for @twoFactorLoginBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở ứng dụng Authenticator trên điện thoại và nhập mã 6 số. Mất điện thoại? Nhập một mã dự phòng.'**
+  String get twoFactorLoginBody;
+
+  /// No description provided for @twoFactorCodeOrRecoveryHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã 6 số hoặc mã dự phòng'**
+  String get twoFactorCodeOrRecoveryHint;
+
+  /// No description provided for @twoFactorForcedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty yêu cầu bật xác thực 2 lớp'**
+  String get twoFactorForcedTitle;
+
+  /// No description provided for @twoFactorForcedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn cần bật xác thực 2 lớp trước khi tiếp tục sử dụng ứng dụng.'**
+  String get twoFactorForcedBody;
+
+  /// No description provided for @twoFactorEnabledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật xác thực 2 lớp'**
+  String get twoFactorEnabledToast;
+
+  /// No description provided for @twoFactorDisabledToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tắt xác thực 2 lớp'**
+  String get twoFactorDisabledToast;
+
+  /// No description provided for @adminResetTwoFactor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ xác thực 2 lớp'**
+  String get adminResetTwoFactor;
+
+  /// No description provided for @adminResetTwoFactorConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ xác thực 2 lớp của {name}? Lần đăng nhập tới người này chỉ cần mật khẩu.'**
+  String adminResetTwoFactorConfirm(String name);
+
+  /// No description provided for @adminResetTwoFactorDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gỡ xác thực 2 lớp'**
+  String get adminResetTwoFactorDone;
+
+  /// No description provided for @errInvalidTwoFactorCode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã xác thực không đúng hoặc đã được dùng.'**
+  String get errInvalidTwoFactorCode;
+
+  /// No description provided for @errTwoFactorChallengeExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá thời gian nhập mã. Vui lòng đăng nhập lại.'**
+  String get errTwoFactorChallengeExpired;
+
+  /// No description provided for @errTwoFactorSetupRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công ty yêu cầu bật xác thực 2 lớp trước khi tiếp tục.'**
+  String get errTwoFactorSetupRequired;
+
+  /// No description provided for @auditActionTwoFactorEnabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật xác thực 2 lớp'**
+  String get auditActionTwoFactorEnabled;
+
+  /// No description provided for @auditActionTwoFactorDisabled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tắt xác thực 2 lớp'**
+  String get auditActionTwoFactorDisabled;
+
+  /// No description provided for @auditActionTwoFactorReset.
+  ///
+  /// In vi, this message translates to:
+  /// **'Admin gỡ xác thực 2 lớp'**
+  String get auditActionTwoFactorReset;
+
+  /// No description provided for @auditActionTwoFactorRecoveryCodeUsed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng mã dự phòng'**
+  String get auditActionTwoFactorRecoveryCodeUsed;
 }
 
 class _AppLocalizationsDelegate

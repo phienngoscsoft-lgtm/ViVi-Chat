@@ -1,7 +1,6 @@
 package com.example.chat.audit;
 
-import com.example.chat.common.ApiException;
-import com.example.chat.user.UserRepository;
+import com.example.chat.user.AdminAccessGuard;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,33 +12,21 @@ public class AuditQueryService {
     static final int MAX_LIMIT = 200;
 
     private final AuditEventRepository events;
-    private final UserRepository users;
+    private final AdminAccessGuard adminAccessGuard;
 
-    public AuditQueryService(AuditEventRepository events, UserRepository users) {
+    public AuditQueryService(AuditEventRepository events, AdminAccessGuard adminAccessGuard) {
         this.events = events;
-        this.users = users;
+        this.adminAccessGuard = adminAccessGuard;
     }
 
     @Transactional(readOnly = true)
     public AuditEventDto.Page search(String callerUserId, AuditSearchCriteria criteria, Integer limit, Integer offset) {
-        requireActiveAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         int pageSize = limit == null ? DEFAULT_LIMIT : Math.min(Math.max(limit, 1), MAX_LIMIT);
         int start = offset == null ? 0 : Math.max(offset, 0);
         var page = events.search(criteria, start, pageSize);
         return new AuditEventDto.Page(
                 page.getContent().stream().map(AuditEventDto::from).toList(),
                 page.getTotalElements());
-    }
-
-    private void requireActiveAdmin(String callerUserId) {
-        if (callerUserId == null) {
-            throw ApiException.unauthorized("Missing or invalid token");
-        }
-        boolean isActiveAdmin = users.findById(callerUserId)
-                .map(caller -> caller.isAdmin() && caller.isActive())
-                .orElse(false);
-        if (!isActiveAdmin) {
-            throw ApiException.forbidden("FORBIDDEN", "Chỉ tài khoản quản trị mới xem được nhật ký hoạt động.");
-        }
     }
 }

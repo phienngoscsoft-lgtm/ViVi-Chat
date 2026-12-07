@@ -8,6 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<AuthResult> completeTwoFactorLogin(
+    String challengeToken,
+    String code,
+  ) => throw UnimplementedError();
+
   _FakeAuthRepository({this.changePasswordFn});
 
   final Future<AuthResult> Function(String oldPassword, String newPassword)?

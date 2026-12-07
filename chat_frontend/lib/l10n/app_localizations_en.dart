@@ -5382,4 +5382,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionUserReactivated => 'Account unlocked';
+
+  @override
+  String get twoFactorTitle => 'Two-factor authentication';
+
+  @override
+  String get twoFactorDescription =>
+      'Besides your password, every sign-in also needs a 6-digit code from Google Authenticator or Microsoft Authenticator on your phone.';
+
+  @override
+  String get twoFactorStatusOn => 'On';
+
+  @override
+  String get twoFactorStatusOff => 'Off';
+
+  @override
+  String twoFactorRecoveryRemaining(int count) {
+    return '$count recovery codes left';
+  }
+
+  @override
+  String get twoFactorEnable => 'Turn on two-factor';
+
+  @override
+  String get twoFactorDisable => 'Turn off two-factor';
+
+  @override
+  String get twoFactorScanQr =>
+      '1. Open your authenticator app and scan this QR code';
+
+  @override
+  String get twoFactorManualKey => 'Can\'t scan? Enter this key in the app:';
+
+  @override
+  String get twoFactorEnterCode => '2. Enter the 6-digit code shown in the app';
+
+  @override
+  String get twoFactorCodeHint => '6-digit code';
+
+  @override
+  String get twoFactorConfirm => 'Confirm';
+
+  @override
+  String get twoFactorRecoveryTitle => 'Save your recovery codes';
+
+  @override
+  String get twoFactorRecoveryBody =>
+      'Each code works once if you lose your phone. Keep them somewhere safe — this is the only time they are shown.';
+
+  @override
+  String get twoFactorCopyCodes => 'Copy all';
+
+  @override
+  String get twoFactorCodesCopied => 'Recovery codes copied';
+
+  @override
+  String get twoFactorDone => 'I\'ve saved them';
+
+  @override
+  String get twoFactorDisableBody =>
+      'Enter your current 6-digit code or a recovery code to turn off two-factor.';
+
+  @override
+  String get twoFactorLoginTitle => 'Enter verification code';
+
+  @override
+  String get twoFactorLoginBody =>
+      'Open the authenticator app on your phone and enter the 6-digit code. Lost your phone? Enter a recovery code.';
+
+  @override
+  String get twoFactorCodeOrRecoveryHint => '6-digit code or recovery code';
+
+  @override
+  String get twoFactorForcedTitle =>
+      'Your company requires two-factor authentication';
+
+  @override
+  String get twoFactorForcedBody =>
+      'Please turn on two-factor authentication before continuing.';
+
+  @override
+  String get twoFactorEnabledToast => 'Two-factor authentication is on';
+
+  @override
+  String get twoFactorDisabledToast => 'Two-factor authentication is off';
+
+  @override
+  String get adminResetTwoFactor => 'Remove two-factor';
+
+  @override
+  String adminResetTwoFactorConfirm(String name) {
+    return 'Remove two-factor for $name? Their next sign-in will only need a password.';
+  }
+
+  @override
+  String get adminResetTwoFactorDone => 'Two-factor removed';
+
+  @override
+  String get errInvalidTwoFactorCode =>
+      'The code is wrong or has already been used.';
+
+  @override
+  String get errTwoFactorChallengeExpired =>
+      'Time ran out. Please sign in again.';
+
+  @override
+  String get errTwoFactorSetupRequired =>
+      'Your company requires two-factor authentication before continuing.';
+
+  @override
+  String get auditActionTwoFactorEnabled => 'Two-factor turned on';
+
+  @override
+  String get auditActionTwoFactorDisabled => 'Two-factor turned off';
+
+  @override
+  String get auditActionTwoFactorReset => 'Two-factor removed by admin';
+
+  @override
+  String get auditActionTwoFactorRecoveryCodeUsed => 'Recovery code used';
 }

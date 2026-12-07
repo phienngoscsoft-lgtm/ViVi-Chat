@@ -4,6 +4,8 @@ import com.example.chat.audit.AuditAction;
 import com.example.chat.audit.AuditEntry;
 import com.example.chat.audit.AuditRecorder;
 import com.example.chat.auth.ldap.LdapErrorCodes;
+import com.example.chat.auth.twofactor.TwoFactorChallengeTokens;
+import com.example.chat.auth.twofactor.TwoFactorService;
 import com.example.chat.auth.ldap.LdapLoginService;
 import com.example.chat.auth.ldap.LdapProperties;
 import com.example.chat.avatar.AvatarProperties;
@@ -14,6 +16,7 @@ import com.example.chat.user.User;
 import com.example.chat.user.UserDto;
 import com.example.chat.user.UserRepository;
 import com.example.chat.user.UsernameTakenException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +34,8 @@ public class AuthService {
     /** Cùng một câu cho "sai mật khẩu" và "không tồn tại", ở cả luồng nội bộ lẫn LDAP — chống dò tài khoản. */
     public static final String INVALID_CREDENTIALS_MESSAGE = "Invalid credentials";
 
+    public static final String TWO_FACTOR_CHALLENGE_EXPIRED = "TWO_FACTOR_CHALLENGE_EXPIRED";
+
     private static final String USERNAME_TAKEN_MESSAGE = "Username already exists";
     private static final String INVALID_REFRESH_TOKEN_MESSAGE = "Invalid or expired refresh token";
 
@@ -44,6 +49,8 @@ public class AuthService {
     private final LdapProperties ldapProps;
     private final LdapLoginService ldapLoginService;
     private final AuditRecorder auditRecorder;
+    private final TwoFactorService twoFactorService;
+    private final TwoFactorChallengeTokens twoFactorChallenges;
 
     public AuthService(UserRepository userRepo,
                        PasswordHasher hasher,
@@ -54,7 +61,9 @@ public class AuthService {
                        SessionRevoker sessionRevoker,
                        LdapProperties ldapProps,
                        LdapLoginService ldapLoginService,
-                       AuditRecorder auditRecorder) {
+                       AuditRecorder auditRecorder,
+                       TwoFactorService twoFactorService,
+                       TwoFactorChallengeTokens twoFactorChallenges) {
         this.userRepo = userRepo;
         this.hasher = hasher;
         this.jwt = jwt;
@@ -65,6 +74,8 @@ public class AuthService {
         this.ldapProps = ldapProps;
         this.ldapLoginService = ldapLoginService;
         this.auditRecorder = auditRecorder;
+        this.twoFactorService = twoFactorService;
+        this.twoFactorChallenges = twoFactorChallenges;
     }
 
     @Transactional
@@ -86,13 +97,40 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req) {
+    public AuthDtos.LoginResponse login(AuthDtos.LoginRequest req) {
         User user;
         try {
             user = authenticate(req);
         } catch (ApiException rejected) {
             auditRecorder.record(AuditEntry.loginFailed(req.username(), rejected.getCode()));
             throw rejected;
+        }
+        if (twoFactorService.isEnabled(user.id())) {
+            // Đúng mật khẩu mới là một nửa — chưa mở phiên, chưa ghi "đăng nhập thành công".
+            return new AuthDtos.TwoFactorChallengeResponse(
+                    true, twoFactorChallenges.issue(user.id()), twoFactorChallenges.ttlSeconds());
+        }
+        auditRecorder.record(AuditEntry.selfAction(AuditAction.LOGIN_SUCCEEDED, user));
+        return tokenFor(user);
+    }
+
+    /**
+     * Bước 2 đăng nhập (feature 043): mã từ app Authenticator hoặc một mã dự phòng.
+     *
+     * @throws ApiException 401 {@code TWO_FACTOR_CHALLENGE_EXPIRED} khi quá thời gian nhập mã,
+     *         401 {@code INVALID_TWO_FACTOR_CODE} khi sai mã
+     */
+    @Transactional
+    public AuthDtos.AuthResponse completeTwoFactorLogin(AuthDtos.TwoFactorLoginRequest req) {
+        User user = twoFactorChallenges.userIdOf(req.challengeToken())
+                .flatMap(userRepo::findById)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, TWO_FACTOR_CHALLENGE_EXPIRED,
+                        "Phiên đăng nhập đã hết hạn. Vui lòng nhập lại mật khẩu."));
+        requireActiveAccount(user);
+        if (!twoFactorService.verifyLoginCode(user, req.code())) {
+            auditRecorder.record(AuditEntry.loginFailed(user.username(), TwoFactorService.INVALID_CODE));
+            throw new ApiException(HttpStatus.UNAUTHORIZED, TwoFactorService.INVALID_CODE,
+                    "Mã xác thực không đúng hoặc đã hết hạn.");
         }
         auditRecorder.record(AuditEntry.selfAction(AuditAction.LOGIN_SUCCEEDED, user));
         return tokenFor(user);
@@ -233,7 +271,8 @@ public class AuthService {
     }
 
     private AuthDtos.AuthResponse authResponse(User user, String sessionId, String refreshToken) {
-        var token = jwt.issue(user.id(), user.username(), user.mustChangePassword(), sessionId);
+        var token = jwt.issue(user.id(), user.username(), user.mustChangePassword(),
+                twoFactorService.isEnrollmentRequired(user), sessionId);
         return new AuthDtos.AuthResponse(
                 token,
                 jwt.ttlSeconds(),

@@ -41,6 +41,9 @@ public class AppJwtService {
      */
     public static final String SESSION_ID_CLAIM = "sid";
 
+    /** Feature 043 — chính sách bắt buộc 2FA mà người này chưa bật; chỉ được làm việc thiết lập. */
+    public static final String TWO_FACTOR_SETUP_REQUIRED_CLAIM = "tfs";
+
     /** Token không gắn phiên nào — chỉ dành cho test; đường đăng nhập thật luôn có mã phiên. */
     public String issue(String userId, String username) {
         return issue(userId, username, false);
@@ -59,6 +62,12 @@ public class AppJwtService {
      * @param sessionId {@code null} = token không gắn phiên, filter không kiểm phiên.
      */
     public String issue(String userId, String username, boolean mustChangePassword, String sessionId) {
+        return issue(userId, username, mustChangePassword, false, sessionId);
+    }
+
+    /** @param twoFactorSetupRequired xem {@link #TWO_FACTOR_SETUP_REQUIRED_CLAIM} */
+    public String issue(String userId, String username, boolean mustChangePassword,
+                        boolean twoFactorSetupRequired, String sessionId) {
         Instant now = Instant.now();
         var builder = Jwts.builder()
                 .subject(userId)
@@ -70,6 +79,9 @@ public class AppJwtService {
         }
         if (sessionId != null) {
             builder.claim(SESSION_ID_CLAIM, sessionId);
+        }
+        if (twoFactorSetupRequired) {
+            builder.claim(TWO_FACTOR_SETUP_REQUIRED_CLAIM, true);
         }
         return builder.signWith(key).compact();
     }

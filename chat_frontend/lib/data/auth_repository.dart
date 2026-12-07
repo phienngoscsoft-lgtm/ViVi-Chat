@@ -27,6 +27,14 @@ class AuthResult {
   });
 }
 
+/// Đúng mật khẩu nhưng tài khoản bật xác thực 2 lớp (feature 043): phải gửi mã
+/// kèm [challengeToken] qua [AuthRepository.completeTwoFactorLogin].
+class TwoFactorRequiredException implements Exception {
+  TwoFactorRequiredException(this.challengeToken);
+
+  final String challengeToken;
+}
+
 class AuthRepository {
   /// Trần cho bước bỏ hàng đợi khi đăng xuất. Trên web, một tab khác của app còn
   /// giữ kết nối tới cùng database thì trình duyệt chặn lệnh xoá cho tới khi tab đó
@@ -44,6 +52,24 @@ class AuthRepository {
               '/api/auth/login',
               auth: false,
               body: {'username': username, 'password': password},
+            )
+            as Map<String, dynamic>;
+    if (res['twoFactorRequired'] == true) {
+      throw TwoFactorRequiredException(res['challengeToken'] as String);
+    }
+    return _persist(res);
+  }
+
+  /// Bước 2 đăng nhập: mã 6 số từ app Authenticator hoặc một mã dự phòng.
+  Future<AuthResult> completeTwoFactorLogin(
+    String challengeToken,
+    String code,
+  ) async {
+    final res =
+        await _api.post(
+              '/api/auth/login/two-factor',
+              auth: false,
+              body: {'challengeToken': challengeToken, 'code': code},
             )
             as Map<String, dynamic>;
     return _persist(res);

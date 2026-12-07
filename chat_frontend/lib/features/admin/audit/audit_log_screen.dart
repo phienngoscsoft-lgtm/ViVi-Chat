@@ -32,6 +32,10 @@ const auditActionFilters = [
   'USER_ROLE_CHANGED',
   'USER_DEACTIVATED',
   'USER_REACTIVATED',
+  'TWO_FACTOR_ENABLED',
+  'TWO_FACTOR_DISABLED',
+  'TWO_FACTOR_RESET',
+  'TWO_FACTOR_RECOVERY_CODE_USED',
 ];
 
 /// Tên loại sự kiện cho người đọc; loại lạ (máy chủ mới hơn app) giữ nguyên mã.
@@ -46,6 +50,11 @@ String auditActionLabel(AppLocalizations l10n, String action) =>
       'USER_ROLE_CHANGED' => l10n.auditActionUserRoleChanged,
       'USER_DEACTIVATED' => l10n.auditActionUserDeactivated,
       'USER_REACTIVATED' => l10n.auditActionUserReactivated,
+      'TWO_FACTOR_ENABLED' => l10n.auditActionTwoFactorEnabled,
+      'TWO_FACTOR_DISABLED' => l10n.auditActionTwoFactorDisabled,
+      'TWO_FACTOR_RESET' => l10n.auditActionTwoFactorReset,
+      'TWO_FACTOR_RECOVERY_CODE_USED' =>
+        l10n.auditActionTwoFactorRecoveryCodeUsed,
       _ => action,
     };
 

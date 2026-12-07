@@ -9,6 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 class _FakeAuthRepository implements AuthRepository {
+  @override
+  Future<AuthResult> completeTwoFactorLogin(
+    String challengeToken,
+    String code,
+  ) => throw UnimplementedError();
+
   _FakeAuthRepository(this._loginFn);
 
   final Future<AuthResult> Function(String username, String password) _loginFn;

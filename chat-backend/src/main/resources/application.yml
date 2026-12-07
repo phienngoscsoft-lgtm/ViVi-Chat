@@ -156,6 +156,13 @@ app:
       allowed-group-dn: ${APP_AUTH_LDAP_ALLOWED_GROUP_DN:}
       connect-timeout: ${APP_AUTH_LDAP_CONNECT_TIMEOUT:5s}
       read-timeout: ${APP_AUTH_LDAP_READ_TIMEOUT:5s}
+  # Feature 043 — xác thực 2 lớp. enforcement: NONE | ADMINS | ALL.
+  # encryption-key: Base64 của 32 byte (openssl rand -base64 32); trống = suy từ APP_JWT_SECRET.
+  two-factor:
+    enforcement: ${APP_TWO_FACTOR_ENFORCEMENT:NONE}
+    issuer: ${APP_TWO_FACTOR_ISSUER:ViVi Chat}
+    encryption-key: ${APP_TWO_FACTOR_ENCRYPTION_KEY:}
+    challenge-ttl: ${APP_TWO_FACTOR_CHALLENGE_TTL:5m}
   # Feature 042 — nhật ký kiểm toán. retention-days có sàn 365 (lưu nhật ký ≥ 12 tháng).
   audit:
     retention-days: ${APP_AUDIT_RETENTION_DAYS:400}

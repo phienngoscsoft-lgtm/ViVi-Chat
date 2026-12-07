@@ -63,6 +63,9 @@ class _FakeAuthStorage implements AuthStorage {
 }
 
 class _FakeApiClient implements ApiClient {
+  @override
+  Future<bool> refreshSession() async => false;
+
   _FakeApiClient(this._getHandler);
 
   final Future<dynamic> Function(String path) _getHandler;

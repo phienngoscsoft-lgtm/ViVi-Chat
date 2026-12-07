@@ -18,6 +18,7 @@ import '../my_documents/my_documents_identity.dart';
 import '../state/conversation_ui_state.dart';
 import '../state/sidebar_tab_state.dart';
 import 'avatar_with_presence.dart';
+import '../../profile/two_factor/two_factor_settings_dialog.dart';
 
 /// Rail điều hướng bên trái — tương đương cột module của Zalo PC.
 /// Hiện chỉ "Tin nhắn" hoạt động; các icon còn lại là placeholder mock
@@ -182,7 +183,7 @@ Future<void> _showLogoutSheet(BuildContext context, WidgetRef ref) async {
   }
 }
 
-enum _ProfileMenuAction { profile, settings, changePassword, logout }
+enum _ProfileMenuAction { profile, settings, changePassword, twoFactor, logout }
 
 class _UserAvatarButton extends ConsumerWidget {
   const _UserAvatarButton();
@@ -361,6 +362,27 @@ class _UserAvatarButton extends ConsumerWidget {
               ],
             ),
           ),
+        PopupMenuItem<_ProfileMenuAction>(
+          value: _ProfileMenuAction.twoFactor,
+          height: 40,
+          child: Row(
+            children: [
+              const Icon(
+                Icons.verified_user_outlined,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
+              const SizedBox(width: 12),
+              Text(
+                l10n.twoFactorTitle,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
         const PopupMenuDivider(height: 1),
         PopupMenuItem<_ProfileMenuAction>(
           value: _ProfileMenuAction.logout,
@@ -393,6 +415,9 @@ class _UserAvatarButton extends ConsumerWidget {
         break;
       case _ProfileMenuAction.changePassword:
         await ChangePasswordDialog.show(context);
+        break;
+      case _ProfileMenuAction.twoFactor:
+        await TwoFactorSettingsDialog.show(context);
         break;
       case _ProfileMenuAction.logout:
         await _showLogoutSheet(context, ref);

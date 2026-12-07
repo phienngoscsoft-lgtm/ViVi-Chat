@@ -46,7 +46,9 @@ class AuthServiceTest {
         var ldapLoginService = org.mockito.Mockito.mock(com.example.chat.auth.ldap.LdapLoginService.class);
         service = new AuthService(repo, hasher, jwt, avatarProps, refreshTokenRepo, licenseSeatGuard, sessionRevoker,
                 ldapDisabled, ldapLoginService,
-                org.mockito.Mockito.mock(com.example.chat.audit.AuditRecorder.class));
+                org.mockito.Mockito.mock(com.example.chat.audit.AuditRecorder.class),
+                org.mockito.Mockito.mock(com.example.chat.auth.twofactor.TwoFactorService.class),
+                org.mockito.Mockito.mock(com.example.chat.auth.twofactor.TwoFactorChallengeTokens.class));
     }
 
     @Test
@@ -89,7 +91,8 @@ class AuthServiceTest {
         var stored = new User("u_abc", "alice", fakeHash("secret123"), "Alice", Instant.now(), null, null);
         repo.byUsername.put("alice", stored);
 
-        var resp = service.login(new AuthDtos.LoginRequest("alice", "secret123"));
+        // Không bật 2FA (mock trả false) → có token ngay.
+        var resp = (AuthDtos.AuthResponse) service.login(new AuthDtos.LoginRequest("alice", "secret123"));
 
         assertThat(resp.token()).isEqualTo("token-for-alice");
         assertThat(resp.user().id()).isEqualTo("u_abc");
@@ -280,6 +283,12 @@ class AuthServiceTest {
 
         @Override
         public String issue(String userId, String username, boolean mustChangePassword, String sessionId) {
+            return issue(userId, username, mustChangePassword, false, sessionId);
+        }
+
+        @Override
+        public String issue(String userId, String username, boolean mustChangePassword,
+                            boolean twoFactorSetupRequired, String sessionId) {
             lastIssuedSessionId = sessionId;
             return "token-for-" + username + (mustChangePassword ? "-must-change" : "");
         }

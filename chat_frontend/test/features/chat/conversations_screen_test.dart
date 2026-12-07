@@ -108,6 +108,12 @@ class _FakeChatRepository
 
 class _FakeAuthRepository implements AuthRepository {
   @override
+  Future<AuthResult> completeTwoFactorLogin(
+    String challengeToken,
+    String code,
+  ) => throw UnimplementedError();
+
+  @override
   Future<AuthResult> login(String u, String p) async =>
       throw UnimplementedError();
 

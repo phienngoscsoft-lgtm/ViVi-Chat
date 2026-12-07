@@ -36,6 +36,7 @@ import 'my_documents/my_documents_identity.dart';
 import 'state/sidebar_tab_state.dart';
 import 'widgets/avatar_with_presence.dart';
 import '../../core/errors/user_facing_error.dart';
+import '../profile/two_factor/two_factor_settings_dialog.dart';
 
 class ConversationsScreen extends ConsumerStatefulWidget {
   const ConversationsScreen({super.key});
@@ -1260,6 +1261,13 @@ class _MockMeScreen extends ConsumerWidget {
                       l10n.accountSecurityDesc,
                       onTap: () => ChangePasswordDialog.show(context),
                     ),
+                  _buildMeItem(
+                    Icons.verified_user_outlined,
+                    Colors.teal,
+                    l10n.twoFactorTitle,
+                    l10n.twoFactorDescription,
+                    onTap: () => TwoFactorSettingsDialog.show(context),
+                  ),
                   _buildMeItem(
                     Icons.settings_outlined,
                     Colors.grey,

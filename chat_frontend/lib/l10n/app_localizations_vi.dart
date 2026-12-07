@@ -5322,4 +5322,123 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActionUserReactivated => 'Mở khoá tài khoản';
+
+  @override
+  String get twoFactorTitle => 'Xác thực 2 lớp';
+
+  @override
+  String get twoFactorDescription =>
+      'Ngoài mật khẩu, mỗi lần đăng nhập cần thêm mã 6 số từ ứng dụng Google Authenticator hoặc Microsoft Authenticator trên điện thoại.';
+
+  @override
+  String get twoFactorStatusOn => 'Đang bật';
+
+  @override
+  String get twoFactorStatusOff => 'Đang tắt';
+
+  @override
+  String twoFactorRecoveryRemaining(int count) {
+    return 'Còn $count mã dự phòng';
+  }
+
+  @override
+  String get twoFactorEnable => 'Bật xác thực 2 lớp';
+
+  @override
+  String get twoFactorDisable => 'Tắt xác thực 2 lớp';
+
+  @override
+  String get twoFactorScanQr =>
+      '1. Mở ứng dụng Authenticator và quét mã QR này';
+
+  @override
+  String get twoFactorManualKey =>
+      'Không quét được? Nhập khoá này vào ứng dụng:';
+
+  @override
+  String get twoFactorEnterCode => '2. Nhập mã 6 số đang hiện trong ứng dụng';
+
+  @override
+  String get twoFactorCodeHint => 'Mã 6 số';
+
+  @override
+  String get twoFactorConfirm => 'Xác nhận';
+
+  @override
+  String get twoFactorRecoveryTitle => 'Lưu mã dự phòng';
+
+  @override
+  String get twoFactorRecoveryBody =>
+      'Mỗi mã dùng được một lần khi bạn mất điện thoại. Hãy lưu ở nơi an toàn — đây là lần duy nhất các mã này được hiện.';
+
+  @override
+  String get twoFactorCopyCodes => 'Sao chép tất cả';
+
+  @override
+  String get twoFactorCodesCopied => 'Đã sao chép mã dự phòng';
+
+  @override
+  String get twoFactorDone => 'Tôi đã lưu xong';
+
+  @override
+  String get twoFactorDisableBody =>
+      'Nhập mã 6 số hiện tại hoặc một mã dự phòng để tắt xác thực 2 lớp.';
+
+  @override
+  String get twoFactorLoginTitle => 'Nhập mã xác thực';
+
+  @override
+  String get twoFactorLoginBody =>
+      'Mở ứng dụng Authenticator trên điện thoại và nhập mã 6 số. Mất điện thoại? Nhập một mã dự phòng.';
+
+  @override
+  String get twoFactorCodeOrRecoveryHint => 'Mã 6 số hoặc mã dự phòng';
+
+  @override
+  String get twoFactorForcedTitle => 'Công ty yêu cầu bật xác thực 2 lớp';
+
+  @override
+  String get twoFactorForcedBody =>
+      'Bạn cần bật xác thực 2 lớp trước khi tiếp tục sử dụng ứng dụng.';
+
+  @override
+  String get twoFactorEnabledToast => 'Đã bật xác thực 2 lớp';
+
+  @override
+  String get twoFactorDisabledToast => 'Đã tắt xác thực 2 lớp';
+
+  @override
+  String get adminResetTwoFactor => 'Gỡ xác thực 2 lớp';
+
+  @override
+  String adminResetTwoFactorConfirm(String name) {
+    return 'Gỡ xác thực 2 lớp của $name? Lần đăng nhập tới người này chỉ cần mật khẩu.';
+  }
+
+  @override
+  String get adminResetTwoFactorDone => 'Đã gỡ xác thực 2 lớp';
+
+  @override
+  String get errInvalidTwoFactorCode =>
+      'Mã xác thực không đúng hoặc đã được dùng.';
+
+  @override
+  String get errTwoFactorChallengeExpired =>
+      'Quá thời gian nhập mã. Vui lòng đăng nhập lại.';
+
+  @override
+  String get errTwoFactorSetupRequired =>
+      'Công ty yêu cầu bật xác thực 2 lớp trước khi tiếp tục.';
+
+  @override
+  String get auditActionTwoFactorEnabled => 'Bật xác thực 2 lớp';
+
+  @override
+  String get auditActionTwoFactorDisabled => 'Tắt xác thực 2 lớp';
+
+  @override
+  String get auditActionTwoFactorReset => 'Admin gỡ xác thực 2 lớp';
+
+  @override
+  String get auditActionTwoFactorRecoveryCodeUsed => 'Dùng mã dự phòng';
 }

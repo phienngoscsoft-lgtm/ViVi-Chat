@@ -13,6 +13,7 @@ import '../chat/widgets/avatar_with_presence.dart';
 import '../profile/profile_state.dart';
 import 'admin_users_controller.dart';
 import 'audit/audit_log_screen.dart';
+import '../../data/two_factor_repository.dart';
 import 'widgets/create_user_dialog.dart';
 import 'widgets/edit_user_dialog.dart';
 import 'widgets/reactivate_user_dialog.dart';
@@ -683,6 +684,10 @@ class _AdminUserManagementPaneState
                   child: Text(AppLocalizations.of(context)!.adminResetPassword),
                 ),
               PopupMenuItem(
+                value: _RowAction.resetTwoFactor,
+                child: Text(AppLocalizations.of(context)!.adminResetTwoFactor),
+              ),
+              PopupMenuItem(
                 value: user.isAdmin
                     ? _RowAction.revokeAdmin
                     : _RowAction.grantAdmin,
@@ -718,6 +723,8 @@ class _AdminUserManagementPaneState
     switch (action) {
       case _RowAction.resetPassword:
         _confirmResetPassword(user);
+      case _RowAction.resetTwoFactor:
+        unawaited(_confirmResetTwoFactor(user));
       case _RowAction.grantAdmin:
         _confirmRoleChange(user, UserRole.admin);
       case _RowAction.revokeAdmin:
@@ -734,6 +741,35 @@ class _AdminUserManagementPaneState
             onUserReactivated: _controller.refresh,
           ),
         );
+    }
+  }
+
+  /// Feature 043 — gỡ 2FA cho người mất điện thoại.
+  Future<void> _confirmResetTwoFactor(AppUser user) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.adminResetTwoFactor),
+        content: Text(l10n.adminResetTwoFactorConfirm(user.displayName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.adminResetTwoFactor),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await ref.read(twoFactorRepositoryProvider).resetForUser(user.id);
+      if (mounted) AppToast.show(context, l10n.adminResetTwoFactorDone);
+    } catch (e) {
+      if (mounted) showErrorToast(context, e);
     }
   }
 
@@ -977,6 +1013,7 @@ _Badge get _lockedBadge => _Badge(
 
 enum _RowAction {
   resetPassword,
+  resetTwoFactor,
   grantAdmin,
   revokeAdmin,
   deactivate,

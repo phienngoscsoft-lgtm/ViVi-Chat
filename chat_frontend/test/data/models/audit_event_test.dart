@@ -48,10 +48,7 @@ void main() {
     });
 
     test('Loại sự kiện lạ (máy chủ mới hơn app) → giữ nguyên mã', () {
-      expect(
-        auditActionLabel(l10n, 'TWO_FACTOR_ENABLED'),
-        'TWO_FACTOR_ENABLED',
-      );
+      expect(auditActionLabel(l10n, 'SOME_FUTURE_EVENT'), 'SOME_FUTURE_EVENT');
     });
   });
 }

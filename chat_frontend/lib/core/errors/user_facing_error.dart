@@ -62,6 +62,12 @@ String _messageForApi(ApiException error, String fallback) {
       return l10n.errLdapAccessDenied;
     case passwordManagedByLdapErrorCode:
       return l10n.errPasswordManagedByLdap;
+    case invalidTwoFactorCodeErrorCode:
+      return l10n.errInvalidTwoFactorCode;
+    case twoFactorChallengeExpiredErrorCode:
+      return l10n.errTwoFactorChallengeExpired;
+    case twoFactorSetupRequiredErrorCode:
+      return l10n.errTwoFactorSetupRequired;
   }
   switch (error.status) {
     case 401:

@@ -47,8 +47,15 @@ public class AuthController {
 
     @PostMapping("/auth/login")
     @RateLimit(type = RateLimitType.IP, capacity = 5, refillTokens = 5, refillSeconds = 60)
-    public AuthDtos.AuthResponse login(@Valid @RequestBody AuthDtos.LoginRequest req) {
+    public AuthDtos.LoginResponse login(@Valid @RequestBody AuthDtos.LoginRequest req) {
         return authService.login(req);
+    }
+
+    /** Feature 043 — bước 2 đăng nhập cho tài khoản bật xác thực 2 lớp. */
+    @PostMapping("/auth/login/two-factor")
+    @RateLimit(type = RateLimitType.IP, capacity = 5, refillTokens = 5, refillSeconds = 60)
+    public AuthDtos.AuthResponse loginTwoFactor(@Valid @RequestBody AuthDtos.TwoFactorLoginRequest req) {
+        return authService.completeTwoFactorLogin(req);
     }
 
     @PostMapping("/auth/refresh")

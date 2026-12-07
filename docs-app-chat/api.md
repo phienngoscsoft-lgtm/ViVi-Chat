@@ -163,6 +163,45 @@ Hai filter này KHÔNG tra DB nên không biết tài khoản có bị khoá hay
 
 ---
 
+## Xác thực 2 lớp (feature 043)
+
+Mã TOTP (RFC 6238: SHA1, 6 số, 30 giây, lệch ±30 giây) từ Google/Microsoft Authenticator, kèm 10 mã dự phòng dùng một lần.
+
+### Đăng nhập 2 bước
+
+`POST /api/auth/login` với tài khoản đã bật 2FA trả **200**:
+```json
+{ "twoFactorRequired": true, "challengeToken": "eyJ...", "expiresIn": 300 }
+```
+Không có access token. Gửi tiếp `POST /api/auth/login/two-factor` `{ "challengeToken": "...", "code": "123456" }`
+(`code` là mã 6 số hoặc một mã dự phòng dạng `ABCDE-FGHJK`) → `AuthResponse` như đăng nhập thường.
+Lỗi: `401 INVALID_TWO_FACTOR_CODE` (sai / đã dùng), `401 TWO_FACTOR_CHALLENGE_EXPIRED` (quá 5 phút), `403 ACCOUNT_DEACTIVATED`.
+Giới hạn 5 lần/phút/IP. `challengeToken` ký bằng khoá khác access token nên không dùng được làm `Authorization`.
+
+### Tự quản lý — `/api/me/two-factor`
+
+| Method | Path | Body | Kết quả |
+|---|---|---|---|
+| GET | `/api/me/two-factor` | | `{ enabled, recoveryCodesRemaining, setupRequired }` |
+| POST | `/api/me/two-factor/setup` | | `{ secret, otpauthUri }` — gọi lại thì thay secret chờ |
+| POST | `/api/me/two-factor/enable` | `{ code }` | `{ recoveryCodes: [10 mã] }` — chỉ trả một lần; sau đó nên `POST /api/auth/refresh` |
+| POST | `/api/me/two-factor/disable` | `{ code }` | 204 |
+
+Lỗi: `400 INVALID_TWO_FACTOR_CODE`, `400 TWO_FACTOR_SETUP_NOT_STARTED`, `400 TWO_FACTOR_NOT_ENABLED`.
+
+### Admin — `DELETE /api/users/{userId}/two-factor`
+
+Gỡ 2FA cho người mất điện thoại (204). Chỉ admin đang hoạt động; ghi nhật ký `TWO_FACTOR_RESET`.
+
+### Chính sách bắt buộc
+
+`APP_TWO_FACTOR_ENFORCEMENT=NONE|ADMINS|ALL`. Người thuộc diện mà chưa bật nhận token mang claim `tfs`; mọi `/api/**` trả
+`403 TWO_FACTOR_SETUP_REQUIRED` trừ `/api/auth/**`, `/api/me`, `/api/me/two-factor/**` và kiểm tra phiên bản app.
+Bật xong gọi `/api/auth/refresh` để có token không còn cờ.
+
+Secret lưu mã hoá AES-256-GCM bằng `APP_TWO_FACTOR_ENCRYPTION_KEY` (Base64 32 byte; trống = suy từ `APP_JWT_SECRET`).
+Đổi khoá → mọi người phải thiết lập lại.
+
 ## Nhật ký kiểm toán (feature 042, chỉ ADMIN)
 
 ### GET `/api/audit-events?action=&actorUserId=&targetUserId=&from=&to=&limit=50&offset=0`

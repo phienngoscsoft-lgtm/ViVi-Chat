@@ -28,6 +28,9 @@ public class AuthFilter extends OncePerRequestFilter {
      * phiên để biết token này có còn giá trị không.
      */
     public static final String ISSUED_AT_ATTR = "tokenIssuedAt";
+
+    /** Đọc từ claim {@code tfs}; {@code TwoFactorEnrollmentFilter} (@Order(26)) dùng để chặn. */
+    public static final String TWO_FACTOR_SETUP_REQUIRED_ATTR = "twoFactorSetupRequired";
     /**
      * Mã phiên đăng nhập (claim {@code sid}); vắng mặt với token phát trước V79.
      * {@link AccountStatusEnforcementFilter} dùng để chặn phiên đã bị đá.
@@ -53,6 +56,9 @@ public class AuthFilter extends OncePerRequestFilter {
                 if (u != null) req.setAttribute(USERNAME_ATTR, u.toString());
                 if (Boolean.TRUE.equals(claims.get(AppJwtService.MUST_CHANGE_PASSWORD_CLAIM, Boolean.class))) {
                     req.setAttribute(MUST_CHANGE_PASSWORD_ATTR, Boolean.TRUE);
+                }
+                if (Boolean.TRUE.equals(claims.get(AppJwtService.TWO_FACTOR_SETUP_REQUIRED_CLAIM, Boolean.class))) {
+                    req.setAttribute(TWO_FACTOR_SETUP_REQUIRED_ATTR, Boolean.TRUE);
                 }
                 var issuedAt = claims.getIssuedAt();
                 if (issuedAt != null) req.setAttribute(ISSUED_AT_ATTR, issuedAt.toInstant());

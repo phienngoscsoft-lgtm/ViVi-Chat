@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/api_client.dart';
 import '../../data/auth_repository.dart';
+import 'two_factor_login_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/errors/user_facing_error.dart';
 
@@ -69,6 +70,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .read(authRepositoryProvider)
           .login(_username.text.trim(), _password.text);
       if (mounted) context.go('/conversations');
+    } on TwoFactorRequiredException catch (challenge) {
+      // Feature 043: đúng mật khẩu, còn bước nhập mã.
+      if (mounted) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                TwoFactorLoginScreen(challengeToken: challenge.challengeToken),
+          ),
+        );
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = _errorMessage(context, e));
     } catch (e) {
