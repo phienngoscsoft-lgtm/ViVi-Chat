@@ -11,6 +11,7 @@ import '../../core/env.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_toast.dart';
 import 'settings_state.dart';
+import 'widgets/message_retention_notice.dart';
 
 /// Phiên bản của bản cài đang chạy, đọc từ chính gói cài đặt (xem
 /// [readAppVersion]) để tab Giới thiệu không lệch với bản thật.
@@ -382,6 +383,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
                   ? notifier.updatePreviewMessage
                   : null,
             ),
+            const MessageRetentionNotice(),
           ],
         );
 

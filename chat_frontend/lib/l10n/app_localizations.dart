@@ -9595,6 +9595,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dùng mã dự phòng'**
   String get auditActionTwoFactorRecoveryCodeUsed;
+
+  /// No description provided for @messageRetentionNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo chính sách của công ty, tin nhắn và tệp cũ hơn {days} ngày được tự động xoá vĩnh viễn.'**
+  String messageRetentionNotice(int days);
+
+  /// No description provided for @auditActionMessagesExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự xoá tin quá hạn giữ'**
+  String get auditActionMessagesExpired;
 }
 
 class _AppLocalizationsDelegate

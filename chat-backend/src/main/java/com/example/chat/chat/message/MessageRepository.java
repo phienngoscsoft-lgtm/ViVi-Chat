@@ -105,6 +105,24 @@ public interface MessageRepository extends JpaRepository<MessageEntity, String>,
                                                   Limit limit);
 
     /**
+     * Feature 044 — tin quá hạn giữ theo chính sách công ty, BẤT KỂ trạng thái (còn sống,
+     * xoá mềm, thu hồi). Điều kiện {@code createdAt < :before} cũng là khoá phân vùng nên
+     * Postgres chỉ quét các partition cũ. Phân trang bằng con trỏ như
+     * {@link #findGcCandidatesOlderThan}.
+     */
+    @Query("""
+            SELECT m FROM MessageEntity m
+            WHERE m.createdAt < :before
+              AND (m.createdAt > :afterCreatedAt
+                   OR (m.createdAt = :afterCreatedAt AND m.id > :afterId))
+            ORDER BY m.createdAt, m.id
+            """)
+    List<MessageEntity> findCreatedBefore(@Param("before") Instant before,
+                                          @Param("afterCreatedAt") Instant afterCreatedAt,
+                                          @Param("afterId") String afterId,
+                                          Limit limit);
+
+    /**
      * Bỏ tham chiếu tệp khỏi một tin đã thu hồi, sau khi {@link MessageGcJob} đã xoá tệp.
      * Dòng tin vẫn ở lại để lịch sử còn hiện "Tin nhắn đã được thu hồi"; metadata NULL
      * cũng đưa tin ra khỏi {@code idx_messages_gc_candidates} nên job không quét lại.

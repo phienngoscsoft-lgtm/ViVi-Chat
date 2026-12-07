@@ -202,6 +202,16 @@ Bật xong gọi `/api/auth/refresh` để có token không còn cờ.
 Secret lưu mã hoá AES-256-GCM bằng `APP_TWO_FACTOR_ENCRYPTION_KEY` (Base64 32 byte; trống = suy từ `APP_JWT_SECRET`).
 Đổi khoá → mọi người phải thiết lập lại.
 
+## Chính sách lưu giữ tin nhắn (feature 044)
+
+### GET `/api/retention-policy`
+
+Cần token. Trả `{ "messageRetentionDays": 365 }`; `0` = giữ vĩnh viễn. App hiện thông báo trong Cài đặt → Chung khi > 0.
+
+Cấu hình máy chủ: `APP_MESSAGE_RETENTION_DAYS` (mặc định 0, sàn 30), `APP_MESSAGE_RETENTION_CRON` (2:15 hằng đêm),
+`APP_MESSAGE_RETENTION_MAX_PER_RUN` (50.000). Mỗi đêm xoá vĩnh viễn mọi tin cũ hơn hạn (còn sống, đã xoá, đã thu hồi)
+cùng dữ liệu con và tệp không còn tin nào dùng; ghi nhật ký `MESSAGES_EXPIRED`.
+
 ## Nhật ký kiểm toán (feature 042, chỉ ADMIN)
 
 ### GET `/api/audit-events?action=&actorUserId=&targetUserId=&from=&to=&limit=50&offset=0`

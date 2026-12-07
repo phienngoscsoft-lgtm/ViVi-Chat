@@ -33,6 +33,11 @@ public record AuditEntry(
                 null, null, reasonCode);
     }
 
+    /** Hệ thống tự làm theo chính sách (không có người làm, không có đối tượng là tài khoản). */
+    public static AuditEntry systemAction(AuditAction action, String detail) {
+        return new AuditEntry(action, AuditOutcome.SUCCESS, null, null, null, null, detail);
+    }
+
     /** Admin thao tác thành công lên tài khoản {@code target}. */
     public static AuditEntry adminAction(AuditAction action, String adminUserId, User target, String detail) {
         return new AuditEntry(action, AuditOutcome.SUCCESS, adminUserId, null,

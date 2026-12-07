@@ -3431,5 +3431,7 @@
   "auditActionTwoFactorEnabled": "Two-factor turned on",
   "auditActionTwoFactorDisabled": "Two-factor turned off",
   "auditActionTwoFactorReset": "Two-factor removed by admin",
-  "auditActionTwoFactorRecoveryCodeUsed": "Recovery code used"
+  "auditActionTwoFactorRecoveryCodeUsed": "Recovery code used",
+  "messageRetentionNotice": "Per company policy, messages and files older than {days} days are permanently deleted.",
+  "auditActionMessagesExpired": "Expired messages deleted"
 }

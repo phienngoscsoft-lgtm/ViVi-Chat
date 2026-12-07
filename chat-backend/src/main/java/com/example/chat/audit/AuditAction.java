@@ -18,5 +18,7 @@ public enum AuditAction {
     TWO_FACTOR_ENABLED,
     TWO_FACTOR_DISABLED,
     TWO_FACTOR_RESET,
-    TWO_FACTOR_RECOVERY_CODE_USED
+    TWO_FACTOR_RECOVERY_CODE_USED,
+    // Feature 044 — chính sách lưu giữ tin nhắn (hệ thống tự xoá, không có người làm)
+    MESSAGES_EXPIRED
 }

@@ -5441,4 +5441,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActionTwoFactorRecoveryCodeUsed => 'Dùng mã dự phòng';
+
+  @override
+  String messageRetentionNotice(int days) {
+    return 'Theo chính sách của công ty, tin nhắn và tệp cũ hơn $days ngày được tự động xoá vĩnh viễn.';
+  }
+
+  @override
+  String get auditActionMessagesExpired => 'Tự xoá tin quá hạn giữ';
 }

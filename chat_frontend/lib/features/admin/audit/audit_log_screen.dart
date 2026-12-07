@@ -36,6 +36,7 @@ const auditActionFilters = [
   'TWO_FACTOR_DISABLED',
   'TWO_FACTOR_RESET',
   'TWO_FACTOR_RECOVERY_CODE_USED',
+  'MESSAGES_EXPIRED',
 ];
 
 /// Tên loại sự kiện cho người đọc; loại lạ (máy chủ mới hơn app) giữ nguyên mã.
@@ -55,6 +56,7 @@ String auditActionLabel(AppLocalizations l10n, String action) =>
       'TWO_FACTOR_RESET' => l10n.auditActionTwoFactorReset,
       'TWO_FACTOR_RECOVERY_CODE_USED' =>
         l10n.auditActionTwoFactorRecoveryCodeUsed,
+      'MESSAGES_EXPIRED' => l10n.auditActionMessagesExpired,
       _ => action,
     };
 

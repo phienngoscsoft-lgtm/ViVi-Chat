@@ -3473,5 +3473,8 @@
   "auditActionTwoFactorEnabled": "Bật xác thực 2 lớp",
   "auditActionTwoFactorDisabled": "Tắt xác thực 2 lớp",
   "auditActionTwoFactorReset": "Admin gỡ xác thực 2 lớp",
-  "auditActionTwoFactorRecoveryCodeUsed": "Dùng mã dự phòng"
+  "auditActionTwoFactorRecoveryCodeUsed": "Dùng mã dự phòng",
+  "messageRetentionNotice": "Theo chính sách của công ty, tin nhắn và tệp cũ hơn {days} ngày được tự động xoá vĩnh viễn.",
+  "@messageRetentionNotice": {"placeholders": {"days": {"type": "int"}}},
+  "auditActionMessagesExpired": "Tự xoá tin quá hạn giữ"
 }

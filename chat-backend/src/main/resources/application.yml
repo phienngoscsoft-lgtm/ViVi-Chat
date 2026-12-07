@@ -328,6 +328,14 @@ app:
       grace-period: ${APP_MESSAGE_GC_GRACE:PT720H} # 30 days
       cron: ${APP_MESSAGE_GC_CRON:0 0 2 * * *}     # daily at 2 AM
       batch-size: ${APP_MESSAGE_GC_BATCH_SIZE:500}  # số tin nạp mỗi lô — giải tán nhóm lớn không nạp cả trăm nghìn tin vào RAM
+    # Feature 044 — chính sách lưu giữ: tự xoá vĩnh viễn tin (kèm tệp) cũ hơn days ngày.
+    # 0 = giữ vĩnh viễn (mặc định). Sàn 30 ngày để một lỗi gõ cấu hình không xoá sạch lịch sử.
+    # Chạy 2:15, giữa message GC (2:00) và attachment GC (2:30).
+    retention:
+      days: ${APP_MESSAGE_RETENTION_DAYS:0}
+      cron: ${APP_MESSAGE_RETENTION_CRON:0 15 2 * * *}
+      batch-size: ${APP_MESSAGE_RETENTION_BATCH_SIZE:500}
+      max-per-run: ${APP_MESSAGE_RETENTION_MAX_PER_RUN:50000}
   refresh-token:
     gc:
       cron: ${APP_REFRESH_TOKEN_GC_CRON:0 0 0 * * *} # daily at midnight

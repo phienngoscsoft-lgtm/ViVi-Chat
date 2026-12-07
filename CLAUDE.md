@@ -275,7 +275,7 @@ Mỗi feature sống trong `specs/NNN-<slug>/` với artifact: `spec.md`, `plan.
 ---
 
 <!-- SPECKIT START -->
-Active feature plan: [specs/043-two-factor-auth/plan.md](specs/043-two-factor-auth/plan.md)
+Active feature plan: [specs/044-message-retention/plan.md](specs/044-message-retention/plan.md)
 
 For technologies, structure, and shell commands used in the current feature, read the plan above and its sibling artifacts (research.md, data-model.md, contracts/, quickstart.md).
 <!-- SPECKIT END -->

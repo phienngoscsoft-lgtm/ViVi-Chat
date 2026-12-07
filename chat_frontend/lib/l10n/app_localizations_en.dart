@@ -5501,4 +5501,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionTwoFactorRecoveryCodeUsed => 'Recovery code used';
+
+  @override
+  String messageRetentionNotice(int days) {
+    return 'Per company policy, messages and files older than $days days are permanently deleted.';
+  }
+
+  @override
+  String get auditActionMessagesExpired => 'Expired messages deleted';
 }
