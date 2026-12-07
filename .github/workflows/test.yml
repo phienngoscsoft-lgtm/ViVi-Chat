@@ -1,0 +1,103 @@
+name: Test
+
+# CI-01 — Trước đây repo chỉ có workflow đóng gói installer Windows, không có gì
+# bắt buộc test phải xanh trước khi merge. Hệ quả: 4 test frontend đỏ tồn tại
+# nhiều ngày trên main mà không ai bị chặn lại.
+on:
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+
+# PR đẩy liên tiếp thì huỷ lượt chạy cũ, chỉ giữ lượt mới nhất.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (mvn verify)
+    runs-on: ubuntu-latest
+
+    # Integration test KHÔNG dùng Testcontainers: application-test.yml trỏ thẳng vào
+    # postgres localhost:5432, database `chat_test` (xem ghi chú trong file đó — socket
+    # Docker Desktop trên máy dev không tương thích Testcontainers). Nên CI phải dựng
+    # sẵn một Postgres cùng toạ độ, nếu không toàn bộ IT sẽ đỏ vì không kết nối được.
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: chat
+          POSTGRES_PASSWORD: chat
+          POSTGRES_DB: chat
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+
+      - name: Tạo database chat_test
+        env:
+          PGPASSWORD: chat
+        run: psql -h localhost -U chat -d chat -c 'CREATE DATABASE chat_test;'
+
+      - name: Chạy test backend
+        working-directory: chat-backend
+        run: ./mvnw --batch-mode verify
+
+      # In thẳng chi tiết lỗi ra log thay vì upload artifact: repo private đã chạm
+      # hạn mức lưu trữ artifact (500 MB gói Free), nên upload chỉ tạo annotation đỏ
+      # "Artifact storage quota has been hit" mà KHÔNG có file để tải — tức là khi
+      # test đỏ thì không xem được vì sao đỏ, đúng lúc cần nhất.
+      - name: In chi tiết test thất bại
+        if: failure()
+        working-directory: chat-backend
+        run: |
+          for f in target/surefire-reports/*.txt; do
+            grep -q "FAILURE\|ERROR" "$f" 2>/dev/null && { echo "═══ $f"; cat "$f"; }
+          done
+          exit 0
+
+  frontend:
+    name: Frontend (analyze + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cài Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # Ghim đúng phiên bản dev đang dùng — xem chú thích ở build-windows.yml.
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+
+      - name: Tải dependency
+        working-directory: chat_frontend
+        run: flutter pub get
+
+      # Format và analyze chạy trước test: lỗi lint/format cho phản hồi nhanh hơn
+      # nhiều so với chờ toàn bộ test suite.
+      - name: Kiểm tra format
+        working-directory: chat_frontend
+        run: dart format --output=none --set-exit-if-changed .
+
+      # Chỉ chặn ở mức ERROR. Repo hiện có ~117 cảnh báo/info tồn đọng (unused import…);
+      # bật fatal ngay sẽ khiến CI đỏ từ ngày đầu và mất tác dụng cảnh báo. Dọn dần rồi
+      # siết lại bằng cách bỏ hai cờ này.
+      - name: Phân tích tĩnh
+        working-directory: chat_frontend
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Chạy test frontend
+        working-directory: chat_frontend
+        run: flutter test

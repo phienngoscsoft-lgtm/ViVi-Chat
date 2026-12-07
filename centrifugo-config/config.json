@@ -1,0 +1,61 @@
+{
+  "client": {
+    "allowed_origins": ["http://localhost:*", "https://chat.sync.greentomatoes.online"],
+    "user_connection_limit": 20
+  },
+  "admin": {
+    "enabled": true
+  },
+  "channel": {
+    "without_namespace": {
+      "allow_subscribe_for_client": false,
+      "allow_publish_for_client": false,
+      "presence": true,
+      "join_leave": true,
+      "force_push_join_leave": true,
+      "history_size": 100,
+      "history_ttl": "300s",
+      "allow_history_for_client": false,
+      "allow_presence_for_client": false,
+      "force_recovery": true
+    },
+    "namespaces": [
+      {
+        "name": "chat",
+        "allow_subscribe_for_client": false,
+        "allow_publish_for_client": false,
+        "presence": true,
+        "join_leave": true,
+        "history_size": 100,
+        "history_ttl": "24h",
+        "allow_history_for_client": false,
+        "allow_presence_for_client": false,
+        "force_recovery": true
+      },
+      {
+        "name": "typing",
+        "allow_subscribe_for_client": false,
+        "allow_publish_for_client": false,
+        "presence": false,
+        "join_leave": false,
+        "history_size": 0,
+        "history_ttl": "0s",
+        "allow_history_for_client": false,
+        "allow_presence_for_client": false,
+        "force_recovery": false
+      },
+      {
+        "name": "system",
+        "allow_subscribe_for_client": false,
+        "allow_publish_for_client": false,
+        "presence": true,
+        "join_leave": false,
+        "history_size": 0,
+        "history_ttl": "0s",
+        "allow_history_for_client": false,
+        "allow_presence_for_client": false,
+        "force_recovery": false
+      }
+    ]
+  }
+}

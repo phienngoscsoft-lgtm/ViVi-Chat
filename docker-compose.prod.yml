@@ -1,0 +1,380 @@
+# Stack Production: Spring Boot (build) + Centrifugo + Redis + Postgres + MinIO + Nginx
+
+# Log Docker mặc định không có trần: file json-file phình tới khi đầy đĩa, và ổ đầy
+# thì Postgres ngừng ghi trước cả khi ai đó kịp nhận ra. Trần 50MB × 3 file mỗi
+# service giữ tổng log dưới ~1GB cho toàn stack.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
+# Ngân sách RAM/CPU đặt qua .env (install.sh gọi scripts/resource-profile.sh để tự chọn
+# theo cấu hình máy chủ thật). Không có trần thì JVM đọc RAM CẢ MÁY và xin tới 75% —
+# OOM killer của kernel sẽ giết một tiến trình bất kỳ, thường không phải thủ phạm.
+# Postgres bị giết giữa lúc ghi là kịch bản tệ nhất.
+#
+# Mặc định dưới đây CỐ Ý lấy hồ sơ máy NHỎ NHẤT (4GB RAM / 2 nhân), không phải máy lớn:
+# `cpus` lớn hơn số nhân thật làm Docker từ chối tạo container ("range of CPUs is from
+# 0.01 to 2.00"), tức deploy trên VPS nhỏ chết ngay từ dòng lệnh — trong khi mặc định
+# thấp trên máy lớn chỉ khiến hệ thống chạy dè dặt. Hỏng an toàn quan trọng hơn chạy
+# nhanh. Máy lớn nâng trần bằng cách ghi MEM_*/CPU_* vào .env:
+#
+#   source scripts/resource-profile.sh
+#   print_resource_budget "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)" "$(nproc)" >> .env
+
+services:
+  # 1. Cơ sở dữ liệu PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: app_chat_postgres_prod
+    # Mặc định của image là cấu hình cho máy tí hon (shared_buffers 128MB) — quá nhỏ
+    # cho bảng tin nhắn phân vùng hàng triệu dòng. Tuning phải đi cùng mem_limit,
+    # nếu không hai bên cấp phát chồng lấn nhau.
+    # autovacuum_*: mặc định của Postgres cố tình chạy chậm để không cướp I/O của
+    # query — cost_limit 200 tương đương vài MB/s. Với bảng messages phân vùng theo
+    # tháng cộng bảy job GC xoá hàng loạt mỗi đêm, nhịp đó không đuổi kịp lượng dòng
+    # chết sinh ra, và phần thiếu hụt tích lại thành "app chậm dần" sau vài tháng chứ
+    # không thành lỗi. Nâng cost_limit là cách rẻ nhất để dọn kịp; số worker chỉ cần
+    # đủ để một partition lớn đang bị dọn không chặn các bảng hàng đợi nhỏ.
+    #
+    # gin_pending_list_limit: hai index GIN trigram trên messages (tìm theo nội dung
+    # và theo tên tệp) gom bản ghi mới vào một danh sách chờ, và khi danh sách đầy thì
+    # CHÍNH câu INSERT xui xẻo phải gánh việc dồn cả danh sách vào cây. Trần thấp hơn
+    # mặc định 4MB đổi một lần khựng dài lấy nhiều lần khựng ngắn — với chat thì độ
+    # trễ gửi tin đều đặn quan trọng hơn thông lượng ghi tổng.
+    #
+    # jit=off: plan của GET /api/conversations gộp toàn bộ partition của `messages`
+    # nên cost ước tính vượt 500k, và Postgres gọi LLVM compile 542 hàm — đo trên
+    # dev: 1489ms compile cho một query chạy 9ms. Tệ hơn, custom plan khiến cái giá
+    # đó lặp lại 5 lần đầu trên MỖI connection mới, nên lúc client vừa mở app (đợt
+    # prefetch mở thêm connection) là lúc dính nặng nhất. JIT chỉ có lãi với query
+    # phân tích chạy hàng giây; chat toàn query ngắn chạy nhiều nên luôn lỗ.
+    # `postgres:15-alpine` CÓ kèm llvmjit.so — không thể trông vào việc image thiếu
+    # module để JIT tự tắt.
+    command: >
+      postgres
+      -c jit=off
+      -c shared_buffers=${PG_SHARED_BUFFERS:-192MB}
+      -c effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-512MB}
+      -c work_mem=${PG_WORK_MEM:-4MB}
+      -c maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-64MB}
+      -c max_connections=${PG_MAX_CONNECTIONS:-100}
+      -c autovacuum_max_workers=${PG_AUTOVACUUM_MAX_WORKERS:-3}
+      -c autovacuum_vacuum_cost_limit=${PG_AUTOVACUUM_COST_LIMIT:-1000}
+      -c autovacuum_naptime=30s
+      -c gin_pending_list_limit=${PG_GIN_PENDING_LIST_LIMIT:-2MB}
+    mem_limit: ${MEM_POSTGRES:-768m}
+    cpus: ${CPU_POSTGRES:-0.5}
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pg_prod_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432" # Chỉ cho kết nối nội bộ từ localhost
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # 2. Redis làm Engine cho Centrifugo (history + presence). KHÔNG service nào khác
+  #    dùng Redis: rate-limit typing của backend là bucket in-memory (TypingRateLimiter),
+  #    nên hậu quả của việc Redis chật chỉ nằm trong phạm vi Centrifugo.
+  redis:
+    image: redis:7-alpine
+    container_name: app_chat_redis_prod
+    # Redis chỉ chứa dữ liệu TẠM của Centrifugo (history 100 tin/kênh TTL 24h +
+    # presence) — nguồn thật là Postgres. Không có maxmemory thì nó phình theo số
+    # hội thoại hoạt động cho tới khi kéo cả máy xuống. allkeys-lru đuổi key cũ khi
+    # chạm trần: client mất recovery phải tải lại lịch sử qua API, rẻ hơn OOM nhiều.
+    #
+    # Nhưng "rẻ hơn OOM" không có nghĩa là rẻ: LRU chỉ đuổi key KHI CHẠM TRẦN, tức
+    # đúng lúc cao điểm. Mỗi stream bị đuổi làm epoch của kênh đổi → mọi client của
+    # kênh đó nhận recovered=false → đồng loạt gọi lại API lịch sử + background sync,
+    # dồn tải sang backend và Postgres đúng lúc chúng cũng đang bận. Vì vậy trần mặc
+    # định dưới đây lấy theo hồ sơ 15GB (máy production thật) chứ không phải mức nhỏ
+    # nhất chạy được — resource-profile.sh vẫn hạ xuống khi máy nhỏ hơn.
+    #
+    # --save "" : dữ liệu ở đây tái tạo được, snapshot RDB không mang lại gì mà lúc
+    # fork copy-on-write còn đội bộ nhớ cgroup lên gần gấp đôi → chính nó mới là
+    # đường dẫn tới OOM-kill mà mem_limit không cứu được.
+    #
+    # client-output-buffer-limit pubsub: buffer gửi cho subscriber KHÔNG tính vào
+    # maxmemory. Mặc định Redis cho phép 32mb/subscriber — bằng nửa MEM_REDIS của hồ
+    # sơ nhỏ. Một burst publish lúc Centrifugo tiêu thụ chậm là đủ vượt cgroup và bị
+    # OOM-kill (kèm restart: always → lặp vô hạn). Siết theo hồ sơ máy: chạm trần thì
+    # Centrifugo bị ngắt khỏi Redis rồi kết nối lại — client mất recovery một nhịp,
+    # cùng loại suy giảm với LRU, thay vì cả Redis chết.
+    command: >
+      redis-server --requirepass ${REDIS_PASSWORD}
+      --maxmemory ${REDIS_MAXMEMORY:-256mb}
+      --maxmemory-policy allkeys-lru
+      --save ""
+      --appendonly no
+      --client-output-buffer-limit pubsub ${REDIS_PUBSUB_HARD:-32mb} ${REDIS_PUBSUB_SOFT:-8mb} 60
+      --ignore-warnings ARM64-COW-BUG
+    mem_limit: ${MEM_REDIS:-512m}
+    cpus: ${CPU_REDIS:-0.2}
+    logging: *default-logging
+    # Không mount volume: đã tắt RDB/AOF thì không có gì để lưu. Bản cài cũ còn volume
+    # redis_prod_data nằm lại trên đĩa, xoá tay được: docker volume rm app-chat_redis_prod_data
+    ports:
+      - "127.0.0.1:6379:6379" # Chỉ cho kết nối nội bộ
+    restart: always
+
+  # 3. MinIO Object Storage
+  minio:
+    image: minio/minio:latest
+    container_name: app_chat_minio_prod
+    command: server /data --console-address ":9001"
+    mem_limit: ${MEM_MINIO:-256m}
+    cpus: ${CPU_MINIO:-0.3}
+    logging: *default-logging
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - minio_prod_data:/data
+    ports:
+      - "127.0.0.1:9000:9000" # S3 API nội bộ
+      - "127.0.0.1:9001:9001" # Web console quản trị
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  # 4. Tự động khởi tạo Buckets (Attachments & Avatars) cho MinIO
+  minio-init:
+    image: minio/mc:latest
+    container_name: app_chat_minio_init_prod
+    # Hai container khởi tạo chạy ĐỒNG THỜI với cả stack lúc `up`, đúng lúc JVM của
+    # backend đang xin nhiều bộ nhớ nhất. Trên máy 2GB, vài trăm MB không ai đòi hỏi
+    # cũng đủ đẩy tổng vượt trần — nên chúng cũng phải có hạn mức.
+    mem_limit: ${MEM_INIT_TASKS:-64m}
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD};
+      mc mb --ignore-existing local/${MINIO_BUCKET};
+      mc anonymous set none local/${MINIO_BUCKET};
+      mc mb --ignore-existing local/${APP_AVATAR_BUCKET};
+      mc anonymous set download local/${APP_AVATAR_BUCKET};
+      "
+
+  # 4b. Seed sticker tự động (Feature 011) — chạy MỘT LẦN mỗi lần `up`.
+  # Idempotent (ON CONFLICT DO NOTHING + ON CONFLICT trên upload). Tái dùng
+  # scripts/seed-stickers.sh; chờ backend Flyway tạo bảng sticker_packs xong mới
+  # insert. Chạy sau minio-init (bucket + chính sách anonymous đã thiết lập).
+  sticker-seed:
+    # Xem ghi chú `image` ở service backend — bộ cài on-premise không có thư mục
+    # ./scripts để build, chỉ có image đã nạp sẵn từ file .tar.
+    image: app-chat-sticker-seed:latest
+    build:
+      context: ./scripts
+      dockerfile: seed-stickers.Dockerfile
+    container_name: app_chat_sticker_seed_prod
+    mem_limit: ${MEM_STICKER_SEED:-128m}
+    cpus: ${CPU_STICKER_SEED:-0.5}
+    logging: *default-logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    environment:
+      - ASSETS_DIR=/seed/sticker-assets
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
+      - MINIO_BUCKET=${MINIO_BUCKET}
+      # Phải khớp APP_STORAGE_PUBLIC_BASE_URL của backend (path /chat-attachments,
+      # khớp location trong nginx.conf). URL được ghi cứng vào DB lúc seed.
+      - APP_STORAGE_PUBLIC_BASE_URL=https://chat.sync.greentomatoes.online/chat-attachments
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - ./scripts/seed-stickers.sh:/seed/seed-stickers.sh:ro
+      - ./scripts/sticker-assets:/seed/sticker-assets:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        echo "[sticker-seed] Chờ backend tạo bảng sticker_packs...";
+        until PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h "$${POSTGRES_HOST}" -p "$${POSTGRES_PORT}" \
+              -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -tAc \
+              "select to_regclass('public.sticker_packs')" 2>/dev/null | grep -q sticker_packs; do
+          echo "[sticker-seed] schema chưa sẵn sàng, chờ 3s..."; sleep 3;
+        done;
+        exec bash /seed/seed-stickers.sh
+    restart: "no"
+
+  # 5. Realtime Centrifugo Server (Sử dụng Redis Engine)
+  centrifugo:
+    image: centrifugo/centrifugo:v6
+    container_name: app_chat_centrifugo_prod
+    command: centrifugo --config=/centrifugo/config.json
+    mem_limit: ${MEM_CENTRIFUGO:-192m}
+    cpus: ${CPU_CENTRIFUGO:-0.3}
+    logging: *default-logging
+    environment:
+      - CENTRIFUGO_ENGINE_TYPE=redis
+      - CENTRIFUGO_ENGINE_REDIS_ADDRESS=redis:6379
+      - CENTRIFUGO_ENGINE_REDIS_PASSWORD=${REDIS_PASSWORD}
+      - CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY=${CENTRIFUGO_HMAC_SECRET}
+      - CENTRIFUGO_HTTP_API_KEY=${CENTRIFUGO_API_KEY}
+      - CENTRIFUGO_ADMIN_PASSWORD=${CENTRIFUGO_ADMIN_PASSWORD}
+      - CENTRIFUGO_ADMIN_SECRET=${CENTRIFUGO_ADMIN_SECRET}
+    volumes:
+      - ./centrifugo-config/config.json:/centrifugo/config.json:ro
+    ports:
+      - "127.0.0.1:8000:8000" # Nginx proxy kết nối qua port này
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    depends_on:
+      - redis
+    restart: always
+
+  # 6. Spring Boot Backend (Tự động build tại chỗ từ thư mục nguồn)
+  # `image` đặt tên cố định cho image build ra. Bộ cài on-premise chỉ có file .tar
+  # (đã `docker load`) chứ KHÔNG có thư mục nguồn ./chat-backend — nhờ image tồn tại
+  # sẵn nên `docker compose up` dùng lại luôn thay vì cố build và fail.
+  backend:
+    image: app-chat-backend:latest
+    build:
+      context: ./chat-backend
+      dockerfile: Dockerfile
+    container_name: app_chat_backend_prod
+    mem_limit: ${MEM_BACKEND:-1280m}
+    cpus: ${CPU_BACKEND:-0.8}
+    logging: *default-logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Java 17 tự đọc hạn mức cgroup, nên MaxRAMPercentage tính theo mem_limit ở trên
+      # chứ không phải RAM cả máy. Hạ 75 → 70: phần ngoài heap (metaspace, thread
+      # stack, direct buffer lúc upload file tới 200MB) cần chỗ thở, chạm trần cgroup
+      # là container bị OOM-kill rồi restart vô hạn vì `restart: always`.
+      #
+      # Máy nhỏ hạ tiếp xuống 65 qua .env: phần ngoài heap gần như KHÔNG co lại theo
+      # mem_limit (metaspace của Spring Boot vẫn ~130MB dù container 704m hay 4g), nên
+      # tỉ lệ càng phải nhường nhiều hơn khi trần càng thấp. resource-profile.sh đặt
+      # JVM_MAX_RAM_PERCENT và JVM_EXTRA_OPTS theo hồ sơ máy.
+      - JAVA_OPTS=-XX:+UseG1GC -XX:MaxRAMPercentage=${JVM_MAX_RAM_PERCENT:-70} ${JVM_EXTRA_OPTS:-}
+      # Bật profile prod → SecretsGuard fail-fast nếu thiếu secret env (SEC-05).
+      - SPRING_PROFILES_ACTIVE=prod
+      - DATABASE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      # ENDPOINT = nội bộ (backend ↔ MinIO cùng docker network) để upload/HEAD/range.
+      - APP_STORAGE_ENDPOINT=http://minio:9000
+      # Feature 016 — presigned URL ký theo Host: PUBLIC_BASE_URL phải là domain
+      # công khai client truy cập được (KHÔNG phải minio:9000 nội bộ), khớp
+      # server_name trong nginx. Sai host → chữ ký vô hiệu, tải file 403.
+      - APP_STORAGE_PUBLIC_BASE_URL=https://chat.sync.greentomatoes.online/chat-attachments
+      - CENTRIFUGO_API_URL=http://centrifugo:8000
+      # Feature 017 — backend gọi LiveKit RoomService/verify webhook qua mạng nội bộ.
+      - LIVEKIT_API_URL=http://livekit:7880
+      - FIREBASE_CREDENTIALS=/app/firebase-service-account.json
+      # Bản quyền on-premise — file license.key được mount vào /app (xem volumes).
+      # Thiếu file này bản đóng gói sẽ dừng ngay khi khởi động.
+      - APP_LICENSE_FILE_PATH=/app/license.key
+      # Feature 016 — pool DB rộng hơn cho ~300 user tải file đồng thời. Ghi cứng 30 ở
+      # đây từng làm hỏng bản cài nhỏ: mỗi connection Postgres là một tiến trình riêng
+      # (~5-10MB), 30 cái ăn hết một Postgres 320m trước khi phục vụ được ai.
+      # resource-profile.sh đặt giá trị theo hồ sơ máy, luôn giữ dưới PG_MAX_CONNECTIONS.
+      - APP_DB_POOL_MAX=${APP_DB_POOL_MAX:-30}
+      - APP_DB_POOL_MIN_IDLE=${APP_DB_POOL_MIN_IDLE:-5}
+      # Trần thời gian mỗi câu lệnh / transaction bỏ dở trên kết nối của backend
+      # (không áp cho migration). Máy yếu mà giải tán nhóm rất lớn bị cắt thì nới ra.
+      - APP_DB_STATEMENT_TIMEOUT=${APP_DB_STATEMENT_TIMEOUT:-120s}
+      - APP_DB_IDLE_IN_TX_TIMEOUT=${APP_DB_IDLE_IN_TX_TIMEOUT:-5min}
+    volumes:
+      - ./firebase-service-account.json:/app/firebase-service-account.json:ro
+      # License do nhà cung cấp cấp riêng cho từng khách hàng — mount read-only,
+      # KHÔNG nướng vào image (mỗi khách một file, hết hạn thì thay file rồi restart).
+      - ./license.key:/app/license.key:ro
+    ports:
+      - "127.0.0.1:8080:8080" # Nginx proxy kết nối qua port này
+      # OBS-01 — cổng quản trị (health + prometheus). Bind 127.0.0.1 nên chỉ truy
+      # cập được từ chính VPS (ssh tunnel / scraper chạy nội bộ), KHÔNG ra internet.
+      - "127.0.0.1:8081:8081"
+    # OBS-01 — trước đây chỉ hạ tầng (postgres/minio) có healthcheck, bản thân
+    # backend thì không: container "đang chạy" không đồng nghĩa ứng dụng còn phục vụ
+    # được. start-period rộng vì Flyway phải chạy migration trước khi app sẵn sàng.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    restart: always
+
+  # 6b. LiveKit SFU — media server cho gọi thoại/video (Feature 017).
+  # Signal (7880) chỉ bind localhost cho nginx proxy (/livekit/); media đi thẳng
+  # ra công khai: 7881/tcp + 7882/udp (+ 3478/udp TURN) — PHẢI mở firewall VPS.
+  livekit:
+    image: livekit/livekit-server:v1.9
+    container_name: app_chat_livekit_prod
+    command: --config /etc/livekit.yaml
+    # Co giãn mạnh nhất theo số cuộc gọi đồng thời — mỗi luồng media giữ buffer riêng.
+    mem_limit: ${MEM_LIVEKIT:-512m}
+    cpus: ${CPU_LIVEKIT:-0.8}
+    logging: *default-logging
+    environment:
+      # Tên key cố định app-chat-key (khớp webhook.api_key trong config) —
+      # LIVEKIT_API_KEY trong .env phải giữ đúng giá trị này.
+      - "LIVEKIT_KEYS=${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    volumes:
+      - ./livekit/config.prod.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "127.0.0.1:7880:7880" # signal — nginx proxy qua /livekit/
+      - "7881:7881"           # media TCP fallback
+      - "7882:7882/udp"       # media UDP (port đơn — research R6)
+      - "3478:3478/udp"       # TURN UDP embedded
+    depends_on:
+      - backend
+    restart: always
+
+  # 7. Nginx làm cổng Gateway công khai duy nhất cho hệ thống
+  nginx:
+    image: nginx:alpine
+    container_name: app_chat_nginx_prod
+    mem_limit: ${MEM_NGINX:-64m}
+    cpus: ${CPU_NGINX:-0.2}
+    logging: *default-logging
+    ports:
+      - "80:80"   # Cổng HTTP công khai
+      - "443:443" # Cổng HTTPS công khai (nếu có SSL)
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend-dist:/usr/share/nginx/html:ro # <-- Ánh xạ thư mục chứa Web đã build vào Container Nginx
+      - /etc/letsencrypt:/etc/nginx/ssl:ro       # <-- Đã mở Volume để Nginx đọc chứng chỉ SSL từ Host VPS
+    depends_on:
+      - backend
+      - centrifugo
+      - minio
+      - livekit
+    restart: always
+
+volumes:
+  pg_prod_data:
+  minio_prod_data:

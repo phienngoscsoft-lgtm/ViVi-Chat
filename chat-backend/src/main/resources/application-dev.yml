@@ -1,0 +1,10 @@
+app:
+  # SEC-03 — endpoint /api/debug/link-preview là bề mặt SSRF, chỉ bật ở dev.
+  link-preview:
+    debug-enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.example.chat: DEBUG
+    org.springframework.web: INFO

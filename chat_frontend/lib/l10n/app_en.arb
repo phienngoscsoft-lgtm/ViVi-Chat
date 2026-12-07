@@ -1,0 +1,3381 @@
+{
+  "@@locale": "en",
+  "appTitle": "NovaChat",
+  "settings": "Settings",
+  "settingsGeneral": "General Settings",
+  "settingsNotifications": "Notifications",
+  "settingsShortcuts": "Shortcuts",
+  "settingsAbout": "About",
+  "languageDisplay": "Display Language",
+  "close": "Close",
+  "startWithSystem": "Start with system",
+  "startWithSystemDesc": "Automatically open application when computer turns on.",
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English",
+  "settingsMessages": "Messages",
+  "autoMentionOnReply": "Auto-mention when replying in groups",
+  "autoMentionOnReplyDesc": "Automatically insert the @name of the person you reply to into the composer in group chats.",
+  "notificationConfig": "Notification Configuration",
+  "playNotificationSound": "Play sound when there is a new message",
+  "playNotificationSoundDesc": "Application will play a notification sound.",
+  "desktopNotifications": "Desktop Notifications",
+  "showDesktopNotifications": "Show notifications when there is a message",
+  "showDesktopNotificationsDesc": "Notification popup will appear on the corner of the screen.",
+  "previewMessage": "Preview message content",
+  "previewMessageDesc": "Show message content in notifications. When off, notifications only say \"New message\".",
+  "shortcutList": "Shortcut List",
+  "shortcutDesc": "Using shortcuts helps you message faster.",
+  "shortcutSendMessage": "Send message",
+  "shortcutNewLine": "New line",
+  "shortcutSearch": "Search messages in the open conversation",
+  "shortcutClose": "Close current window",
+  "aboutAppTitle": "NovaChat - Internal Comm",
+  "aboutVersion": "Version {version} (build {build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDesc": "Business internal communication and collaboration application. All of your data is absolutely secure.",
+  "aboutCopyright": "© 2026 Company Internal. All rights reserved.",
+  "messages": "Messages",
+  "contacts": "Contacts",
+  "contactsComingSoon": "Contacts — feature coming soon",
+  "importantMessages": "Starred Messages",
+  "fileCabinet": "Document Cabinet",
+  "fileCabinetComingSoon": "Document Cabinet — feature coming soon",
+  "work": "Tasks",
+  "workComingSoon": "Tasks — feature coming soon",
+  "accountInfo": "Account Info",
+  "myProfile": "My Profile",
+  "logout": "Log out",
+  "unpin": "Unpin",
+  "pin": "Pin conversation",
+  "moveToPriority": "Move to Priority",
+  "moveToOther": "Move to Other",
+  "assignedTagRemoved": "Removed conversation classification",
+  "assignedTagAdded": "Classified conversation into group: {tag}",
+  "@assignedTagAdded": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "manageTags": "Manage classification tags",
+  "classify": "Classify",
+  "markAsRead": "Mark as read",
+  "markAsUnread": "Mark as unread",
+  "conversationOptions": "Options",
+  "swipeActionMore": "More",
+  "swipeActionDelete": "Delete",
+  "swipeActionRead": "Read",
+  "swipeActionUnread": "Unread",
+  "inviteToGroup": "Add to group",
+  "muteConversation": "Mute notifications",
+  "unmuteConversation": "Unmute notifications",
+  "deleteHistory": "Delete chat history",
+  "deleteHistoryConfirm": "Delete chat history?",
+  "cannotUndo": "This action cannot be undone.",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "toastMuteEnabled": "Conversation muted",
+  "toastMuteDisabled": "Conversation unmuted",
+  "loginSubTitle": "Log in to your NovaChat Account\nto connect and collaborate with colleagues",
+  "loginWithPassword": "Log in with password",
+  "username": "Username",
+  "password": "Password",
+  "noAccountRegisterNow": "Don't have an account? Register now",
+  "registerSubTitle": "Register a NovaChat Account\nto connect and collaborate with colleagues",
+  "register": "Register",
+  "usernameRegisterHint": "Username (3-32, letters/numbers/_)",
+  "passwordRegisterHint": "Password (min 8 characters)",
+  "displayNameHint": "Display Name",
+  "createAccount": "Create Account",
+  "alreadyHaveAccount": "Already have an account? Log in now",
+  "errInvalidCredentials": "Invalid username or password",
+  "errUsernameLength": "Username must be 3-32 characters long",
+  "errUsernameFormat": "Username can only contain letters, numbers, underscores",
+  "errPasswordLength": "Password must be at least 8 characters long",
+  "emptyOtherConversations": "No conversations in Other tab",
+  "emptyConversations": "No conversations yet",
+  "addConversation": "Add Conversation",
+  "errLoadConversations": "Failed to load list: {error}",
+  "@errLoadConversations": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "retry": "Retry",
+  "search": "Search",
+  "createGroup": "Create Group",
+  "tabPriority": "Priority",
+  "tabOther": "Other",
+  "unread": "Unread",
+  "filtering": "Filtering",
+  "byStatus": "By Status",
+  "all": "All",
+  "byTags": "By Tags",
+  "options": "Options",
+  "confirm": "Confirm",
+  "confirmMarkAllAsRead": "Are you sure you want to mark all conversations as read?",
+  "cancelCaps": "CANCEL",
+  "markAllAsReadCaps": "MARK ALL AS READ",
+  "featureComingSoon": "{label} — feature under development",
+  "@featureComingSoon": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "hideConversation": "Hide conversation",
+  "hideConversationDesc": "Enter 4-digit PIN to hide this conversation:",
+  "setupPinTitle": "Set 4-digit PIN",
+  "setupPinDesc": "Create a 4-digit PIN to protect hidden conversations:",
+  "confirmPinTitle": "Confirm PIN",
+  "confirmPinDesc": "Re-enter 4-digit PIN to confirm:",
+  "enterPinToUnlock": "Enter PIN to open hidden conversation:",
+  "pinMismatchError": "PINs do not match. Please try again!",
+  "incorrectPinError": "Incorrect PIN. Please try again!",
+  "unhideConversation": "Unhide conversation",
+  "unhideConversationDesc": "Are you sure you want to restore this conversation to the chat list?",
+  "toastUnhideSuccess": "Conversation unhidden",
+  "hiddenConversationsSection": "Hidden Conversations",
+  "enterPin": "Enter PIN",
+  "hide": "HIDE",
+  "deleteConversation": "Delete conversation",
+  "deleteConversationDesc": "Are you sure you want to delete this conversation? All message history will be deleted and cannot be recovered.",
+  "reportViolation": "Report violation",
+  "reportViolationDesc": "Are you sure you want to report this account/group for violating the system's terms of service?",
+  "report": "REPORT",
+  "reportViolationSuccess": "Thank you for your report. We will review it as soon as possible.",
+  "toastMute1h": "Notifications muted for 1 hour",
+  "toastMute4h": "Notifications muted for 4 hours",
+  "toastMute8h": "Notifications muted for 8 hours",
+  "toastMuteForever": "Notifications muted indefinitely",
+  "mute1h": "For 1 hour",
+  "mute4h": "For 4 hours",
+  "mute8h": "For 8 hours",
+  "muteForever": "Until unmuted",
+  "toastMuteOff": "Notifications unmuted",
+  "toastMuteOn": "Notifications muted",
+  "toastHideSuccess": "Conversation hidden",
+  "toastDeleteSuccess": "Conversation deleted",
+  "toastAutoDeleteOff": "Auto-delete messages turned off",
+  "toastAutoDelete1d": "Messages set to auto-delete after 1 day",
+  "toastAutoDelete7d": "Messages set to auto-delete after 7 days",
+  "toastAutoDelete30d": "Messages set to auto-delete after 30 days",
+  "noAutoDelete": "Do not delete",
+  "autoDelete1d": "Auto-delete after 1 day",
+  "autoDelete7d": "Auto-delete after 7 days",
+  "autoDelete30d": "Auto-delete after 30 days",
+  "autoDeleteMessages": "Auto-delete messages",
+  "deleteConversationMenu": "Delete conversation",
+  "clearChatHistoryMenu": "Clear chat history",
+  "clearChatHistoryTitle": "Clear chat history",
+  "clearChatHistoryDesc": "All messages in this conversation will be removed on your side only. The other person keeps their messages. Are you sure?",
+  "clearChatHistoryConfirm": "CLEAR HISTORY",
+  "toastClearHistorySuccess": "Chat history cleared",
+  "clearChatHistoryFailed": "Couldn't clear chat history",
+  "reportViolationMenu": "Report",
+  "groupChat": "Group chat",
+  "youWithColon": "You: {text}",
+  "@youWithColon": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "you": "You",
+  "muteNotification": "Mute notifications",
+  "unmuteNotification": "Unmute notifications",
+  "strangerLabel": "user",
+  "importantMessagesTitle": "Important messages",
+  "toastLoadBookmarksError": "Error loading bookmarks: {error}",
+  "@toastLoadBookmarksError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "messageRecalled": "Message recalled",
+  "emptyLabel": "(empty)",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "noImportantMessages": "No important messages yet.\nHold a message and select \"Mark Message\" to save.",
+  "bookmarksSidebarTitle": "Marked messages",
+  "removeBookmark": "Remove bookmark",
+  "toastRemoveBookmarkError": "Could not remove bookmark: {error}",
+  "@toastRemoveBookmarkError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "addConversationTooltip": "Add conversation",
+  "exitSelectionMode": "Exit selection mode",
+  "selectedMessagesCount": "Selected {count} messages",
+  "@selectedMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "copySelected": "Copy selected messages",
+  "copiedMessagesCount": "Copied {count} messages",
+  "@copiedMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSelected": "Share selected messages",
+  "recallSelected": "Recall selected messages",
+  "recalledMessagesCount": "Recalled {count} messages",
+  "@recalledMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recallSelectedConfirmAction": "Recall",
+  "recallSelectedConfirmTitle": "Recall messages?",
+  "recallSelectedConfirmBody": "{count} messages will be recalled for everyone in the conversation. This cannot be undone.",
+  "@recallSelectedConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteForYou": "Delete for you",
+  "inviteToGroupTitle": "Invite to group",
+  "searchGroupHint": "Search group by name",
+  "noMatchingGroup": "No matching group found",
+  "inviteSentTo": "Sent invite to join group to {name}",
+  "@inviteSentTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminPermissionRequired": "Only administrators have permission to add members",
+  "inviteToGroupError": "Cannot invite to group: {error}",
+  "@inviteToGroupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToGroupSuccess": "Added to {successCount} groups, failed for {failCount} groups (Admin permission required)",
+  "@addedToGroupSuccess": {
+    "placeholders": {
+      "successCount": {
+        "type": "int"
+      },
+      "failCount": {
+        "type": "int"
+      }
+    }
+  },
+  "invite": "Invite",
+  "chatsTab": "Chats",
+  "groupsTab": "Groups",
+  "errLoadMoreHistory": "Failed to load more history: {error}",
+  "@errLoadMoreHistory": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errMessageNotFound": "Message not found or too old",
+  "errMessageDeleted": "Message does not exist or has been deleted",
+  "jumpingToMessage": "Opening message…",
+  "errJumpToMessage": "Could not scroll to the message — please try again",
+  "errRealtimeConnect": "Failed to connect to realtime: {error}",
+  "@errRealtimeConnect": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errLoadHistory": "Failed to load history: {error}",
+  "@errLoadHistory": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errRealtimeError": "Realtime error: {error}",
+  "@errRealtimeError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errUnpinFailed": "Failed to unpin: {error}",
+  "@errUnpinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errReactionFailed": "Failed to save reaction: {error}",
+  "@errReactionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errImageSelectFailed": "Failed to open image picker: {error}",
+  "@errImageSelectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errImageSendFailed": "Failed to send image \"{name}\": {error}",
+  "@errImageSendFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errFileSelectFailed": "Failed to open file picker: {error}",
+  "@errFileSelectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errFileReadFailed": "Failed to read file \"{name}\"",
+  "@errFileReadFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filePickerStillBusy": "Still preparing the selected file, please wait",
+  "filePickerPreparing": "Loading the selected file…",
+  "errFileTooLarge": "File \"{name}\" exceeds {maxMb}MB and cannot be sent",
+  "@errFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "errFileSendFailed": "Failed to send file \"{name}\": {error}",
+  "@errFileSendFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errCardSendFailed": "Failed to send name card: {error}",
+  "@errCardSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errStickerSendFailed": "Failed to send sticker: {error}",
+  "@errStickerSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errSendFailed": "Failed to send: {error}",
+  "@errSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "membersCount": "{count} members",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectingWithDots": "Connecting…",
+  "disconnected": "Disconnected",
+  "inactive": "Inactive",
+  "active": "Active",
+  "lastSeenMinutesAgo": "{count, plural, =1{Active 1 minute ago} other{Active {count} minutes ago}}",
+  "lastSeenHoursAgo": "{count, plural, =1{Active 1 hour ago} other{Active {count} hours ago}}",
+  "lastSeenDaysAgo": "{count, plural, =1{Active 1 day ago} other{Active {count} days ago}}",
+  "repliedToYou": "yourself",
+  "noMessagesGetStarted": "No messages yet — send a greeting to start",
+  "toastDeleteMessagesSuccess": "Deleted {count} messages on your side",
+  "@toastDeleteMessagesSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toastDeleteMessagesError": "Failed to delete: {error}",
+  "@toastDeleteMessagesError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "shareComingSoon": "Sharing — feature under development",
+  "repliedOriginalMessageRecalled": "Original message recalled — quote cancelled",
+  "quickLikeTooltip": "Quick 👍 reaction",
+  "isTyping": "typing...",
+  "justNow": "just now",
+  "minutesAgo": "{count}m",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count}h",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count}d",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "send": "Send",
+  "sticker": "Sticker",
+  "stickerComingSoon": "Sticker (coming soon)",
+  "images": "Send images",
+  "imagesComingSoon": "Send images (coming soon)",
+  "photosAndVideos": "Photos/Videos",
+  "composerFileAction": "File",
+  "attachFile": "Attach file",
+  "attachFileComingSoon": "Attach (coming soon)",
+  "formatText": "Text formatting",
+  "shareContact": "Share contact card",
+  "voiceMessage": "Voice message",
+  "moreOptions": "More options",
+  "moreOptionsComingSoon": "More options (coming soon)",
+  "inputMessageHint": "Enter message...",
+  "group": "Group",
+  "chatWith": "Chat with {name}",
+  "@chatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageDetails": "Message Details",
+  "sender": "Sender",
+  "time": "Time",
+  "length": "Length",
+  "charactersCount": "{count} characters",
+  "@charactersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Back",
+  "members": "Members",
+  "addMember": "Add member",
+  "membersListWithCount": "Member list ({count})",
+  "@membersListWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupOwner": "Group Owner",
+  "memberDeactivated": "Deactivated",
+  "groupAdmin": "Group Admin",
+  "transferOwnershipAndLeave": "Transfer ownership and leave",
+  "transferOwnershipAndLeaveConfirm": "Group owner permission will be transferred to the selected member, then you will leave the group. Continue?",
+  "leaveRoom": "Leave group",
+  "leaveRoomConfirm": "Are you sure you want to leave this group? You will not receive new messages from this group after leaving.",
+  "transferOwnershipFailed": "Failed to transfer ownership: {error}",
+  "@transferOwnershipFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "leftRoomToast": "Left the group",
+  "leaveRoomFailed": "Failed to leave group: {error}",
+  "@leaveRoomFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "promotedToAdminToast": "Promoted {name} to group admin",
+  "@promotedToAdminToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demotedToMemberToast": "Demoted {name} to member",
+  "@demotedToMemberToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeRoleFailed": "Failed to change role: {error}",
+  "@changeRoleFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "removeFromGroup": "Remove from group",
+  "removeFromGroupConfirm": "Are you sure you want to remove {name} from the group?",
+  "@removeFromGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remove",
+  "removedFromGroupToast": "Removed {name} from the group",
+  "@removedFromGroupToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFailed": "Failed to remove: {error}",
+  "@removeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "demoteAdmin": "Demote group admin",
+  "promoteToAdmin": "Promote to group admin",
+  "copyGroup": "Copy group",
+  "noSearchResults": "No results found for \"{query}\"",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "filterBy": "Filter by:",
+  "messagesTab": "Messages",
+  "filesTab": "Files",
+  "searchError": "Search error: {error}",
+  "@searchError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "dateSent": "Date sent",
+  "fromWithDate": "From {date}",
+  "@fromWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "toWithDate": "To {date}",
+  "@toWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "last7Days": "Last 7 days",
+  "last30Days": "Last 30 days",
+  "last90Days": "Last 90 days",
+  "selectTimeRange": "Select date range",
+  "fromDate": "From date",
+  "toDate": "To date",
+  "suggestedTime": "Suggested range",
+  "weekdayCn": "Su",
+  "weekdayT2": "Mo",
+  "weekdayT3": "Tu",
+  "weekdayT4": "We",
+  "weekdayT5": "Th",
+  "weekdayT6": "Fr",
+  "weekdayT7": "Sa",
+  "searchEmptyHint": "Enter keywords to start searching for\nmessages and files in the conversation",
+  "searchInConversation": "Search in conversation",
+  "enterKeywordsToSearch": "Enter keywords to search",
+  "clearTooltip": "Clear",
+  "unnamedFile": "(unnamed file)",
+  "clearFilter": "Clear filter",
+  "failedToLoad": "Failed to load: {error}",
+  "@failedToLoad": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "globalSearchTabContacts": "Contacts",
+  "globalSearchError": "An error occurred",
+  "globalSearchSeeAllMessages": "See all messages",
+  "globalSearchGroupNotSupported": "Group feature is not supported yet",
+  "globalSearchFileSearchComingSoon": "File search feature is under development",
+  "globalSearchEmptyResult": "No results found",
+  "globalSearchEmptyHint": "Please try another keyword",
+  "globalSearchInitialHint": "Enter keywords to search contacts, messages",
+  "globalSearchFilterFileType": "Type",
+  "globalSearchFilterFileTypeFilterLabel": "Filter by file type",
+  "globalSearchFilterDateFilterLabel": "Filter by date sent",
+  "senderFilterTitle": "Select sender",
+  "senderFilterMe": "Me",
+  "senderFilterMeWithDisplay": "Me ({displayName})",
+  "@senderFilterMeWithDisplay": {
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      }
+    }
+  },
+  "dateFilterClear": "Clear filter",
+  "dateFilterApply": "Apply",
+  "last365Days": "Last 365 days",
+  "personal": "Personal",
+  "tagCustomer": "Customers",
+  "tagFamily": "Family",
+  "tagWork": "Work",
+  "tagFriends": "Friends",
+  "tagReplyLater": "Reply later",
+  "tagColleagues": "Colleagues",
+  "searchFieldPlaceholder": "Phone number / Username",
+  "searchInitialPrompt": "Enter phone number or Username to search for colleagues.",
+  "searchResultsTitle": "Search results",
+  "sendMessageButton": "Message",
+  "profileCallButton": "Call",
+  "profilePersonalInfo": "Personal information",
+  "profilePhotos": "Photos",
+  "profileNoPersonalInfo": "No information yet",
+  "coverChange": "Change cover photo",
+  "coverRemove": "Remove cover photo",
+  "coverUpdateTitle": "Update cover photo",
+  "coverUpdated": "Cover photo updated",
+  "coverRemoved": "Cover photo removed",
+  "coverRemoveConfirmTitle": "Remove cover photo?",
+  "coverRemoveConfirmMessage": "Your profile will go back to the default background.",
+  "createGroupFailed": "Failed to create group: {error}",
+  "@createGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "groupNameHint": "Enter group name...",
+  "searchMemberHint": "Search by name or @username",
+  "noRecentChatsToGroup": "No recent chats — type name/@username to find friends to add to group.",
+  "recentChats": "Recent chats",
+  "noMembersFound": "No one matches \"{query}\"",
+  "@noMembersFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "deselectTooltip": "Deselect",
+  "creating": "Creating...",
+  "selected": "Selected",
+  "statusMuted": "Muted",
+  "statusPinned": "Pinned",
+  "toastPinEnabled": "Conversation pinned",
+  "toastPinDisabled": "Conversation unpinned",
+  "cannotUpdate": "Cannot update: {error}",
+  "@cannotUpdate": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchNoResultsFound": "No matching account found for this keyword.",
+  "copy": "Copy",
+  "pinnedListWithCount": "Pinned list ({count})",
+  "@pinnedListWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collapse": "Collapse",
+  "message": "Message",
+  "note": "Note",
+  "poll": "Poll",
+  "appointment": "Reminder",
+  "morePins": "+{count} pinned",
+  "@morePins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unpinMessage": "Unpin message",
+  "pinMessage": "Pin message",
+  "toastPinGroupEnabled": "Group pinned",
+  "errPinFailed": "Failed to pin message: {error}",
+  "@errPinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "verbPinned": "pinned",
+  "verbUnpinned": "unpinned",
+  "fallbackMessagePreview": "the message",
+  "view": "View",
+  "permissionPinDesc": "Pin messages, notes, polls to the top of the conversation",
+  "conversationInfo": "Conversation Info",
+  "errLoadConversation": "Failed to load conversation: {error}",
+  "@errLoadConversation": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errNoPeerData": "Panel has no peer data.",
+  "mediaPhotosVideos": "Photos/Videos",
+  "errLoadMedia": "Failed to load photos/videos: {error}",
+  "@errLoadMedia": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "viewAll": "View all",
+  "mediaFiles": "Files",
+  "errLoadFiles": "Failed to load files: {error}",
+  "@errLoadFiles": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "mediaLinks": "Links",
+  "errLoadLinks": "Failed to load links: {error}",
+  "@errLoadLinks": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errLoadInfo": "Failed to load info: {error}",
+  "@errLoadInfo": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "muteUntil8AM": "Until 8:00 AM",
+  "unmuteLabel": "Unmute notifications",
+  "muteConfirmDesc": "Are you sure you want to mute notifications for this conversation:",
+  "agree": "Agree",
+  "select": "Select",
+  "noLinksShared": "No links shared in this conversation yet",
+  "noFilesShared": "No files shared in this conversation yet",
+  "noMediaShared": "No photos or videos shared in this conversation yet",
+  "viewOriginalMessage": "View original message",
+  "downloadToDevice": "Download to device",
+  "deleteForMeOnly": "Delete for me only",
+  "recallForEveryone": "Recall for everyone",
+  "toastLinkCopied": "Link copied",
+  "toastMessageHidden": "Message hidden",
+  "errHideFailed": "Failed to hide: {error}",
+  "@errHideFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "toastRecallSuccess": "Message recalled",
+  "errRecallFailed": "Failed to recall: {error}",
+  "@errRecallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "featureUnderDevelopment": "{feature} — feature under development",
+  "@featureUnderDevelopment": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "filterBySender": "Filter by sender",
+  "filterByDate": "Filter by date",
+  "errorWithMessage": "Error: {message}",
+  "@errorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "noPhotosOrVideos": "No photos or videos yet",
+  "noFiles": "No files yet",
+  "noLinks": "No links yet",
+  "dateGroupHeader": "Month {month} Day {day}",
+  "@dateGroupHeader": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "storageArchive": "Storage",
+  "editNicknameTooltip": "Edit nickname",
+  "needFirstMessage": "Send the first message to use this feature",
+  "toastEditNicknameComingSoon": "Edit nickname — feature coming soon",
+  "share": "Share",
+  "viewProfile": "View\nprofile",
+  "hrInfo": "HR Information",
+  "hrInfoDesc": "View department, employee ID, job title",
+  "personalDrive": "Personal Drive",
+  "personalDriveDesc": "Store files and work documents",
+  "workCalendar": "Work Calendar & Tasks",
+  "workCalendarDesc": "Manage meetings and project progress",
+  "accountSecurity": "Account Security",
+  "accountSecurityDesc": "Set password and access devices",
+  "systemSettingsDesc": "Language, theme, keyboard shortcuts",
+  "personalDriveComingSoon": "Document storage feature is under development",
+  "workCalendarComingSoon": "Work calendar feature is under development",
+  "accountSecurityComingSoon": "Account security feature is under development",
+  "updateHrInfoComingSoon": "Update HR info — coming soon",
+  "staffId": "Employee ID",
+  "department": "Department",
+  "jobTitle": "Job Title",
+  "workEmail": "Work Email",
+  "deptBoardOfDirectors": "Board of Directors",
+  "deptSoftwareDev": "Software Development Dept",
+  "titleCto": "Chief Technology Officer",
+  "titleSoftwareEngineer": "Software Engineer",
+  "update": "Update",
+  "logoutConfirm": "Are you sure you want to log out?",
+  "discover": "Discover",
+  "diary": "Diary",
+  "errorLoadingProfile": "Failed to load profile: {error}",
+  "@errorLoadingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingPersonalInfo": "Loading personal info...",
+  "mockContactsSearchHint": "Search friends, messages...",
+  "mockContactsFriendRequests": "Friend Requests",
+  "mockContactsDeviceContacts": "Device Contacts",
+  "mockContactsGroups": "Groups",
+  "mockContactsOfficialAccount": "Official Account",
+  "mockContactsFriendList": "Friend List",
+  "mockContactsOnlineAgo": "Active {minutes} minutes ago",
+  "@mockContactsOnlineAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mockContactsActiveNow": "Active now",
+  "mockDiscoverySearchHint": "Discover features...",
+  "mockDiscoveryMiniApps": "Mini Apps",
+  "mockDiscoveryMiniAppsDesc": "Experience hundreds of utility services right on the application without installing anything else.",
+  "mockDiscoveryPopularServices": "Popular Services",
+  "mockDiscoveryWallet": "Linked Wallet",
+  "mockDiscoveryEntertainment": "Entertainment",
+  "mockDiscoveryGifts": "Gifts",
+  "mockDiscoveryEducation": "Education",
+  "mockDiscoveryFlightTickets": "Flight Tickets",
+  "mockDiscoveryShopping": "Shopping",
+  "mockDiscoveryPublicServices": "Public Services",
+  "mockDiscoveryHealth": "Health",
+  "mockNewsfeedStatusHint": "How are you today?",
+  "mockNewsfeedOneHourAgo": "1 hour ago",
+  "mockNewsfeedFiveHoursAgo": "5 hours ago",
+  "mockNewsfeedPost1": "Wonderful summer trip with everyone! 🌊🏖️",
+  "mockNewsfeedPost2": "Successfully finished the chat project. Thank you everyone for your support!",
+  "mockNewsfeedLike": "Like",
+  "mockNewsfeedComment": "Comment",
+  "comingSoonFeatureTitle": "\"{name}\" Feature",
+  "@comingSoonFeatureTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoonFeatureDesc": "This feature is under development and not ready to use. Please come back later!",
+  "comingSoonBackToMessages": "Back to Messages",
+  "errorPickImage": "Cannot open image picker: {error}",
+  "@errorPickImage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorReadImage": "Cannot read image",
+  "errorImageTooLarge": "Image maximum size is 5 MB",
+  "toastAvatarUpdated": "Profile picture updated successfully",
+  "errorUploadFailed": "Upload failed: {error}",
+  "@errorUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAvatarDeleted": "Profile picture deleted successfully",
+  "errorDeleteFailed": "Delete failed: {error}",
+  "@errorDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadPresetFailed": "Cannot load preset image: HTTP {statusCode}",
+  "@errorLoadPresetFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLoadPresetGeneric": "Error loading preset image: {error}",
+  "@errorLoadPresetGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarPresetLibrary": "Preset Library",
+  "currentAvatarTitle": "Current Profile Picture",
+  "deleteAvatarBtn": "Delete Picture",
+  "updateAvatarTitle": "Update Profile Picture",
+  "avatarEmptyStateText": "You haven't uploaded any profile picture yet",
+  "deleteAvatarConfirmTitle": "Delete profile picture?",
+  "deleteAvatarConfirmMessage": "After deleting, the profile picture will revert to the initial of the name.",
+  "uploadFromComputer": "Upload from computer",
+  "changePassword": "Change Password",
+  "oldPassword": "Current Password",
+  "newPassword": "New Password",
+  "confirmNewPassword": "Confirm New Password",
+  "changePasswordOtherDevicesNotice": "Other devices you are signed in on will be signed out.",
+  "changePasswordSuccess": "Password changed successfully!",
+  "passwordsDoNotMatch": "Confirm password does not match",
+  "errOldPasswordIncorrect": "Current password is incorrect",
+  "changePasswordBtn": "Update Password",
+  "errPasswordLengthShort": "New password must be at least 8 characters long",
+  "meetingsTab": "Meetings",
+  "tasksTab": "Tasks",
+  "noMeetings": "No upcoming meetings",
+  "noTasks": "No tasks to do",
+  "createMeeting": "Create Meeting",
+  "createTask": "Create Task",
+  "taskTitle": "Task Title",
+  "meetingTitle": "Meeting Title",
+  "meetingTime": "Meeting Time",
+  "meetingLocation": "Location / Link",
+  "assignee": "Assignee",
+  "dueDate": "Due Date",
+  "description": "Description",
+  "accept": "Accept",
+  "decline": "Decline",
+  "statusAccepted": "Accepted",
+  "statusDeclined": "Declined",
+  "statusPending": "Pending",
+  "statusTodo": "To Do",
+  "statusInProgress": "In Progress",
+  "statusDone": "Done",
+  "toastCreateSuccess": "Created successfully!",
+  "toastUpdateSuccess": "Updated successfully!",
+  "overdue": "Overdue",
+  "startTimeLabel": "Start",
+  "endTimeLabel": "End",
+  "yourTags": "Your labels",
+  "addTag": "Add label",
+  "addTagTitle": "Add new label",
+  "editTagTitle": "Edit label",
+  "tagNameLabel": "Label name",
+  "tagNameHint": "Input label name",
+  "tagColorLabel": "Label color",
+  "tagConversations": "Conversation labels",
+  "addConversationToTag": "Add conversation",
+  "noConversationInTag": "No conversation assigned yet",
+  "selectConversations": "Select conversations",
+  "saveTag": "Save label",
+  "deleteTagTitle": "Delete this label?",
+  "tagDeleted": "Label deleted",
+  "tagSaveFailed": "Could not save the label, try again later",
+  "emptyTagList": "No labels yet",
+  "doneLabel": "Done",
+  "deleteTagBody": "{count} conversations will lose this classification. This cannot be undone.",
+  "@deleteTagBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollEnterQuestion": "Enter poll question",
+  "pollNeedMinOptions": "At least 2 options required",
+  "pollCreateTitle": "Create Poll",
+  "pollQuestionLabel": "Poll Question",
+  "pollOptionLabel": "Option",
+  "pollOptionPlaceholder": "Option {number}",
+  "@pollOptionPlaceholder": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pollDeleteOption": "Delete option",
+  "pollAddOption": "Add option",
+  "pollAllowMultiple": "Allow multiple choices",
+  "pollAllowSingle": "Single choice only",
+  "pollDetailTitle": "Poll Details",
+  "pollNoVotersYet": "No votes yet",
+  "pollVoterCount": "{count} people voted",
+  "@pollVoterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollVoterSelectionSummary": "{voters} voters · {selections} selections",
+  "@pollVoterSelectionSummary": {
+    "placeholders": {
+      "voters": {
+        "type": "int"
+      },
+      "selections": {
+        "type": "int"
+      }
+    }
+  },
+  "pollOptionsHeader": "Poll Options",
+  "pollViewVotes": "View Poll",
+  "pollViewDetails": "View Details",
+  "pollUnpin": "Unpin Poll",
+  "pollPin": "Pin Poll",
+  "pollShareToGroup": "Share to Group",
+  "pollEnd": "End Poll",
+  "pollUserLeftGroup": "User left the group",
+  "pollQuickLike": "Quick 👍 reaction",
+  "stickerLoadError": "Failed to load sticker pack: {error}",
+  "@stickerLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerStoreComingSoon": "Sticker Store feature coming soon",
+  "stickerRecent": "Recent Stickers",
+  "stickerMinimize": "Minimize",
+  "stickerExpand": "Expand",
+  "stickerSearchHint": "Search stickers",
+  "stickerNoRecent": "No recent stickers",
+  "stickerNoPacks": "No sticker packs available",
+  "stickerPackEmpty": "This pack has no stickers",
+  "stickerManage": "Manage Stickers",
+  "stickerManageComingSoon": "Sticker Management feature coming soon",
+  "stickerAdd": "Add Sticker",
+  "viewerNoPermission": "You do not have permission to view this document",
+  "viewerCannotPreview": "Cannot preview this document",
+  "viewerEmptyFile": "(empty file)",
+  "viewerCsvRowsInfo": "Showing {current}/{total} rows — download to view full",
+  "@viewerCsvRowsInfo": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "videoCannotPlay": "Cannot play this video",
+  "unreadMessagesCount": "{count} unread messages",
+  "@unreadMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unreadMessagesLabel": "Unread messages",
+  "userIsTyping": "{who} is typing...",
+  "@userIsTyping": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "usersAreTyping": "{count} people are typing...",
+  "@usersAreTyping": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reactionsTitle": "Reactions ({count})",
+  "@reactionsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "andMoreUsers": "and {count} others",
+  "@andMoreUsers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replyingTo": "Replying to {name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelReply": "Cancel reply",
+  "forwardTag": "[Forwarded]",
+  "forwardSuccessCount": "Forwarded to {count} conversations",
+  "@forwardSuccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardError": "Forward failed: {error}",
+  "@forwardError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardTitle": "Forward Messages",
+  "forwardCountTitle": "Forward {count} messages",
+  "@forwardCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addNoteHint": "Add a note...",
+  "shareSystemTitle": "Received system share",
+  "shareUploadingProgress": "Uploading file {current}/{total}...",
+  "@shareUploadingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePreparing": "Preparing...",
+  "shareFailedAll": "Failed to share with all recipients",
+  "shareSuccessCount": "Shared with {count} recipients",
+  "@shareSuccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSearchRecipient": "Search recipient...",
+  "searchNoResultsFor": "No results found matching \"{query}\"",
+  "@searchNoResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAllFileTypes": "All file types",
+  "timeDaysAgo": "{count} days",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "licenseExpiredAlert": "System license has expired. The system will stop working in {deadline}. Please contact administrator to renew.",
+  "@licenseExpiredAlert": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseWillExpireAlert": "System license will expire in {remaining}. Please contact administrator to renew.",
+  "@licenseWillExpireAlert": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseSystemStopped": "System stopped operating",
+  "hideNotification": "Hide notification",
+  "updateProfileSuccess": "Profile updated successfully",
+  "updateProfileFailed": "Update failed: {error}",
+  "@updateProfileFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateProfileTitle": "Update Profile",
+  "displayNameRequired": "Display Name *",
+  "displayNameEmptyError": "Display name cannot be empty",
+  "sysNotifications": "System Notifications",
+  "sysNotificationsDesc": "Receive notifications when new messages arrive.",
+  "assigneeRequired": "Please select an assignee",
+  "searchAssigneeHint": "Search by name or username...",
+  "selectedAssignee": "Selected: {name}",
+  "@selectedAssignee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "selectDueDate": "Select due date...",
+  "dueDateLabel": "Due: {date}",
+  "@dueDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingEndTimeAfterStart": "End time must be after start time",
+  "inviteParticipants": "Invite participants",
+  "searchParticipantsHint": "Search and add participants...",
+  "meetingCreator": "Meeting Host",
+  "invalidFilePath": "Invalid file path",
+  "downloadingFile": "Downloading file...",
+  "downloadingFileNamed": "Downloading {fileName}",
+  "@downloadingFileNamed": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadCancelled": "Download cancelled",
+  "downloadFileFailed": "File download failed: {error}",
+  "@downloadFileFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fileSavedSuccess": "File saved successfully",
+  "selectSaveDirectory": "Select directory to save file",
+  "saveFileDialogTitle": "Save file to your device",
+  "fileSavedTo": "Saved {fileName}",
+  "@fileSavedTo": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "fileDownloadedToDownloads": "Downloaded {fileName} — find it in your Downloads folder",
+  "@fileDownloadedToDownloads": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "fileDownloadedToFilesApp": "Downloaded {fileName} — find it in the Files app",
+  "@fileDownloadedToFilesApp": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "openContainingFolder": "Open folder",
+  "openFolderFailed": "Could not open the containing folder",
+  "openAppTitle": "Open NovaChat",
+  "exit": "Exit",
+  "recalledMessage": "Message was recalled",
+  "groupBoard": "Group board",
+  "conversationBoard": "Conversation board",
+  "reminderBoard": "Reminders",
+  "pinnedNotesPolls": "Pinned, notes, polls",
+  "groupMembers": "Group members",
+  "unmuteSuccess": "Unmuted notifications",
+  "muteGroupSuccess": "Muted group notifications",
+  "adminOnlyAddMember": "Only admins can add members",
+  "leaveGroupConfirmTitle": "Leave group",
+  "leaveGroupConfirmMessage": "Are you sure you want to leave this group? You will no longer receive new messages.",
+  "leaveGroupSuccess": "Left group",
+  "leaveGroupFailed": "Failed to leave group: {error}",
+  "@leaveGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mutedStatus": "Muted",
+  "muteNotifications": "Mute notifications",
+  "addMemberButton": "Add\nmember",
+  "manageGroupButton": "Manage\ngroup",
+  "leaveGroupButton": "Leave group",
+  "renameGroupSuccess": "Group name updated",
+  "renameGroupFailed": "Failed to rename group: {error}",
+  "@renameGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAlias": "Change alias",
+  "createGroupWith": "Create group with {name}",
+  "@createGroupWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMessages": "Search\nmessages",
+  "changeBackground": "Change\nbackground",
+  "unmute": "Unmute",
+  "mute": "Mute",
+  "createPollButton": "Create poll",
+  "createNoteButton": "Create note",
+  "boardTabAll": "All",
+  "boardTabPinned": "Pinned",
+  "boardTabNote": "Notes",
+  "boardTabPoll": "Polls",
+  "boardEmptyAll": "No content in the board yet",
+  "boardEmptyPinned": "No pinned messages yet",
+  "boardEmptyNote": "No notes yet",
+  "boardEmptyPoll": "No polls yet",
+  "boardLoadFailed": "Failed to load board",
+  "userHasLeft": "User has left group",
+  "pinnedMessageTag": "Pinned message",
+  "noteTag": "Note",
+  "viewMessage": "View message",
+  "noteOptions": "Note options",
+  "editLabel": "Edit",
+  "pinNote": "Pin note",
+  "unpinNote": "Unpin note",
+  "deleteLabel": "Delete",
+  "editedLabel": "edited",
+  "timeToday": "Today",
+  "timeAt": "at",
+  "photoTag": "[Photo]",
+  "videoTag": "[Video]",
+  "fileTag": "[Attachment]",
+  "stickerTag": "[Sticker]",
+  "locationTag": "[Location]",
+  "messageTag": "[Message]",
+  "createNew": "Create new",
+  "noTextsShared": "No text messages yet",
+  "noVoicesShared": "No voice messages yet",
+  "noRemindersShared": "No reminders in this conversation yet",
+  "noFilesCategoryMatch": "No files in category \"{category}\"",
+  "@noFilesCategoryMatch": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNotSavedTitle": "Could not save your sign-in on this computer",
+  "sessionNotSavedBody": "You can keep working right now, but you will have to sign in again after closing the app. This is usually caused by antivirus software or a company security policy preventing the app from writing its sign-in file on this computer.",
+  "sessionNotSavedErrorCode": "Error code: {code}",
+  "@sessionNotSavedErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNotSavedLogHint": "Send this log file to your IT team:",
+  "sessionNotSavedCopyLog": "Copy path",
+  "sessionNotSavedCopied": "Log file path copied",
+  "sessionNotSavedDismiss": "Got it",
+  "connectionBlameClient": "Your network",
+  "connectionBlameServer": "The server",
+  "connectionBlameUndetermined": "Cause not determined",
+  "connectionDeviceOfflineTitle": "This device has no network",
+  "connectionDeviceOfflineHint": "Turn on Wi-Fi or mobile data, then try again.",
+  "connectionNetworkBrokenTitle": "Your network cannot reach the server",
+  "connectionNetworkBrokenHint": "The device is online but cannot find a route to the server. Check Wi-Fi, VPN or DNS.",
+  "connectionServerUnavailableTitle": "The server is not responding",
+  "connectionServerUnavailableHint": "Your network is fine — the server is the side that stopped serving. Please notify your system administrator.",
+  "connectionServerDegradedTitle": "The server is having trouble",
+  "connectionServerDegradedHint": "The server replies but one of its internal components is down. Please notify your system administrator.",
+  "connectionRealtimeUnavailableTitle": "Realtime messaging is interrupted",
+  "connectionRealtimeUnavailableHint": "The server is healthy but this device cannot open the realtime channel — usually a firewall or proxy. New messages may arrive late.",
+  "connectionSlowLinkTitle": "Slow or unstable network",
+  "connectionSlowLinkHint": "The server still answers, but the link to this device is very slow or keeps dropping. Messages may arrive late. Try another Wi-Fi network or move somewhere with better signal.",
+  "connectionBlameLikelyNetwork": "Most likely the network link",
+  "connectionUndeterminedTitle": "Cannot reach the server",
+  "connectionUndeterminedHint": "The request got no answer, so we cannot yet tell whether the problem is on your side or the server's.",
+  "connectionDetailsTitle": "Connection details",
+  "connectionCheckDevice": "Device network",
+  "connectionCheckServer": "Server responds",
+  "connectionCheckDatabase": "Server database",
+  "connectionCheckRealtime": "Realtime channel",
+  "connectionCheckOk": "OK",
+  "connectionCheckFailed": "Failed",
+  "connectionCheckUnknown": "Unknown",
+  "connectionRecheck": "Check again",
+  "connectionChecking": "Checking…",
+  "connectionTechnicalDetail": "Technical detail",
+  "connectionLastChecked": "Checked at {time}",
+  "@connectionLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionHttpStatus": "Server returned HTTP {status}",
+  "@connectionHttpStatus": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionLatency": "Server answered in {ms} ms",
+  "@connectionLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceFilePickerTitle": "Recents",
+  "deviceFilePickerSearchHint": "Search",
+  "deviceFilePickerSend": "Send ({count})",
+  "@deviceFilePickerSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceFilePickerSelectAll": "Select all",
+  "deviceFilePickerDeselectAll": "Deselect all",
+  "deviceFilePickerBrowseMore": "Browse more…",
+  "deviceFilePickerEmpty": "No files yet",
+  "deviceFilePickerNoResults": "No files found",
+  "deviceFilePickerLoadFailed": "Couldn't load files",
+  "deviceFilePickerLimitReached": "You can send up to {max} files at a time",
+  "@deviceFilePickerLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceFilePickerGridView": "Grid view",
+  "deviceFilePickerListView": "List view",
+  "fileAccessExplainerTitle": "Allow file access",
+  "fileAccessExplainerBody": "To show recent files on this device for quick sending, the app needs \"All files access\". It only reads the files you choose to send.",
+  "fileAccessExplainerAllow": "Allow",
+  "fileAccessExplainerUseSystemPicker": "Use the device picker",
+  "fileAccessExplainerDontAskAgain": "Don't ask again",
+  "errGeneric": "Something went wrong, please try again",
+  "errNetwork": "Can't reach the server. Check your connection and try again",
+  "errTimeout": "The server took too long to respond, please try again",
+  "errServer": "The server is busy or having problems, please try again later",
+  "errSessionExpired": "Your session has expired, please sign in again",
+  "errForbidden": "You don't have permission to do this",
+  "errNotFound": "This content no longer exists",
+  "errPayloadTooLarge": "The file exceeds the allowed size",
+  "errTooManyRequests": "You're doing that too fast, please try again in a few minutes",
+  "errWidgetFailed": "This section couldn't be displayed.\nTry reopening it or restarting the app.",
+  "previewFile": "[File]",
+  "previewAudio": "[Voice message]",
+  "previewSticker": "[Sticker]",
+  "previewContact": "[Contact card]",
+  "previewPoll": "[Poll]",
+  "previewAppointment": "[Appointment]",
+  "previewCall": "[Call]",
+  "previewMedia": "[Media]",
+  "storageKindImage": "Photos",
+  "storageKindVideo": "Videos",
+  "storageKindFile": "Files",
+  "adminFilterLocked": "Locked",
+  "callOngoingTitle": "In a call",
+  "callOngoingVideo": "Video call in progress",
+  "callOngoingVoice": "Voice call in progress",
+  "callOngoingChannelName": "Ongoing calls",
+  "callOngoingChannelDesc": "Keeps calls running while the screen is off",
+  "callKindVideo": "Video call",
+  "callKindVoice": "Voice call",
+  "incomingCall": "Incoming call",
+  "missedCall": "Missed call",
+  "answer": "Answer",
+  "notifChannelMessagesSilent": "Messages (silent)",
+  "notifChannelMessagesDesc": "Notifications for new chat messages",
+  "notifChannelMessagesSilentDesc": "Message notifications when sound is turned off in Settings",
+  "notifSenderAvatarAlt": "Sender's avatar",
+  "newMessage": "New message",
+  "unnamedSource": "Untitled",
+  "downloadFailed": "Download failed: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "savedFileName": "Saved {name}",
+  "@savedFileName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotDownloadFile": "Couldn't download the file",
+  "cannotLoadTextFile": "Couldn't load the text file",
+  "appointmentNotificationTitle": "⏰ Reminder",
+  "unknownMember": "Member",
+  "mentionedPrefix": "[@Mentioned] ",
+  "newGroup": "New group",
+  "youWereAddedToGroup": "You were added to the group",
+  "callEnded": "Call ended",
+  "callNoAnswer": "No answer",
+  "groupCreated": "Group created",
+  "outboxLegacyFailure": "Message not sent",
+  "outboxExpired": "Couldn't be sent within 24 hours",
+  "sendFailedGeneric": "Couldn't send the message",
+  "sendFailedLocalFileMissing": "The file is no longer on this device — please choose it again",
+  "roomSettingsSaveFailed": "Couldn't save group settings, please try again",
+  "searchFailed": "Search failed: {error}",
+  "@searchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminScreenTitle": "Employee management",
+  "adminGrantAdmin": "Grant admin rights",
+  "adminUnlockAccount": "Unlock account",
+  "adminRevokeAdminTitle": "Revoke admin rights?",
+  "adminRevoke": "Revoke",
+  "adminAccountCount": "{count} accounts",
+  "@adminAccountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchShortHint": "Search employees...",
+  "adminPaneDescription": "View the list, edit details, assign roles or lock staff accounts in the chat system.",
+  "adminSearchHint": "Search employees by name, username, department...",
+  "adminLoadListFailed": "Couldn't load the list: {error}",
+  "@adminLoadListFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMatchingEmployees": "No matching employees found",
+  "adminNoLockedAccounts": "No locked accounts yet",
+  "adminNoEmployees": "No employees yet",
+  "adminColAccount": "ACCOUNT / EMPLOYEE",
+  "adminColDepartment": "DEPARTMENT",
+  "adminColJobTitle": "JOB TITLE / POSITION",
+  "adminColWorkEmail": "WORK EMAIL",
+  "adminColStatus": "STATUS",
+  "adminColActions": "ACTIONS",
+  "adminEditInfo": "Edit details",
+  "adminMoreActions": "More actions",
+  "adminResetPassword": "Reset password",
+  "adminRevokeAdmin": "Revoke admin rights",
+  "adminLockAccount": "Lock account",
+  "adminResetPasswordTitle": "Reset password?",
+  "adminResetPasswordBody": "The system will generate a temporary password for \"{name}\" (@{username}) and show it so you can pass it on.\n\nTheir current password stops working immediately, all their devices are signed out, and they must change the password at their next sign-in.",
+  "@adminResetPasswordBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminResetPasswordFailed": "Couldn't reset the password",
+  "adminGrantAdminTitle": "Grant admin rights?",
+  "adminGrantAdminBody": "\"{name}\" (@{username}) will be able to manage all staff accounts, including granting rights to others.",
+  "@adminGrantAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRevokeAdminBody": "\"{name}\" (@{username}) will lose access to employee management immediately.",
+  "@adminRevokeAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGrant": "Grant",
+  "adminGrantedToast": "Granted admin rights to \"{name}\"",
+  "@adminGrantedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRevokedToast": "Revoked admin rights from \"{name}\"",
+  "@adminRevokedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminChangeRoleFailed": "Couldn't change the role",
+  "adminLockedToast": "Locked the account \"{name}\"",
+  "@adminLockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLockFailed": "Couldn't lock the account",
+  "adminLockAccountTitle": "Lock account?",
+  "adminLockAccountBody": "The account \"{name}\" (@{username}) will be signed out on all devices and can no longer sign in. Message history is kept, and you can unlock it at any time.",
+  "@adminLockAccountBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminCheckingOwnedGroups": "Checking which groups they lead…",
+  "adminCheckOwnedGroupsFailed": "Couldn't check which groups they lead. You can still lock the account, but the system will pick new group owners for you.",
+  "adminTransferOwnershipCount": "Transfer group ownership ({count} groups)",
+  "@adminTransferOwnershipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminTransferOwnershipHint": "Unlocking will NOT restore this role. Tap a group to change the person.",
+  "adminStrandedRooms": "{count} groups have only them as a member, so they stay the owner: {names}.",
+  "@adminStrandedRooms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRoomSubtitle": "{count} members · {names}",
+  "@adminRoomSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNotChosen": "Not chosen",
+  "adminSuccessorLocked": "{name} · locked",
+  "@adminSuccessorLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminChange": "Change",
+  "adminNewOwnerFor": "New owner for \"{room}\"",
+  "@adminNewOwnerFor": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSearchMember": "Search members",
+  "adminNoMatch": "No matches",
+  "adminCandidateLocked": "Locked — can't be group owner",
+  "adminCreateUserSuccess": "Employee account created",
+  "adminCreateUser": "Add new employee",
+  "adminUsernameLabel": "Username",
+  "adminUsernameHelper": "Lowercase letters without accents, digits, underscores",
+  "adminUsernameRequired": "Please enter a username",
+  "adminMin3Chars": "At least 3 characters",
+  "adminPasswordHint": "Enter at least 8 characters",
+  "adminPasswordRequired": "Please enter a password",
+  "adminMin8Chars": "At least 8 characters",
+  "adminDisplayNameLabel": "Display name",
+  "adminDisplayNameHint": "e.g. John Smith",
+  "adminDisplayNameRequired": "Please enter a display name",
+  "adminUpdateSuccess": "Details updated",
+  "adminEditUserTitle": "Edit details: @{username}",
+  "@adminEditUserTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDepartmentHint": "e.g. Accounting, HR, Software Development",
+  "adminJobTitleLabel": "Job title / Position",
+  "adminJobTitleHint": "e.g. Department Head, Flutter Developer",
+  "adminWorkEmailLabel": "Work email",
+  "adminWorkEmailHint": "e.g. employee@company.com",
+  "adminInvalidEmail": "Invalid email format",
+  "adminResetPasswordOptional": "Reset password (leave blank to keep)",
+  "adminResetPasswordMin8": "The new password must be at least 8 characters",
+  "saveChanges": "Save changes",
+  "adminUnlockedToast": "Unlocked the account \"{name}\"",
+  "@adminUnlockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUnlockTitle": "Unlock account?",
+  "adminUnlockBody": "\"{name}\" (@{username}) will be able to sign in again with their old password.",
+  "@adminUnlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNewPasswordOptional": "Set a new password (optional)",
+  "adminNewPasswordMin8": "The new password must be at least 8 characters",
+  "adminUnlock": "Unlock",
+  "adminPasswordResetDone": "Password reset",
+  "adminTempPasswordOf": "Temporary password for \"{name}\" (@{username}):",
+  "@adminTempPasswordOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "copyAction": "Copy",
+  "adminTempPasswordCopied": "Temporary password copied",
+  "adminTempPasswordNote": "This password is shown only once — after closing this dialog you can't see it again and must reset it once more. The employee will have to change it right after signing in.",
+  "currentPasswordRequired": "Please enter your current password",
+  "sessionEndedPasswordChanged": "Your password was changed",
+  "sessionEndedPasswordReset": "Your password was reset",
+  "sessionEndedDeviceLimit": "Signed in on another device",
+  "sessionEndedGeneric": "Your session has ended",
+  "sessionEndedBackToLogin": "Back to sign-in",
+  "sessionEndedSignInAgain": "Sign in again",
+  "appUpdateAvailable": "New version {version} available",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequiredNote": "This version is no longer supported. Please update to keep using the app.",
+  "shareUploadingCount": "Uploading {count} files...",
+  "@shareUploadingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareDeliveredPrefix": "Sent to {count} recipients. ",
+  "@shareDeliveredPrefix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardCountMessages": "Forward {count} messages",
+  "@forwardCountMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateOptionalNote": "Download and install over the current version — your data and sign-in are kept.",
+  "licenseWithinToday": "today",
+  "passwordChangedSuccess": "Password changed",
+  "forcedChangeWrongCurrent": "The current password is incorrect. Check with your administrator.",
+  "forcedChangeTitle": "Change your password to continue",
+  "forcedChangeBody": "Your current password was issued by an administrator and can only be used once. Please set your own password.",
+  "newPasswordRequired": "Please enter a new password",
+  "retypeNewPassword": "Re-enter new password",
+  "retypePasswordMismatch": "Passwords don't match",
+  "forgotPasswordNotAvailable": "Password reset is still in development. Please contact your administrator for help.",
+  "forgotPasswordSubtitle": "Enter your username\nto receive password reset instructions",
+  "forgotPasswordTitle": "Forgot password",
+  "usernameHint": "Username",
+  "sendRequest": "Send request",
+  "backToSignIn": "Back to sign-in",
+  "accountLockedTitle": "Your account has been locked",
+  "sessionEndedAt": "Time: {time}",
+  "@sessionEndedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequired": "Update required — version {version}",
+  "@appUpdateRequired": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownload": "Download update",
+  "appUpdateLater": "Later",
+  "appUpdateOpenFailed": "Couldn't open the download page",
+  "noMatchingGroups": "No matching groups found",
+  "memberCount": "{count} members",
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysShort": "{count}d",
+  "@daysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOccurredWith": "An error occurred: {error}",
+  "@errorOccurredWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLabel": "Error",
+  "titleRequired": "Please enter a title",
+  "uploading": "Uploading...",
+  "compressingVideo": "Compressing video...",
+  "shareFileMissing": "{name} (no longer on this device)",
+  "@shareFileMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFileTooLarge": "{name} (over {maxMb}MB)",
+  "@shareFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "shareUploadFailed": "Not sent — couldn't upload {files}. Tap Share to try again.",
+  "@shareUploadFailed": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDelivered": "Shared with {count} recipients",
+  "@shareDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sending": "Sending...",
+  "sharePartialFailure": "{delivered}Couldn't send to {names}. Tap Share to try again.",
+  "@sharePartialFailure": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "recentTab": "Recent",
+  "noGroups": "No groups.",
+  "noOneMatches": "No one matches \"{query}\"",
+  "@noOneMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noConversations": "No conversations.",
+  "forwardedToCount": "Forwarded to {count} conversations",
+  "@forwardedToCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardFailed": "Forwarding failed",
+  "searchHintDots": "Search...",
+  "closeSearch": "Close search",
+  "closeConversationInfo": "Close conversation info",
+  "groupInfo": "Group info",
+  "callPermissionCameraMic": "Allow camera/microphone access in Settings to make calls",
+  "callPermissionMic": "Allow microphone access in Settings to make calls",
+  "callFailedWith": "Couldn't call: {error}",
+  "@callFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "showImageList": "Show photo list",
+  "hideImageList": "Hide photo list",
+  "bookmarkRemovedToast": "Bookmark removed",
+  "bookmarkAddedToast": "Message bookmarked",
+  "bookmarkMessage": "Bookmark message",
+  "bookmarkShort": "Bookmark",
+  "featureInDevelopment": "{feature} — coming soon",
+  "@featureInDevelopment": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "featureRestrictedByOwner": "{feature} — the group owner has turned this off for members",
+  "@featureRestrictedByOwner": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoonShort": "Coming soon",
+  "voiceCallTooltip": "Voice call",
+  "videoCallTooltip": "Video call",
+  "callCalleeBusy": "Busy — the recipient is on another call",
+  "callCallerBusy": "You're already on another call",
+  "callFull": "The call is full",
+  "callFailed": "Couldn't call",
+  "deletedForYouToast": "Deleted for you",
+  "deleteFailed": "Couldn't delete",
+  "recallImageConfirmBody": "Neither side will be able to see this photo anymore. Reactions and pins on it will be removed.",
+  "recallFailed": "Couldn't recall",
+  "copyImage": "Copy image",
+  "cannotLoadVideo": "Couldn't load the video",
+  "copyLink": "Copy link",
+  "download": "Download",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "reactFailed": "Couldn't add the reaction",
+  "saveToDevice": "Save to device",
+  "maxAttachmentsReached": "You can select up to 10 photos/files",
+  "micPermissionForVoice": "The app needs microphone access to record voice messages.",
+  "messageTooLong": "Messages can be at most {max} characters",
+  "@messageTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "mentionAllName": "Mention everyone",
+  "mentionAllDesc": "Notify everyone in the group",
+  "mentionGifName": "Search GIFs",
+  "mentionGifDesc": "Quickly send an animated image",
+  "mentionStickerName": "Search stickers",
+  "mentionStickerDesc": "Quickly send a sticker",
+  "location": "Location",
+  "document": "Document",
+  "cancelRecording": "Cancel recording",
+  "recording": "Recording...",
+  "sendVoiceMessage": "Send voice message",
+  "exitGifSearch": "Exit GIF search",
+  "messageCopied": "Message copied",
+  "bookmarkFailed": "Couldn't bookmark",
+  "recallTooOld": "Messages older than 24 hours can't be recalled",
+  "undoFailed": "Couldn't undo",
+  "reply": "Reply",
+  "saveToMyDocuments": "Save to My Documents",
+  "copyMessage": "Copy message",
+  "showInFolder": "Show in folder",
+  "selectMultipleMessages": "Select multiple messages",
+  "forwardShort": "Forward",
+  "saveToStoreShort": "Save",
+  "copyImageShort": "Copy image",
+  "selectMultipleShort": "Select",
+  "detailsShort": "Details",
+  "savedToMyDocuments": "Saved to My Documents",
+  "saveToMyDocumentsFailed": "Couldn't save to My Documents",
+  "savedFileMissing": "The file is no longer where it was saved — please download it again",
+  "undo": "Undo",
+  "recallMessageConfirmBody": "Neither side will be able to see this message anymore. Reactions and pins on it will be removed.",
+  "createAppointment": "Create reminder",
+  "turnedOff": "Turned off",
+  "stickerPacksLoadFailed": "Couldn't load sticker packs: {error}",
+  "@stickerPacksLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerLoadFailed": "Couldn't load stickers: {error}",
+  "@stickerLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentWithOlder": "Reminder (+{count} more)",
+  "@appointmentWithOlder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editAppointment": "Edit reminder",
+  "weekdayLong": "{day, select, 1{Monday} 2{Tuesday} 3{Wednesday} 4{Thursday} 5{Friday} 6{Saturday} other{Sunday}}",
+  "@weekdayLong": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} other{Sun}}",
+  "@weekdayShort": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "monthLabel": "{month, select, 1{January} 2{February} 3{March} 4{April} 5{May} 6{June} 7{July} 8{August} 9{September} 10{October} 11{November} other{December}}",
+  "@monthLabel": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthYearLabel": "{month, select, 1{January} 2{February} 3{March} 4{April} 5{May} 6{June} 7{July} 8{August} 9{September} 10{October} 11{November} other{December}} {year}",
+  "@monthYearLabel": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentWhen": "{weekday} {date} at {time}",
+  "@appointmentWhen": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatDaily": "Daily",
+  "repeatWeekly": "Weekly",
+  "repeatMonthly": "Monthly",
+  "repeatNone": "Doesn't repeat",
+  "repeatOnce": "Once",
+  "remindEveryone": "Remind everyone",
+  "remindSomePeople": "Remind {count} people",
+  "@remindSomePeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentCancelledStatus": "Cancelled",
+  "appointmentRemindedStatus": "Reminded",
+  "appointmentUpcomingStatus": "Upcoming",
+  "todayAt": "Today at {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAt": "Tomorrow at {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateAt": "{date} at {time}",
+  "@dateAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "imageCopied": "Image copied",
+  "imageCopyFailed": "Couldn't copy the image to the clipboard",
+  "gifDisabled": "GIFs aren't enabled",
+  "gifLoadFailed": "Couldn't load GIFs, please try again",
+  "noGifs": "No GIFs yet",
+  "noMatchingGifs": "No matching GIFs",
+  "gifImage": "GIF",
+  "gifImageTitled": "GIF {title}",
+  "@gifImageTitled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "gifKeywordSuggestions": "lol,good morning,hello,ok,angry,thank you,congrats,cry",
+  "filePreviewTooLarge": "Large file (>{maxMb}MB) — download it to open faster",
+  "@filePreviewTooLarge": {
+    "placeholders": {
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "previewAction": "Preview",
+  "pollEnded": "Ended",
+  "pollChangeVote": "Change vote",
+  "pollVotersCount": "{count} people voted",
+  "@pollVotersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollSharedLabel": "Shared poll",
+  "at9Tomorrow": "9:00 tmrw",
+  "createShort": "Create",
+  "seenAction": "Seen",
+  "cancelAppointment": "Cancel reminder",
+  "appointmentDetails": "Reminder details",
+  "cancelAppointmentShort": "Cancel reminder",
+  "appointmentContentRequired": "Enter the reminder text",
+  "appointmentTimeRequired": "Choose a reminder time",
+  "appointmentTimeInPast": "The reminder time must be in the future",
+  "appointmentContentLabel": "Content",
+  "appointmentContentHint": "Enter text or paste a link",
+  "chooseTime": "Choose time",
+  "in15Minutes": "15 min",
+  "in30Minutes": "30 min",
+  "reminderDateTime": "Reminder date & time",
+  "repeatLabel": "Repeat",
+  "skip": "Skip",
+  "timeNotChosen": "No time chosen",
+  "reminderTime": "Reminder time",
+  "formatBold": "Bold",
+  "formatItalic": "Italic",
+  "formatStrike": "Strikethrough",
+  "addFriend": "Add friend",
+  "imageCopyFailedShort": "Couldn't copy the image",
+  "documentNoPermission": "You don't have permission to view this document",
+  "documentPreviewFailed": "Couldn't preview this document",
+  "gifByKlipy": "GIFs by KLIPY",
+  "searchGifHint": "Search GIFs",
+  "photoPermissionForSend": "The app needs access to your photo library to send photos.",
+  "grantPermission": "Allow access",
+  "photoLimitedAccessNotice": "You've allowed access to only some photos.",
+  "photoLimitedAccessManage": "Manage",
+  "photoLimitedAccessSelectMore": "Select more photos",
+  "photoLimitedAccessAllowAll": "Allow access to all photos",
+  "selectedPhotosCount": "{count} photos selected",
+  "@selectedPhotosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendWithCount": "Send ({count})",
+  "@sendWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fetchingLocation": "Getting your current location…",
+  "mentionKeyboardHint": "Press ↑, ↓ to choose, Enter to use",
+  "forwardedLabel": "Forwarded",
+  "sendFailedShort": "Failed",
+  "sentStatus": "Sent",
+  "sendFailedTapToRetry": "Failed to send. Tap to retry.",
+  "voicePlayFailed": "Couldn't play the voice message: {error}",
+  "@voicePlayFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "callBack": "Call back",
+  "thisIsYou": "This is you",
+  "attachment": "Attachment",
+  "officePreviewProdOnly": "Office preview only works in production (not locally) — downloading the file instead",
+  "sharedLocation": "Shared location",
+  "viewOnMap": "View on map",
+  "stickerUnavailable": "Sticker unavailable",
+  "messageStatus": "Message status",
+  "noOneSeenYet": "No one has seen this yet",
+  "seenByCount": "Seen ({count})",
+  "@seenByCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addReaction": "React",
+  "sendFailedAction": "Couldn't send",
+  "openFailedWith": "Couldn't open: {error}",
+  "@openFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "documentViewerOpenFailed": "Couldn't open the document viewer",
+  "emojiSmileys": "Smileys & Emotion",
+  "emojiAnimals": "Animals & Nature",
+  "emojiFoods": "Food & Drink",
+  "emojiActivities": "Activities",
+  "emojiTravel": "Travel & Places",
+  "emojiObjects": "Objects",
+  "emojiSymbols": "Symbols",
+  "emojiFlags": "Flags",
+  "unsentCancelSend": "Cancel sending",
+  "unsentPending": "Message waiting to be sent",
+  "chatSearchLoading": "Searching...",
+  "chatSearchResultIndex": "Result {index} / {total}",
+  "@chatSearchResultIndex": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "peerDeactivatedComposerReason": "This account has been locked and can't receive new messages",
+  "roomLockedComposerReason": "The group is locked; only the owner and deputies can send messages",
+  "welcomeHintMessaging": "Instant messaging",
+  "welcomeHintCalls": "Voice & video calls",
+  "welcomeHintDocuments": "Document sharing",
+  "unknownUser": "User",
+  "pollCreatedBy": "Created by {name} · {when}",
+  "@pollCreatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "pollNotInYourConversation": "This poll is in a conversation you're not part of",
+  "groupDissolved": "The group has been dissolved",
+  "removedFromGroup": "You were removed from the group",
+  "pollCreateFailed": "Couldn't create the poll: {error}",
+  "@pollCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pollVoteFailed": "Couldn't vote: {error}",
+  "@pollVoteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "closePoll": "Close poll",
+  "closePollConfirm": "Once closed, nobody can vote anymore.",
+  "closePollFailed": "Couldn't close the poll: {error}",
+  "@closePollFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "locationServiceOff": "Turn on location services (GPS) to share",
+  "locationPermissionNeeded": "Location permission is needed to share",
+  "currentLocation": "Current location",
+  "locationUnavailable": "Couldn't determine your location, try again somewhere more open",
+  "locationFailed": "Couldn't get your location: {error}",
+  "@locationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSendFailed": "Couldn't send the voice message: {error}",
+  "@voiceSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentCreateFailed": "Couldn't create the reminder: {error}",
+  "@appointmentCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentUpdated": "Reminder updated",
+  "appointmentUpdateFailed": "Couldn't update the reminder: {error}",
+  "@appointmentUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelAppointmentConfirm": "Are you sure you want to cancel this reminder?",
+  "appointmentCancelled": "Reminder cancelled",
+  "appointmentCancelFailed": "Couldn't cancel the reminder: {error}",
+  "@appointmentCancelFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentCannotForward": "Reminders can't be forwarded",
+  "deletedCountForYou": "Deleted {count} messages for you",
+  "@deletedCountForYou": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undoFailedWith": "Couldn't undo: {error}",
+  "@undoFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailedWith": "Couldn't delete: {error}",
+  "@deleteFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gifSendFailed": "Couldn't send the GIF: {error}",
+  "@gifSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCreateFailed": "Couldn't create the note: {error}",
+  "@noteCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noteUnpinFailed": "Couldn't unpin the note: {error}",
+  "@noteUnpinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noteEditFailed": "Couldn't edit the note: {error}",
+  "@noteEditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dropFilesHere": "Drop files here to send",
+  "dropFilesHint": "Photos and documents up to 50MB are supported",
+  "messageNoLongerInConversation": "This message is no longer in your conversation",
+  "chatSearchPrompt": "Search messages",
+  "welcomeTitle": "Welcome to NovaChat",
+  "welcomeBody": "Pick a conversation from the list on the left to get started, or search for a colleague to message.",
+  "resend": "Resend",
+  "contactSearchFailed": "Search failed. Try again later.",
+  "contactSearchHint": "Search contacts by name",
+  "contactEmpty": "No contacts yet — type a name to find someone.",
+  "contactNoMatch": "No one matches \"{query}\".",
+  "@contactNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "addMembersAddedAndPending": "Added {added} members, {pending} waiting for owner/deputy approval",
+  "@addMembersAddedAndPending": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "addMembersAdded": "Added {count} members",
+  "@addMembersAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addMembersPendingOne": "Request sent, waiting for owner/deputy approval",
+  "addMembersPendingMany": "Requests sent for {count} people, waiting for owner/deputy approval",
+  "@addMembersPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addMembersSkipped": "{count} people couldn't be added to the group",
+  "@addMembersSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adding": "Adding…",
+  "alreadyJoined": "Joined",
+  "pendingApproval": "Pending approval",
+  "membersWithCount": "Members ({count})",
+  "@membersWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promotedToAdmin": "Promoted {name} to admin",
+  "@promotedToAdmin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demotedToMember": "Demoted {name} to member",
+  "@demotedToMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinApproved": "Approved {name} to join",
+  "@joinApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRejected": "Declined {name}",
+  "@joinRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approveFailed": "Couldn't approve",
+  "rejectFailed": "Couldn't decline",
+  "joinRequestAddedBy": "Added by {name} · {time}",
+  "@joinRequestAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRequestAccountLocked": "{origin} · Account locked",
+  "@joinRequestAccountLocked": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "transferOwnershipConfirm": "Transfer group ownership to {name}? You will become a deputy.",
+  "@transferOwnershipConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thisMember": "this member",
+  "deputiesNoMembers": "The group has no members to appoint.",
+  "deputiesNoMatch": "No members match \"{query}\".",
+  "@deputiesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeChoose": "Choose ",
+  "welcomeReplyQuoted": "\"Reply\"",
+  "welcomeToQuote": " to quote a message",
+  "groupMaxMembers": "Groups can have at most {count} members",
+  "@groupMaxMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupAvatar": "Group photo",
+  "groupNoAvatar": "The group has no photo yet",
+  "groupAvatarDeleteTitle": "Remove group photo?",
+  "groupAvatarDeleteBody": "The group will go back to the default icon.",
+  "groupCreatedAvatarFailed": "The group was created but its photo couldn't be set. You can try again in Group management.",
+  "addMembersFailed": "Couldn't add members",
+  "noChatsYetSearchHint": "No chats yet — type a name/@username to find colleagues.",
+  "changeRoleFailedAction": "Couldn't change the role",
+  "removeMemberConfirm": "Are you sure you want to remove {name} from the group?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "Removed {name} from the group",
+  "@memberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFailedAction": "Couldn't remove",
+  "demoteToMember": "Demote to member",
+  "promoteToAdminLabel": "Promote to admin",
+  "administrator": "Admin",
+  "groupLoadFailed": "Couldn't load the group: {error}",
+  "@groupLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "groupNamedNoAvatar": "The group \"{name}\" has no photo yet",
+  "@groupNamedNoAvatar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupAvatarDeleteBodyAll": "The group will go back to the default icon for all members.",
+  "blockFromGroup": "Block from group",
+  "blockedExplanation": "Blocked people can't rejoin the group unless the owner or a deputy unblocks them or adds them back.",
+  "addToBlockList": "Add to block list",
+  "blockedListCount": "Blocked ({count})",
+  "@blockedListCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMembersToBlock": "There are no members who can be blocked",
+  "blockMemberConfirm": "Are you sure you want to block {name} from the group? They will be removed and can't rejoin until unblocked.",
+  "@blockMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block": "Block",
+  "memberBlocked": "Blocked {name} from the group",
+  "@memberBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockFailed": "Couldn't block",
+  "unblockMember": "Unblock member",
+  "unblockConfirm": "Unblock {name}? They can be added back to the group.",
+  "@unblockConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unblock": "Unblock",
+  "memberUnblocked": "Unblocked {name}",
+  "@memberUnblocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockFailed": "Couldn't unblock",
+  "searchMembers": "Search members",
+  "noMatchingMembers": "No matching members",
+  "blockMember": "Block member",
+  "loadListFailed": "Couldn't load the list: {error}",
+  "@loadListFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustDeputies": "Manage deputies",
+  "renameGroup": "Rename group",
+  "groupName": "Group name",
+  "joinRequestsPending": "{count} join requests awaiting approval",
+  "@joinRequestsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMembers": "Member approval",
+  "pendingApprovalCount": "Pending approval ({count})",
+  "@pendingApprovalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joinRequestAlreadyHandled": "This request has already been handled",
+  "approve": "Approve",
+  "noJoinRequests": "No requests awaiting approval.\nWhen members add people to the group, requests will show up here.",
+  "ownerAndDeputies": "Owner & deputies",
+  "deputiesCount": "Deputies ({count})",
+  "@deputiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noDeputies": "The group has no deputies yet.",
+  "transferOwnership": "Transfer ownership",
+  "transferOwnershipHint": "The selected person will become the group owner. You stay in the group but can't get this role back unless they give it back.",
+  "transferShort": "Transfer",
+  "ownershipTransferred": "Ownership transferred",
+  "transferFailed": "Couldn't transfer ownership",
+  "removeShort": "Remove",
+  "cannotLoadList": "Couldn't load the list: {error}",
+  "@cannotLoadList": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "manageGroup": "Manage group",
+  "deleteGroup": "Delete group",
+  "allowMembersTo": "Allow group members to:",
+  "permChangeNameAvatar": "Change the group name & photo",
+  "permCreateNoteAppointment": "Create notes and reminders",
+  "permCreatePoll": "Create polls",
+  "permSendMessages": "Send messages",
+  "permRequireApproval": "Approve new members",
+  "permHighlightAdmins": "Highlight messages from owner/deputies",
+  "permNewMembersReadHistory": "Let new members read recent messages",
+  "permJoinLink": "Allow joining via group link",
+  "comingSoonBadge": "Soon",
+  "changeGroupPhoto": "Change group photo",
+  "dissolveGroup": "Dissolve group",
+  "dissolveGroupConfirm": "Remove everyone from the group and delete its messages? A dissolved group CANNOT be restored.",
+  "no": "No",
+  "groupDissolvedToast": "Group dissolved",
+  "transferAndLeaveConfirm": "Ownership will be transferred to the selected member, then you will leave the group. Continue?",
+  "leaveGroupConfirm": "Are you sure you want to leave this group? You won't get new messages from it after leaving.",
+  "leaveGroupFailedAction": "Couldn't leave the group",
+  "chooseNewOwner": "Choose a new owner",
+  "transferBeforeLeaving": "You need to transfer ownership to another member before leaving the group.",
+  "loadFailedWith": "Couldn't load: {error}",
+  "@loadFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noOneToTransferTo": "There's no one left to take over. Use \"Dissolve group\" instead of leaving.",
+  "continueAction": "Continue",
+  "welcomeInvite": "Invite colleagues",
+  "welcomeToGroup": " to the group ",
+  "welcomeType": "Type ",
+  "welcomeTo": " to ",
+  "welcomeMention": "mention and get the attention",
+  "welcomeOfColleagues": " of colleagues in the group",
+  "storeFullKeepFailed": "Storage is full — free up space, then keep this item",
+  "keepFailed": "Couldn't keep this item, try again later",
+  "goToOriginalMessage": "Go to original message",
+  "originalMessageGone": "Original message no longer exists",
+  "kindVoiceShort": "Voice",
+  "myDocumentsSubtitle": "Save and sync data across your devices",
+  "tabLinks": "Links",
+  "tabTexts": "Text",
+  "storageFull": "Storage is full. New items will be deleted after a while — free up space to keep them.",
+  "storageNearlyFull": "Storage is almost full. Free up space so new items are kept long-term.",
+  "expiresToday": "Expires today",
+  "daysLeft": "{days} days left",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "unpinShort": "Unpin",
+  "notePinToggleFailed": "Couldn't {action} the note: {error}",
+  "@notePinToggleFailed": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pinVerb": "pin",
+  "unpinVerb": "unpin",
+  "createdByName": "Created by {name}",
+  "@createdByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCreatedBy": "Created by {name} - {when}",
+  "@noteCreatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "editedSuffix": " · edited",
+  "saveNote": "Save note",
+  "editNote": "Edit note",
+  "bgDefault": "Default",
+  "bgSoftBlue": "Soft blue",
+  "bgFreshGreen": "Fresh green",
+  "bgDreamyPink": "Dreamy pink",
+  "bgWarmYellow": "Warm yellow",
+  "bgMinimalGray": "Minimal gray",
+  "fileTypeAll": "File type",
+  "fileTypeDocument": "Documents",
+  "fileTypeSpreadsheet": "Spreadsheets",
+  "fileTypePresentation": "Presentations",
+  "fileTypeArchive": "Archives",
+  "cleanUpStorage": "Clean up storage",
+  "listLoadFailedPullToRetry": "Couldn't load the list. Pull down to try again.",
+  "storageEmpty": "Nothing in storage is taking up space yet.",
+  "selectedItemsSize": "{count} items selected · {size}",
+  "@selectedItemsSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFromStorageTitle": "Delete from storage?",
+  "deleteFromStorageBody": "Delete {count} items and free {size}.\nDeleted items can't be recovered.",
+  "@deleteFromStorageBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "freedSpace": "Freed {size}",
+  "@freedSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteUnsuccessful": "Couldn't delete, try again later",
+  "movedToLongTerm": "Moved to long-term storage",
+  "filePreviewUnavailable": "This file can't be previewed",
+  "originalMessageUnavailable": "The original message is no longer available",
+  "expiringSoon": "Expiring soon",
+  "keepLongTerm": "Keep long-term",
+  "openMyDocumentsFailed": "Couldn't open My Documents",
+  "myDocumentsIntroTitle": "Your own private storage",
+  "myDocumentsIntroBody": "My Documents lets you save photos, videos, files, or keep messages from any conversation. Pin it for quick access next time.",
+  "myDocumentsPinned": "Pinned My Documents",
+  "pinFailedAction": "Couldn't pin",
+  "storageUsed": "Used {used} / {quota}",
+  "@storageUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "temporaryItemsWillExpire": "{count} temporary items will be deleted when they expire",
+  "@temporaryItemsWillExpire": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanUp": "Clean up",
+  "temporaryItemsSummary": "{count} temporary items · {size}",
+  "@temporaryItemsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "viewNote": "View note",
+  "noteCreateFailedAction": "Couldn't create the note",
+  "noteEditFailedAction": "Couldn't edit the note",
+  "deleteNoteTitle": "Delete note?",
+  "deleteNoteBody": "The note will be removed from everyone's board.",
+  "deleteNoteFailed": "Couldn't delete the note",
+  "pollCreateFailedAction": "Couldn't create the poll",
+  "pollVoteFailedAction": "Couldn't vote",
+  "unpinFailedAction": "Couldn't unpin",
+  "endPollFailed": "Couldn't end the poll",
+  "featureInDevelopmentPlain": "This feature is under development",
+  "nicknameExplanation": "A nickname helps you recognize colleagues more easily and is only visible to you.",
+  "nicknameHint": "Enter a nickname",
+  "nicknameUpdated": "Nickname updated",
+  "updateFailedAction": "Couldn't update",
+  "contentLabel": "Content",
+  "noteContentHint": "Enter text or paste a link",
+  "pinConversationNote": "Pin note to conversation",
+  "copyContent": "Copy content",
+  "noteCopied": "Note copied",
+  "remindersLoadFailed": "Couldn't load reminders",
+  "appointmentCreateFailedShort": "Couldn't create the reminder",
+  "appointmentUpdateFailedShort": "Couldn't update the reminder",
+  "cancelNamedAppointment": "Cancel the reminder \"{title}\"?",
+  "@cancelNamedAppointment": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentCancelFailedShort": "Couldn't cancel the reminder",
+  "pastSection": "Past",
+  "changeChatBackground": "Change chat background",
+  "backgroundFromPhotoApplied": "Background applied from photo",
+  "backgroundApplied": "Applied background \"{name}\"",
+  "@backgroundApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoFromDevice": "Photo from device",
+  "filterByFileType": "Filter by file type",
+  "noResultsFound": "No results found",
+  "deleteFileFailed": "Couldn't delete the file",
+  "actionsTooltip": "Actions",
+  "gridColumnsChanged": "Changed layout to {count} columns",
+  "@gridColumnsChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSuccess": "Shared!",
+  "shareFailedAction": "Couldn't share",
+  "allConversationsLoaded": "All conversations loaded",
+  "createGroupInDevelopment": "Creating a new group here is coming soon",
+  "callRinging": "Ringing...",
+  "callConnecting": "Connecting...",
+  "callReconnecting": "Reconnecting...",
+  "youAreSharingScreen": "You're sharing your screen",
+  "someoneSharingScreen": "{name} is sharing their screen",
+  "@someoneSharingScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mutedLabel": "Muted",
+  "namesMuted": "{names} muted",
+  "@namesMuted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingVideoCall": "Incoming video call...",
+  "incomingVoiceCall": "Incoming voice call...",
+  "incomingGroupVideoCall": "Incoming group video call...",
+  "incomingGroupVoiceCall": "Incoming group voice call...",
+  "unmuteMic": "Unmute",
+  "lowerHand": "Lower hand",
+  "raiseHand": "Raise hand",
+  "speakerView": "Speaker view",
+  "gridView": "Grid view",
+  "stopSharing": "Stop sharing",
+  "shareScreen": "Share screen",
+  "turnOffCamera": "Turn off camera",
+  "turnOnCamera": "Turn on camera",
+  "screenShareFailedMac": "Couldn't share your screen. Open System Settings › Privacy & Security › Screen Recording, allow this app, then try again.",
+  "screenShareFailed": "Couldn't share your screen. Please try again.",
+  "inviting": "Inviting…",
+  "inviteAction": "Invite",
+  "inviteCount": "Invite {count} people",
+  "@inviteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speakerShort": "Speaker",
+  "gridShort": "Grid",
+  "yourScreen": "Your screen",
+  "screenOf": "Screen · {name}",
+  "@screenOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pollAlreadyOpen": "A poll is already open — close it first",
+  "pollCreateFailedShort": "Couldn't create the poll",
+  "voteLockedOrClosed": "Your vote is locked or the poll is closed",
+  "voteSendFailed": "Couldn't submit your vote",
+  "questionInvalid": "Invalid question",
+  "questionSendFailed": "Couldn't send the question",
+  "participant": "Participant",
+  "answered": "Answered",
+  "entireScreen": "Entire screen · {name}",
+  "@entireScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callTitle": "Call",
+  "peopleInCall": "{count} people in the call",
+  "@peopleInCall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForOthers": "Waiting for others...",
+  "fullScreenIntentTitle": "Turn on incoming call screen",
+  "fullScreenIntentBody": "Android hasn't allowed this app to show the incoming call screen while the phone is locked. Without it you'll only see a small notification and may miss calls.\n\nIn the Settings screen that opens, turn on \"Full screen notifications\".",
+  "openSettings": "Open Settings",
+  "micPermissionNeeded": "Microphone access needed",
+  "micPermissionForCall": "Allow microphone access for the app in Settings to take calls.",
+  "groupCall": "Group call",
+  "joinCallFailed": "Couldn't join the call",
+  "callOngoingWithCount": "Call in progress · {count} people",
+  "@callOngoingWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speakerphone": "Speaker",
+  "sendReaction": "React",
+  "raisedHandsList": "Raised hands",
+  "addPeople": "Add people",
+  "qaTitle": "Q&A",
+  "cameraPermissionNeeded": "Allow camera access in Settings",
+  "switchCamera": "Switch camera",
+  "replaceSharerTitle": "Replace the current presenter?",
+  "replaceSharerBody": "Someone is already sharing their screen. Starting to share will stop their presentation.",
+  "replace": "Replace",
+  "invitedToCall": "Invited {count} people to the call",
+  "@invitedToCall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteFailed": "Couldn't invite",
+  "addPeopleToCall": "Add people to the call",
+  "inviteSearchHint": "Type a name or @username to find people to invite.",
+  "reactionsLabel": "Reactions",
+  "handsRaised": "Raised hands",
+  "youAreSharingThisScreen": "You're sharing this screen",
+  "question": "Question",
+  "optionNumber": "Option {number}",
+  "@optionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "startPoll": "Start poll",
+  "singleChoice": "Single choice",
+  "multipleChoice": "Multiple choice",
+  "closePollFailedShort": "Couldn't close the poll",
+  "closedLabel": "Closed",
+  "submitVote": "Submit vote",
+  "voteLocked": "You've voted — your vote is locked",
+  "upvoteFailed": "Couldn't update the upvote",
+  "statusUpdateFailed": "Couldn't update the status",
+  "qaWithCount": "Q&A ({count})",
+  "@qaWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noQuestions": "No questions yet",
+  "askQuestionHint": "Ask a question...",
+  "handsRaisedCount": "Raised hands ({count})",
+  "@handsRaisedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRaisedHands": "No raised hands",
+  "listSourcesFailed": "Couldn't list sources: {error}",
+  "@listSourcesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noShareSources": "Nothing available to share",
+  "chooseWhatToShare": "Choose what to share",
+  "shareSourceHint": "Choose a Screen to share everything (others still see it when you switch tabs/apps). Choose a Window to share only that app.",
+  "personalStickerTab": "Mine",
+  "personalStickerEmptyTitle": "No stickers yet",
+  "personalStickerEmptyHint": "Tap + to make a sticker from your photo",
+  "personalStickerCreate": "Create sticker",
+  "personalStickerCreateAction": "Create",
+  "personalStickerCropHint": "Drag the frame or its corners to choose the part to use",
+  "personalStickerProcessing": "Creating sticker…",
+  "personalStickerCreated": "Added to My stickers",
+  "personalStickerAlreadyExists": "This sticker is already in your collection",
+  "personalStickerSaveAsSticker": "Save as sticker",
+  "personalStickerDelete": "Remove from My stickers",
+  "personalStickerDeleteConfirmTitle": "Remove this sticker?",
+  "personalStickerDeleteConfirmBody": "It will disappear from your collection. Messages you already sent will still show it.",
+  "personalStickerDeleted": "Sticker removed",
+  "personalStickerDeleteFailed": "Couldn't remove the sticker",
+  "personalStickerCreateFailed": "Couldn't create the sticker",
+  "personalStickerSaveFailed": "Couldn't save the sticker",
+  "personalStickerLoadFailed": "Couldn't load My stickers",
+  "personalStickerCollectionFull": "Your collection already has {max} stickers. Remove some to add new ones",
+  "@personalStickerCollectionFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "personalStickerDailyLimit": "You've used all {limit} sticker creations for today. Try again tomorrow",
+  "@personalStickerDailyLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "personalStickerFileTooLarge": "The image is too large to use as a sticker",
+  "personalStickerUnsupportedFormat": "This format can't be used for a sticker. Choose a JPG, PNG or WebP image.",
+  "personalStickerInvalidImage": "This image is damaged and can't be read. Try another one.",
+  "personalStickerGifNotSupported": "Stickers are still images, so GIFs aren't supported yet. Choose a JPG, PNG or WebP image.",
+  "personalStickerAnimatedNotice": "This is an animated image. The sticker uses only the first frame, so it won't move.",
+  "personalStickerImageTooLarge": "The image is too big, please choose a smaller one",
+  "personalStickerBadAspectRatio": "The image is too long or too wide for a sticker",
+  "personalStickerBusy": "The server is busy processing images, please try again in a moment",
+  "personalStickerNotPersonal": "Only personal stickers can be saved",
+  "personalStickerRemovedOnSend": "This sticker was removed from your collection",
+  "personalStickerNotOwned": "You can't send someone else's personal sticker",
+  "privacyPolicy": "Privacy policy",
+  "privacyPolicyOpenFailed": "Couldn't open the privacy policy page",
+  "formatUnderline": "Underline",
+  "formatCode": "Code",
+  "formatFontSize": "Font size",
+  "formatTextColor": "Text color",
+  "formatClear": "Clear formatting",
+  "formatBulletList": "Bulleted list",
+  "formatNumberedList": "Numbered list",
+  "formatIndent": "Increase indent",
+  "formatOutdent": "Decrease indent",
+  "formatUndo": "Undo",
+  "formatRedo": "Redo",
+  "formatExpandComposer": "Expand composer",
+  "formatCollapseComposer": "Collapse composer",
+  "formatSizeSmall": "Small",
+  "formatSizeNormal": "Normal",
+  "formatSizeLarge": "Large",
+  "formatSizeExtraLarge": "Extra large",
+  "formatColorDefault": "Default",
+  "formatColorRed": "Red",
+  "formatColorOrange": "Orange",
+  "formatColorYellow": "Yellow",
+  "formatColorGreen": "Green",
+  "formatColorBlue": "Blue",
+  "formatColorPurple": "Purple",
+  "formatHintWithShortcut": "Press {shortcut} to format your message",
+  "formatTooLarge": "This message has too much formatting"
+}

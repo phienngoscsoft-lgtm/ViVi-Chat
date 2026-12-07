@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: Presence API — trạng thái hoạt động
+  version: 1.0.0
+  description: |
+    Trả trạng thái hoạt động của một nhóm người dùng. Nguồn chân lý duy nhất cho
+    chấm xanh "Đang hoạt động" và dòng "Truy cập X phút trước" trên mọi nền tảng.
+
+    Quy tắc riêng tư (FR-021, FR-022): chỉ người dùng có ít nhất một hội thoại
+    chung với người gọi mới được trả trạng thái thật. Người không có quan hệ trả
+    về đúng hình dạng của người chưa từng hoạt động — KHÔNG trả 403 và không có
+    trường nào phân biệt được hai trường hợp.
+
+servers:
+  - url: http://localhost:8080
+    description: Dev
+
+paths:
+  /api/presence:
+    get:
+      summary: Trạng thái hoạt động của một nhóm người dùng
+      operationId: getPresence
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userIds
+          in: query
+          required: true
+          description: |
+            Danh sách userId, phân cách bằng dấu phẩy. Tối đa 200 id mỗi lần
+            (cấu hình `app.presence.max-batch-size`). Id trùng lặp được khử.
+          schema:
+            type: string
+          example: "u_01K8A,u_01K8B,u_01K8C"
+      responses:
+        '200':
+          description: |
+            Trạng thái của các id được hỏi. Luôn trả đủ số phần tử tương ứng với
+            các id hợp lệ trong yêu cầu, kể cả người chưa từng hoạt động.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, serverTime]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserPresence'
+                  serverTime:
+                    type: string
+                    format: date-time
+                    description: |
+                      Giờ máy chủ lúc trả lời. Client dùng để bù lệch đồng hồ khi
+                      tính "Truy cập X phút trước" (FR-010).
+              examples:
+                honHop:
+                  summary: Một người đang online, một người đã rời, một người không có quan hệ
+                  value:
+                    serverTime: "2026-09-22T09:15:30Z"
+                    items:
+                      - userId: "u_01K8A"
+                        online: true
+                        lastActiveAt: "2026-09-22T09:15:22Z"
+                      - userId: "u_01K8B"
+                        online: false
+                        lastActiveAt: "2026-09-22T09:10:12Z"
+                      - userId: "u_01K8C"
+                        online: false
+                        lastActiveAt: null
+        '400':
+          description: |
+            Thiếu `userIds`, hoặc vượt quá số id tối đa cho phép.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                vuotGioiHan:
+                  value:
+                    error: "VALIDATION_FAILED"
+                    message: "Số lượng userIds vượt quá giới hạn cho phép"
+        '401':
+          description: Thiếu hoặc sai Authorization header.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserPresence:
+      type: object
+      required: [userId, online, lastActiveAt]
+      properties:
+        userId:
+          type: string
+        online:
+          type: boolean
+          description: |
+            true khi mốc hoạt động gần nhất nằm trong khoảng ân hạn
+            (`app.presence.online-window`, mặc định 60 giây).
+        lastActiveAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: |
+            Mốc máy chủ ghi nhận người này còn mở ứng dụng lần cuối.
+            null khi chưa từng ghi nhận HOẶC khi người gọi không có quan hệ
+            hội thoại — hai trường hợp cố ý không phân biệt được (FR-022).
+
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string

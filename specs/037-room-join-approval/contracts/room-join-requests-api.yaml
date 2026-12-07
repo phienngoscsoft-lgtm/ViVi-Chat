@@ -1,0 +1,170 @@
+openapi: 3.0.3
+info:
+  title: Feature 037 — Phê duyệt thành viên mới
+  version: 1.0.0
+  description: |
+    Thêm thành viên theo chế độ phê duyệt, và hàng chờ duyệt của nhóm.
+    Mọi endpoint cần `Authorization: Bearer <app JWT>`. Lỗi theo envelope
+    `ApiError` chung (docs-app-chat/api.md, mục "Quy ước lỗi").
+
+paths:
+  /api/rooms/{roomId}/member-additions:
+    post:
+      summary: Thêm người vào nhóm (mọi thành viên)
+      description: |
+        Trưởng/phó nhóm, hoặc thành viên thường khi cờ phê duyệt tắt → vào thẳng.
+        Thành viên thường khi cờ phê duyệt bật → mỗi người thành một yêu cầu chờ.
+        Với thành viên thường, người bị chặn khỏi nhóm và tài khoản đã khoá bị bỏ
+        qua (skippedUserIds), không lộ lý do.
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [memberIds]
+              properties:
+                memberIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 99
+                  items: { type: string }
+      responses:
+        '200':
+          description: Kết quả chia theo ba nhóm
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AddMembersResult' }
+        '400':
+          description: |
+            MEMBER_ALREADY_EXISTS — mọi người đã là thành viên;
+            MEMBER_NOT_ADDABLE — không còn ai thêm/đề xuất được sau khi bỏ qua;
+            MEMBER_LIMIT_EXCEEDED — nhóm đã đủ sĩ số;
+            INVALID_MEMBER — có userId không tồn tại.
+        '403':
+          description: NOT_A_MEMBER
+        '404':
+          description: Nhóm không tồn tại hoặc đã giải tán
+
+  /api/rooms/{roomId}/members:
+    post:
+      deprecated: true
+      summary: (Cũ) Thêm người — giữ cho bản app cũ
+      description: |
+        Cùng logic với `member-additions` nhưng chỉ trả những người vào thẳng,
+        đúng hình dạng response cũ. Bản app mới dùng `member-additions`.
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: Danh sách người vừa vào thẳng
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RoomMember' }
+
+  /api/rooms/{roomId}/join-requests:
+    get:
+      summary: Danh sách yêu cầu đang chờ (mọi thành viên đọc được)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: Cũ nhất trước
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/JoinRequest' }
+        '403':
+          description: NOT_A_MEMBER
+
+  /api/rooms/{roomId}/join-requests/{userId}/approve:
+    post:
+      summary: Duyệt yêu cầu (trưởng/phó nhóm)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Người được đề xuất đã thành thành viên
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomMember' }
+        '400':
+          description: |
+            MEMBER_LIMIT_EXCEEDED — nhóm đủ sĩ số, yêu cầu vẫn giữ;
+            ACCOUNT_INACTIVE — tài khoản đã khoá, chỉ từ chối được.
+        '403':
+          description: NOT_A_MEMBER | NOT_AN_ADMIN
+        '409':
+          description: JOIN_REQUEST_ALREADY_HANDLED — đã được xử lý hoặc không tồn tại
+
+  /api/rooms/{roomId}/join-requests/{userId}:
+    delete:
+      summary: Từ chối yêu cầu (trưởng/phó nhóm)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204':
+          description: Đã từ chối
+        '403':
+          description: NOT_A_MEMBER | NOT_AN_ADMIN
+        '409':
+          description: JOIN_REQUEST_ALREADY_HANDLED
+
+  /api/rooms/{roomId}/settings:
+    put:
+      summary: (Mở rộng từ 029) thêm cờ requireMemberApproval
+      description: |
+        `requireMemberApproval` có thể vắng mặt hoặc null — khi đó giá trị hiện
+        tại được giữ nguyên, để bản app cũ ghi 7 cờ không làm tắt phê duyệt.
+        Response luôn có đủ 8 cờ.
+
+components:
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema: { type: string }
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { type: string }
+  schemas:
+    RoomMember:
+      description: Giống RoomMemberDto hiện có (specs/014-group-chat).
+      type: object
+    AddMembersResult:
+      type: object
+      required: [added, pendingUserIds, skippedUserIds]
+      properties:
+        added:
+          type: array
+          items: { $ref: '#/components/schemas/RoomMember' }
+        pendingUserIds:
+          type: array
+          description: Đang chờ duyệt, gồm cả người đã chờ từ trước (idempotent)
+          items: { type: string }
+        skippedUserIds:
+          type: array
+          description: Bị bỏ qua (bị chặn hoặc tài khoản khoá) — không nêu lý do
+          items: { type: string }
+    JoinRequest:
+      type: object
+      required: [userId, displayName, accountActive, requestedAt]
+      properties:
+        userId: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        avatar: { type: string, nullable: true }
+        accountActive: { type: boolean }
+        requestedById: { type: string, nullable: true }
+        requestedByName: { type: string, nullable: true }
+        requestedAt: { type: string, format: date-time }

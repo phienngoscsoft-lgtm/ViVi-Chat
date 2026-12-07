@@ -1,0 +1,17 @@
+# Mẫu khoá ký bản phát hành Android. Chép thành `key.properties` (cùng thư mục)
+# rồi điền giá trị thật. File `key.properties` KHÔNG BAO GIỜ được commit — nó
+# chứa mật khẩu mở khoá con dấu của app.
+#
+# Cách tạo keystore và ý nghĩa từng dòng: docs-app-chat/mobile-release-signing.md
+
+# Đường dẫn tới file keystore. Nên để NGOÀI repo để không lỡ tay commit.
+storeFile=/Users/<ten-user>/keys/novachat-release.jks
+
+# Mật khẩu của file keystore (nhập lúc tạo).
+storePassword=
+
+# Tên khoá bên trong keystore (tham số -alias lúc tạo).
+keyAlias=novachat
+
+# Mật khẩu của riêng khoá. Đặt trùng storePassword cho đỡ nhầm cũng được.
+keyPassword=

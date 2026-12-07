@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: app-chat — Room Message Pin API
+  description: |
+    Endpoints cho Feature 025 (ghim tin nhắn trong nhóm).
+
+    Feature này **không thêm endpoint toggle mới**: `PUT /api/chat/messages/{messageId}/pin`
+    đã có sẵn và dùng chung cho cả DM lẫn nhóm — thay đổi duy nhất là backend thôi
+    từ chối hội thoại kiểu `room`, và endpoint được bổ sung giới hạn tần suất.
+
+    Endpoint MỚI duy nhất là `GET /api/rooms/{roomId}/pins`.
+
+    **Không** thay đổi `GET /api/rooms/{roomId}/messages` — phản hồi vẫn là mảng
+    `MessagePayload` như cũ, để không phá vỡ các bản app đã cài (xem research.md R4).
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/chat/messages/{messageId}/pin:
+    put:
+      tags: [pin]
+      summary: Ghim / bỏ ghim một tin nhắn (cập nhật — mở cho nhóm + giới hạn tần suất)
+      description: |
+        Endpoint đã có, trước đây chỉ chấp nhận tin thuộc hội thoại 1-1.
+
+        **Thay đổi trong feature 025**:
+        - Chấp nhận tin thuộc hội thoại kiểu `room`; sự kiện realtime phát lên
+          kênh `chat:room:{conversationId}` thay vì `chat:dm:{dmKey}` (FR-001).
+        - Mọi thành viên nhóm đều gọi được, không phân biệt vai trò (FR-002).
+        - Bổ sung giới hạn **30 thao tác / phút / người dùng** (FR-006a).
+          Giới hạn áp cho cả DM lẫn nhóm vì đây là endpoint dùng chung.
+        - Idempotent: ghim tin đã ghim → trả trạng thái hiện tại, KHÔNG sinh
+          dấu vết mới; bỏ ghim tin chưa ghim → 200, không lỗi (FR-005).
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SetPinRequest' }
+      responses:
+        '200':
+          description: Trạng thái ghim sau thao tác
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PinStateResponse' }
+        '401':
+          description: Thiếu hoặc sai token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403':
+          description: |
+            Người gọi không phải thành viên của nhóm/hội thoại (FR-004).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: Không tìm thấy tin nhắn hoặc hội thoại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '429':
+          description: Vượt 30 thao tác ghim/bỏ ghim trong một phút (FR-006a)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+  /api/rooms/{roomId}/pins:
+    get:
+      tags: [pin, rooms]
+      summary: Danh sách tin đang ghim của nhóm + dấu vết ghim theo cửa sổ thời gian
+      description: |
+        Endpoint MỚI (FR-007).
+
+        Trả về hai phần trong một phản hồi:
+        - `items` — tin đang ghim, sắp xếp **ghim mới nhất trước** (FR-008),
+          tối đa **50 mục** (FR-008a). Mục trỏ tới tin đã bị xoá cứng bị loại
+          bỏ thay vì gây lỗi (FR-010).
+        - `events` — dấu vết ghim/bỏ ghim trong cửa sổ `[from, before)` để client
+          dựng đúng dòng thời gian khi tải từng trang lịch sử (FR-014).
+
+        Danh sách **giống nhau với mọi thành viên** — không lọc theo việc từng
+        người đã xoá lịch sử trò chuyện hay ẩn riêng tin đó (FR-010a).
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: from
+          in: query
+          required: false
+          description: |
+            Epoch millis. Chỉ lấy dấu vết ghim từ mốc này trở đi (bao gồm mốc).
+            Thường là thời điểm của tin CŨ NHẤT trong trang lịch sử vừa tải.
+            Bỏ trống ⇒ không giới hạn phía cũ.
+          schema: { type: integer, format: int64 }
+        - name: before
+          in: query
+          required: false
+          description: |
+            Epoch millis. Chỉ lấy dấu vết ghim TRƯỚC mốc này (không bao gồm mốc).
+            Bỏ trống ⇒ không giới hạn phía mới (dùng cho trang đầu).
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RoomPinsResponse' }
+        '401':
+          description: Thiếu hoặc sai token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '403':
+          description: Người gọi không phải thành viên của nhóm (FR-009)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: Nhóm không tồn tại hoặc đã bị xoá
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SetPinRequest:
+      type: object
+      required: [pinned]
+      properties:
+        pinned:
+          type: boolean
+          description: true = ghim, false = bỏ ghim
+
+    PinStateResponse:
+      type: object
+      required: [messageId, pinned]
+      properties:
+        messageId: { type: string }
+        pinned: { type: boolean }
+        pinnedBy:
+          type: string
+          nullable: true
+          description: null khi pinned = false
+        pinnedAt:
+          type: integer
+          format: int64
+          nullable: true
+          description: Epoch millis; null khi pinned = false
+
+    RoomPinsResponse:
+      type: object
+      required: [items, events]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/PinnedItem' }
+        events:
+          type: array
+          items: { $ref: '#/components/schemas/PinEvent' }
+
+    PinnedItem:
+      type: object
+      required: [pinnedBy, pinnedAt, message]
+      properties:
+        pinnedBy:
+          type: string
+          description: userId của người ghim
+        pinnedAt:
+          type: integer
+          format: int64
+          description: Epoch millis
+        message:
+          $ref: '#/components/schemas/MessagePayload'
+
+    PinEvent:
+      type: object
+      required: [id, action, actorId, messageId, messagePreview, ts]
+      properties:
+        id:
+          type: string
+          description: Định danh sự kiện — client dùng để khử trùng lặp (FR-015)
+        action:
+          type: string
+          enum: [pin, unpin]
+        actorId: { type: string }
+        messageId: { type: string }
+        messagePreview:
+          type: string
+          description: Ảnh chụp nội dung tin lúc thao tác, tối đa 60 ký tự
+        ts:
+          type: integer
+          format: int64
+
+    MessagePayload:
+      type: object
+      description: |
+        Cùng schema với payload tin nhắn của `/api/rooms/{roomId}/messages`.
+        Trong feature này danh sách ghim được dựng qua cùng một builder với
+        lịch sử tin nhắn, nên bao gồm đầy đủ sticker / poll / lịch hẹn / vị trí /
+        mentions / senderName — khác với cách dựng thủ công trước đây
+        (xem research.md R3).
+      required: [id, from, contentType, ts]
+      properties:
+        id: { type: string }
+        from: { type: string }
+        to: { type: string }
+        senderName:
+          type: string
+          nullable: true
+          description: Cần cho nhóm để banner hiển thị đúng người gửi
+        contentType: { type: string }
+        text:
+          type: string
+          nullable: true
+        ts:
+          type: integer
+          format: int64
+        isRecalled: { type: boolean }
+        reactions:
+          type: array
+          items: { type: object }
+        attachment:
+          type: object
+          nullable: true
+
+    ApiError:
+      type: object
+      description: Envelope lỗi chuẩn của dự án (xem docs-app-chat/api.md)
+      properties:
+        error: { type: string }
+        message: { type: string }

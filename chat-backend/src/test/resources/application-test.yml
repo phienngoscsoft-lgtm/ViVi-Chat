@@ -1,0 +1,89 @@
+server:
+  port: 0
+
+spring:
+  datasource:
+    # Trên dev machine này Docker Desktop socket không tương thích Testcontainers
+    # (xem note "Testcontainers limitation" trong tasks.md). Dùng trực tiếp
+    # postgres container đang chạy (`app_chat_postgres`) với DB riêng `chat_test`.
+    # Tests TRUNCATE bảng trong @BeforeEach để đảm bảo cô lập.
+    url: jdbc:postgresql://localhost:5432/chat_test
+    driver-class-name: org.postgresql.Driver
+    username: chat
+    password: chat
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+centrifugo:
+  api-url: http://localhost:8000
+  api-key: test-api-key
+  hmac-secret: test-hmac-secret-32-bytes-test-secret
+  token-ttl-minutes: 60
+
+app:
+  jwt:
+    secret: test-jwt-secret-32-bytes-long-enough-aaaaaaaa
+    ttl-minutes: 60
+    refresh-token-ttl-days: 30
+    max-devices: 5
+  # Khoá tài khoản phải thấy hiệu lực ngay trong test: 0 giây = luôn đọc DB, nhờ
+  # vậy test nào sửa thẳng cột deactivated_at cũng không bị bản ghi cache che.
+  account-status:
+    cache-ttl-seconds: 0
+  auth:
+    allow-registration: true
+  room:
+    min-members: 3
+    max-members: 100
+    default-history-limit: 50
+    max-history-limit: 100
+  # Feature 031 — Kho giữ hạn mức mặc định (100MB) ở hồ sơ test chung; test nào
+  # cần chạm trần thì tự hạ bằng @TestPropertySource, để không kéo theo cả bộ.
+  # Cron để rất xa vì job chỉ được gọi tay trong IT.
+  my-documents:
+    expiry-cron: "0 0 3 1 1 *"
+  # Feature 015 — Avatar test config. storage mock-bean trong IT, không cần
+  # MinIO thật. publicBaseUrl chỉ để build URL trả về client.
+  avatar:
+    bucket: avatars-test
+    public-base-url: http://localhost:9000/avatars-test
+    max-bytes: 5242880
+    gc:
+      grace-period: PT10S
+      cron: "0 0 * * * *"
+  # Feature 008 — Storage cấu hình tối thiểu để bean MinioStorageClient không
+  # fail. Test không upload thật.
+  storage:
+    endpoint: http://localhost:9000
+    region: us-east-1
+    bucket: chat-attachments-test
+    access-key: minioadmin
+    secret-key: minioadmin
+    public-base-url: http://localhost:9000/chat-attachments-test
+    max-image-mb: 10
+    max-video-mb: 25
+    max-file-mb: 50
+    max-audio-mb: 10
+  cors:
+    allowed-origins:
+      - http://localhost:5000
+  ratelimit:
+    enabled: false
+  message-actions:
+    bookmark:
+      max-per-user: 1000
+    forward:
+      max-messages-per-batch: 20
+      max-recipients-per-batch: 10
+    hide:
+      max-per-batch: 50
+
+logging:
+  level:
+    com.example.chat: INFO
+    org.testcontainers: WARN

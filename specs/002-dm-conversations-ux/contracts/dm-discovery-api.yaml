@@ -1,0 +1,297 @@
+openapi: 3.0.3
+info:
+  title: app-chat DM Discovery API
+  description: |
+    REST contract cho feature 002 — DM Conversations & User Discovery.
+    Mô tả 2 endpoint mới (`/api/users/search`, `/api/conversations`) cộng với
+    re-statement của 2 endpoint đã có ở GĐ 1 (`/api/chat/dm/{peerId}/messages`
+    send + history) để IT bao phủ trọn 4 endpoint trong luồng DM.
+  version: 0.2.0
+servers:
+  - url: http://localhost:8080
+    description: Dev local
+tags:
+  - name: users
+    description: Tìm kiếm thành viên hệ thống để khởi tạo DM
+  - name: conversations
+    description: Danh sách hội thoại của người dùng hiện tại
+  - name: dm
+    description: Gửi tin nhắn / lấy lịch sử DM (đã có từ feature 001/sườn GĐ 1)
+
+paths:
+  /api/users/search:
+    get:
+      tags: [users]
+      summary: Tìm user theo username/displayName
+      description: |
+        Khớp prefix (case-insensitive) trên `username` HOẶC substring (case-insensitive)
+        trên `displayName`. Loại trừ chính người gọi. Tối đa 20 kết quả, sắp xếp
+        theo `username ASC`. Các ký tự đặc biệt LIKE (`%`, `_`, `\`) trong query được
+        ESCAPE phía server để khớp literal.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+          description: Từ khoá. Bắt buộc, sau khi `trim` phải có ít nhất 1 ký tự non-whitespace, tối đa 64 ký tự.
+          examples:
+            usernamePrefix:
+              value: alice
+              summary: Khớp prefix username
+            displaySubstring:
+              value: nguyễn
+              summary: Khớp substring trong display name
+      responses:
+        '200':
+          description: Trả về danh sách user khớp (có thể rỗng)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSearchResponse'
+              examples:
+                found:
+                  value:
+                    query: nguyễn
+                    items:
+                      - id: u_abc123
+                        username: an_nguyen
+                        displayName: An Nguyễn
+                      - id: u_def456
+                        username: hanv
+                        displayName: Hà Nguyễn Văn
+                empty:
+                  value: { query: 'zzz', items: [] }
+        '400':
+          description: Query thiếu / rỗng sau trim / dài > 64 ký tự
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { code: validation_error, message: "Tham số 'q' phải có 1-64 ký tự sau khi loại bỏ khoảng trắng." }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/conversations:
+    get:
+      tags: [conversations]
+      summary: Danh sách hội thoại của người dùng hiện tại
+      description: |
+        Trả về list DM mà người gọi là thành viên, sắp xếp theo `lastMessage.ts`
+        giảm dần. Hội thoại chưa có tin nhắn nào KHÔNG xuất hiện. Hard cap 200
+        item (vượt mức Assumption "<50 cuộc"). Không có pagination ở scope này.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách hội thoại (có thể rỗng)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConversationsListResponse' }
+              examples:
+                hasItems:
+                  value:
+                    items:
+                      - conversationId: c_001
+                        peer: { id: u_bob, username: bob, displayName: Bob Trần }
+                        lastMessage:
+                          id: m_999
+                          text: "okie nhé"
+                          ts: 1747400000000
+                          senderIsMe: true
+                      - conversationId: c_002
+                        peer: { id: u_carol, username: carol, displayName: Carol Lê }
+                        lastMessage:
+                          id: m_888
+                          text: "Mai gặp ở 9h"
+                          ts: 1747390000000
+                          senderIsMe: false
+                empty:
+                  value: { items: [] }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/chat/dm/{peerId}/messages:
+    post:
+      tags: [dm]
+      summary: Gửi tin nhắn DM (đã có)
+      description: |
+        Re-statement để IT bao phủ. Idempotent theo `clientMessageId`:
+        gửi lại cùng `(senderId, clientMessageId)` trả về cùng `id` server-side.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PeerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendMessageRequest' }
+            examples:
+              normal: { value: { text: "hello bob", clientMessageId: "cm-001" } }
+              noClientId: { value: { text: "no idempotency key" } }
+      responses:
+        '200':
+          description: Gửi thành công (hoặc trả lại tin đã tồn tại nếu retry)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessagePayload' }
+        '400':
+          description: Self-DM (peerId = chính mình) hoặc validation lỗi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              examples:
+                selfDm: { value: { code: invalid_peer, message: Cannot DM yourself } }
+                emptyText: { value: { code: validation_error, message: "text: must not be blank" } }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: peerId không tồn tại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { code: not_found, message: Peer not found }
+
+    get:
+      tags: [dm]
+      summary: Lấy lịch sử DM (đã có)
+      description: |
+        Phân trang theo `before` (epoch ms của tin cũ nhất trang trước). Mặc định
+        50 tin, tối đa 100. Sắp xếp tin mới nhất trước.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PeerId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: before
+          in: query
+          schema: { type: integer, format: int64 }
+          description: Epoch ms — chỉ lấy tin có `created_at < before`.
+      responses:
+        '200':
+          description: Lịch sử (có thể rỗng nếu chưa có hội thoại)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistoryResponse' }
+        '400':
+          description: Self-DM
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { code: invalid_peer, message: Cannot DM yourself }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: peerId không tồn tại
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PeerId:
+      name: peerId
+      in: path
+      required: true
+      schema: { type: string }
+      description: ID nội bộ của người đối thoại
+  responses:
+    Unauthorized:
+      description: Thiếu / sai / hết hạn Authorization header
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+          example: { code: unauthorized, message: Missing or invalid token }
+  schemas:
+    UserSummary:
+      type: object
+      required: [id, username, displayName]
+      properties:
+        id: { type: string, example: u_abc123 }
+        username: { type: string, example: alice }
+        displayName: { type: string, example: Alice Nguyễn }
+    UserSearchResponse:
+      type: object
+      required: [items]
+      properties:
+        query: { type: string, description: Echo từ khoá đã trim (debug), optional ở client }
+        items:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/UserSummary' }
+    PeerInfo:
+      $ref: '#/components/schemas/UserSummary'
+    LastMessagePreview:
+      type: object
+      required: [id, text, ts, senderIsMe]
+      properties:
+        id: { type: string, example: m_999 }
+        text:
+          type: string
+          maxLength: 200
+          description: Trích đoạn tin nhắn cuối, đã cắt 200 ký tự ở server (FR-012).
+        ts: { type: integer, format: int64, description: epoch ms }
+        senderIsMe: { type: boolean }
+    ConversationSummary:
+      type: object
+      required: [conversationId, peer, lastMessage]
+      properties:
+        conversationId: { type: string, example: c_001 }
+        peer: { $ref: '#/components/schemas/PeerInfo' }
+        lastMessage: { $ref: '#/components/schemas/LastMessagePreview' }
+    ConversationsListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ConversationSummary' }
+    SendMessageRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        clientMessageId:
+          type: string
+          maxLength: 64
+          description: Định danh idempotency phía client.
+    MessagePayload:
+      type: object
+      required: [id, from, to, text, ts]
+      properties:
+        id: { type: string }
+        from: { type: string, description: senderId }
+        to: { type: string, description: peer của viewer }
+        text: { type: string }
+        ts: { type: integer, format: int64, description: epoch ms }
+        clientMessageId: { type: string, nullable: true }
+    HistoryResponse:
+      type: object
+      required: [items, hasMore]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MessagePayload' }
+        nextBefore: { type: integer, format: int64, nullable: true }
+        hasMore: { type: boolean }
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: validation_error }
+        message: { type: string }
+        timestamp: { type: string, format: date-time, nullable: true }

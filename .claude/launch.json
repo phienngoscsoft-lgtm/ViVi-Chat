@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chat_frontend_static",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "if [ -d chat_frontend ]; then cd chat_frontend; fi; cd build/web; python3 -m http.server 8765"
+      ],
+      "port": 8765
+    }
+  ]
+}

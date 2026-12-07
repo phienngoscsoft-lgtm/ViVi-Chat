@@ -1,0 +1,188 @@
+openapi: 3.0.3
+info:
+  title: Avatar API
+  version: 1.0.0
+  description: |
+    REST API cho upload / xoá avatar của user (chính mình) và room (nhóm — chỉ admin).
+    Endpoint GET không được liệt kê ở đây — avatar trả qua các DTO của user/room/conversation hiện hữu
+    (xem `data-model.md` mục "Tích hợp vào DTO hiện có").
+
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/me/avatar:
+    post:
+      summary: Upload avatar cho user hiện hành
+      operationId: uploadMyAvatar
+      tags: [avatar-user]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Ảnh JPEG/PNG/WebP, tối đa 5 MB.
+              required: [file]
+      responses:
+        '200':
+          description: Avatar đã được set; trả URL các size.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvatarDto' }
+        '400':
+          description: |
+            Validate fail. error code có thể:
+            - `UNSUPPORTED_MEDIA_TYPE` (không phải JPEG/PNG/WebP)
+            - `FILE_TOO_LARGE` (> 5 MB)
+            - `INVALID_IMAGE` (file không decode được như ảnh)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          description: Payload quá lớn (do server limit, vd nginx).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+    delete:
+      summary: Xoá avatar của user hiện hành (về fallback)
+      operationId: deleteMyAvatar
+      tags: [avatar-user]
+      responses:
+        '204':
+          description: Đã xoá (hoặc vốn dĩ user chưa có avatar — vẫn 204 idempotent).
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/rooms/{roomId}/avatar:
+    parameters:
+      - $ref: '#/components/parameters/RoomId'
+    post:
+      summary: Upload avatar cho nhóm (admin)
+      operationId: uploadRoomAvatar
+      tags: [avatar-room]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required: [file]
+      responses:
+        '200':
+          description: Avatar nhóm đã set.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AvatarDto' }
+        '400':
+          description: Validate fail (như user avatar).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User không phải admin của room.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: Room không tồn tại hoặc đã bị soft-delete.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+    delete:
+      summary: Xoá avatar nhóm (admin)
+      operationId: deleteRoomAvatar
+      tags: [avatar-room]
+      responses:
+        '204':
+          description: Đã xoá (idempotent).
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User không phải admin.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '404':
+          description: Room không tồn tại.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    Unauthorized:
+      description: Thiếu/sai/expired JWT.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+
+  schemas:
+    AvatarDto:
+      type: object
+      required: [smallUrl, mediumUrl, largeUrl, xlargeUrl]
+      properties:
+        smallUrl:
+          type: string
+          format: uri
+          description: Size 64 px — bubble tin nhắn.
+        mediumUrl:
+          type: string
+          format: uri
+          description: Size 128 px — chat list, member list, header.
+        largeUrl:
+          type: string
+          format: uri
+          description: Size 256 px — trang Hồ sơ, Quản lý nhóm.
+        xlargeUrl:
+          type: string
+          format: uri
+          description: Size 512 px — avatar fullscreen / preview.
+
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Mã lỗi (UNSUPPORTED_MEDIA_TYPE, FILE_TOO_LARGE, INVALID_IMAGE, FORBIDDEN, NOT_FOUND, UNAUTHORIZED, INTERNAL).
+        message:
+          type: string
+          description: Mô tả thân thiện với user (tiếng Việt).
+        details:
+          type: object
+          additionalProperties: true
+          description: Chi tiết thêm (vd field-level errors).

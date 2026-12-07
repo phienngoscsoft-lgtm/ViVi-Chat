@@ -1,0 +1,346 @@
+openapi: 3.0.3
+info:
+  title: app-chat — Conversation Info Panel API
+  description: Endpoints cho Feature 013 (panel "Thông tin hội thoại" DM 1-1).
+  version: "1.0.0"
+
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/conversations:
+    get:
+      tags: [conversations]
+      summary: List conversations (cập nhật — bổ sung isPinned, mutedUntil, sort theo pin)
+      description: |
+        Endpoint đã có. Cập nhật trả thêm trường `isPinned`, `mutedUntil` và
+        sắp xếp: pinned trên cùng (`pinned_at DESC NULLS LAST`), rồi tới
+        `last_message_at DESC`.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ConversationSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/conversations/{conversationId}/info:
+    get:
+      tags: [conversation-info]
+      summary: Lấy thông tin tổng hợp của một conversation
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConversationInfoDto' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/conversations/{conversationId}/media:
+    get:
+      tags: [conversation-info]
+      summary: Liệt kê ảnh / video gần nhất
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [image, video, both]
+            default: both
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 8 }
+        - name: before
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+          description: ISO-8601 timestamp; chỉ trả tin có `created_at < before`.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageOfMediaItem'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/conversations/{conversationId}/files:
+    get:
+      tags: [conversation-info]
+      summary: Liệt kê file gần nhất
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 5 }
+        - name: before
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageOfFileItem'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/conversations/{conversationId}/links:
+    get:
+      tags: [conversation-info]
+      summary: Liệt kê link gần nhất
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 50, default: 5 }
+        - name: before
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageOfLinkItem'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/conversations/{conversationId}/pin:
+    put:
+      tags: [conversation-preferences]
+      summary: Ghim / bỏ ghim conversation (per-user)
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PinRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PinResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/conversations/{conversationId}/mute:
+    put:
+      tags: [conversation-preferences]
+      summary: Tắt thông báo conversation (per-user)
+      parameters:
+        - $ref: '#/components/parameters/ConversationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MuteRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MuteResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ConversationId:
+      name: conversationId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+
+  responses:
+    Unauthorized:
+      description: Thiếu / sai JWT
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: User không phải member của conversation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Conversation không tồn tại
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    BadRequest:
+      description: Payload / query parameter sai
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+
+  schemas:
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:   { type: string, example: "FORBIDDEN" }
+        message: { type: string, example: "Not a member of this conversation" }
+        details: { type: object, additionalProperties: true }
+
+    PeerDto:
+      type: object
+      required: [id, username, displayName]
+      properties:
+        id:           { type: integer, format: int64 }
+        username:     { type: string }
+        displayName:  { type: string }
+        avatarUrl:    { type: string, nullable: true }
+        lastSeenAt:   { type: string, format: date-time, nullable: true }
+        online:       { type: boolean }
+
+    ConversationSummary:
+      type: object
+      required: [conversationId, type, lastMessageAt, unreadCount, isPinned]
+      properties:
+        conversationId:     { type: integer, format: int64 }
+        type:               { type: string, enum: [dm, room] }
+        peer:               { $ref: '#/components/schemas/PeerDto', nullable: true }
+        lastMessageAt:      { type: string, format: date-time, nullable: true }
+        lastMessagePreview: { type: string, nullable: true }
+        unreadCount:        { type: integer, format: int64 }
+        isPinned:           { type: boolean }
+        mutedUntil:         { type: string, format: date-time, nullable: true }
+
+    ConversationInfoDto:
+      type: object
+      required: [conversationId, type, isPinned, mediaCount, fileCount, linkCount]
+      properties:
+        conversationId: { type: integer, format: int64 }
+        type:           { type: string, enum: [dm, room] }
+        peer:           { $ref: '#/components/schemas/PeerDto', nullable: true }
+        isPinned:       { type: boolean }
+        pinnedAt:       { type: string, format: date-time, nullable: true }
+        mutedUntil:     { type: string, format: date-time, nullable: true }
+        mediaCount:     { type: integer, format: int64 }
+        fileCount:      { type: integer, format: int64 }
+        linkCount:      { type: integer, format: int64 }
+
+    MediaItemDto:
+      type: object
+      required: [messageId, senderId, contentType, url, createdAt]
+      properties:
+        messageId:    { type: integer, format: int64 }
+        senderId:     { type: integer, format: int64 }
+        contentType:  { type: string, enum: [image, video] }
+        url:          { type: string }
+        mime:         { type: string, nullable: true }
+        width:        { type: integer, nullable: true }
+        height:       { type: integer, nullable: true }
+        durationMs:   { type: integer, format: int64, nullable: true }
+        createdAt:    { type: string, format: date-time }
+
+    FileItemDto:
+      type: object
+      required: [messageId, senderId, name, url, createdAt]
+      properties:
+        messageId:  { type: integer, format: int64 }
+        senderId:   { type: integer, format: int64 }
+        name:       { type: string }
+        url:        { type: string }
+        mime:       { type: string, nullable: true }
+        sizeBytes:  { type: integer, format: int64, nullable: true }
+        createdAt:  { type: string, format: date-time }
+
+    LinkItemDto:
+      type: object
+      required: [messageId, senderId, url, domain, createdAt]
+      properties:
+        messageId: { type: integer, format: int64 }
+        senderId:  { type: integer, format: int64 }
+        url:       { type: string }
+        domain:    { type: string }
+        snippet:   { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    PageOfMediaItem:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/MediaItemDto' }
+        nextBefore: { type: string, format: date-time, nullable: true }
+
+    PageOfFileItem:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/FileItemDto' }
+        nextBefore: { type: string, format: date-time, nullable: true }
+
+    PageOfLinkItem:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LinkItemDto' }
+        nextBefore: { type: string, format: date-time, nullable: true }
+
+    PinRequest:
+      type: object
+      required: [pinned]
+      properties:
+        pinned: { type: boolean }
+
+    PinResponse:
+      type: object
+      required: [pinned]
+      properties:
+        pinned:   { type: boolean }
+        pinnedAt: { type: string, format: date-time, nullable: true }
+
+    MuteRequest:
+      type: object
+      properties:
+        durationMinutes:
+          type: integer
+          nullable: true
+          description: "null = unmute. -1 = vĩnh viễn. >0 = số phút mute."
+
+    MuteResponse:
+      type: object
+      properties:
+        mutedUntil:
+          type: string
+          format: date-time
+          nullable: true

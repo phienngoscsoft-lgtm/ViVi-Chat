@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash kiểu Zalo: nền xanh thương hiệu + logo trắng ở giữa. Phải trùng với
+     SplashScreen (Flutter) để lúc engine vẽ khung đầu tiên không bị nháy. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item>
+        <bitmap
+            android:gravity="center"
+            android:src="@drawable/splash_logo" />
+    </item>
+</layer-list>

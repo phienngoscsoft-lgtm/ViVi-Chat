@@ -1,0 +1,252 @@
+openapi: 3.0.3
+info:
+  title: My Documents API — kho lưu trữ cá nhân
+  version: "1.0.0"
+  description: |
+    Feature 030 đợt 1. Kho cá nhân là một hội thoại `type = "self"` của riêng
+    người gọi. Mọi endpoint đều suy ra kho từ JWT — không nhận userId từ client,
+    nên không có đường nào chạm vào kho của người khác.
+
+    Quy ước lỗi chung của dự án: xem `docs-app-chat/api.md` mục "Quy ước lỗi".
+
+servers:
+  - url: http://localhost:8080
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/me/documents:
+    get:
+      summary: Lấy (hoặc khởi tạo) kho cá nhân
+      description: |
+        Trả về hội thoại kho của người gọi. Nếu chưa tồn tại thì tạo ngay trong
+        lần gọi này (FR-002). Idempotent — gọi nhiều lần luôn trả cùng
+        `conversationId`, kể cả khi nhiều thiết bị gọi đồng thời (FR-001, SC-006).
+      operationId: getMyDocuments
+      responses:
+        "200":
+          description: Kho của người gọi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyDocumentsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /api/me/documents/messages:
+    post:
+      summary: Gửi nội dung trực tiếp vào kho
+      description: |
+        Dùng chung shape request/response với gửi tin nhắn DM và nhóm
+        (`docs-app-chat/api.md`). Không phát sinh thông báo đẩy (FR-007) và
+        không làm tăng số chưa đọc (FR-006). Kho được tạo tự động nếu chưa có.
+      operationId: sendToMyDocuments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "200":
+          description: Tin đã lưu và đã phát lên kênh `chat:self:<userId>`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagePayload"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+    get:
+      summary: Đọc lịch sử nội dung trong kho (tab All)
+      description: Phân trang theo cùng quy ước với lịch sử DM/nhóm.
+      operationId: listMyDocumentsMessages
+      parameters:
+        - name: before
+          in: query
+          schema: { type: string }
+          description: Con trỏ trang — id tin nhắn, trả các tin cũ hơn nó.
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 30 }
+      responses:
+        "200":
+          description: Danh sách tin, mới nhất trước
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MessagePayload"
+                  hasMore: { type: boolean }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /api/me/documents/saves:
+    post:
+      summary: Lưu tin nhắn từ hội thoại khác vào kho
+      description: |
+        Sao chép nội dung sang kho (FR-008). Bản sao độc lập với tin gốc
+        (FR-009) và dùng chung tệp đính kèm, không nhân bản byte (FR-010).
+
+        Idempotent theo `clientBatchId`: gửi lại cùng giá trị trả về đúng kết
+        quả cũ, không tạo bản sao thứ hai. Người dùng chủ động lưu lại cùng một
+        tin thì gửi `clientBatchId` mới và kho có thêm một mục.
+      operationId: saveToMyDocuments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messageIds, clientBatchId]
+              properties:
+                messageIds:
+                  type: array
+                  minItems: 1
+                  items: { type: string, maxLength: 40 }
+                clientBatchId:
+                  type: string
+                  maxLength: 64
+      responses:
+        "200":
+          description: Đã lưu
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batchId: { type: string }
+                  created:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        messageId: { type: string }
+                        conversationId: { type: string }
+                        forwardedFromMessageId: { type: string }
+        "400":
+          description: |
+            `VALIDATION_FAILED` — thiếu field hoặc danh sách rỗng.
+            `BATCH_TOO_LARGE` — vượt giới hạn số tin mỗi lần lưu.
+            `SAVE_NOT_SUPPORTED` — loại nội dung không lưu được (tin hệ thống,
+            nhật ký cuộc gọi, bình chọn, nhắc hẹn) (FR-011).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          description: Không tìm thấy tin, hoặc người gọi không ở trong hội thoại chứa tin đó
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "409":
+          description: "`MESSAGE_RECALLED` — tin đã bị thu hồi, không lưu được (FR-011)"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+  /api/conversations/{conversationId}/texts:
+    get:
+      summary: Tab Texts của kho lưu trữ
+      description: |
+        Trả các tin văn bản thuần của một hội thoại (FR-016). Cùng quy ước phân
+        trang và kiểm quyền với ba endpoint `media` / `files` / `links` đã có.
+        Áp dụng cho mọi loại hội thoại, không riêng kho.
+      operationId: listConversationTexts
+      parameters:
+        - name: conversationId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: before
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 30 }
+      responses:
+        "200":
+          description: Danh sách tin văn bản, mới nhất trước
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        messageId: { type: string }
+                        text: { type: string }
+                        ts: { type: integer, format: int64 }
+                  hasMore: { type: boolean }
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          description: Người gọi không thuộc hội thoại
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthenticated:
+      description: Thiếu hoặc sai JWT
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    ValidationFailed:
+      description: Input không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+
+  schemas:
+    MyDocumentsResponse:
+      type: object
+      required: [conversationId, type]
+      properties:
+        conversationId: { type: string, example: "c_01J8X..." }
+        type: { type: string, enum: ["self"] }
+        createdAt: { type: integer, format: int64 }
+
+    SendMessageRequest:
+      type: object
+      description: Giống hệt request gửi tin DM/nhóm — xem `docs-app-chat/api.md`.
+      properties:
+        text: { type: string }
+        clientMessageId: { type: string }
+        attachmentId: { type: string }
+        contentType: { type: string }
+
+    MessagePayload:
+      type: object
+      description: Giống hệt payload tin nhắn DM/nhóm — xem `docs-app-chat/api.md`.
+      properties:
+        id: { type: string }
+        conversationId: { type: string }
+        senderId: { type: string }
+        contentType: { type: string }
+        text: { type: string }
+        ts: { type: integer, format: int64 }
+
+    ApiError:
+      type: object
+      properties:
+        error: { type: string, example: "VALIDATION_FAILED" }
+        message: { type: string }

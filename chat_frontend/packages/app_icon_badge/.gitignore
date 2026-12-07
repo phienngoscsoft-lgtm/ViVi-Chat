@@ -1,0 +1,3 @@
+# Package thư viện không commit lockfile: phiên bản do pubspec.lock của app quyết định.
+/pubspec.lock
+.dart_tool/

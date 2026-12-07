@@ -1,0 +1,250 @@
+openapi: 3.0.3
+info:
+  title: app-chat Room Settings API
+  description: |
+    REST contract cho feature 029-room-permissions — cấu hình quyền & hiển thị của nhóm.
+
+    Hai endpoint dưới đây chỉ quản lý GIÁ TRỊ cấu hình. Việc THỰC THI các cờ nằm ở
+    những endpoint sẵn có (gửi tin, ghim, tạo ghi chú/bình chọn, đổi tên/ảnh nhóm):
+    chúng bắt đầu trả 403 PERMISSION_DENIED khi cờ tương ứng bị tắt và người gọi
+    không phải quản trị viên. Xem mục "Tác động lên endpoint sẵn có" ở cuối file.
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+    description: Dev local
+tags:
+  - name: room-settings
+    description: Đọc và cập nhật cấu hình nhóm
+
+paths:
+  /api/rooms/{roomId}/settings:
+    get:
+      tags: [room-settings]
+      summary: Đọc cấu hình hiện tại của nhóm
+      description: |
+        Mọi thành viên đọc được, vì giao diện của họ phụ thuộc vào cấu hình (FR-005).
+
+        Nhóm chưa có hàng cấu hình trong CSDL vẫn trả về 200 với bộ mặc định —
+        thiếu hàng nghĩa là "dùng mặc định", không phải lỗi (research.md QĐ-B).
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: Cấu hình hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomSettings'
+              examples:
+                default:
+                  summary: Bộ mặc định của một nhóm chưa ai đụng tới
+                  value:
+                    allowMemberEditProfile: false
+                    allowMemberPin: true
+                    allowMemberCreateNote: true
+                    allowMemberCreatePoll: true
+                    allowMemberSendMessage: true
+                    highlightAdminMessages: true
+                    allowNewMemberReadHistory: true
+                locked:
+                  summary: Nhóm đã bị khoá gửi tin và siết quyền tạo nội dung
+                  value:
+                    allowMemberEditProfile: false
+                    allowMemberPin: false
+                    allowMemberCreateNote: false
+                    allowMemberCreatePoll: false
+                    allowMemberSendMessage: false
+                    highlightAdminMessages: true
+                    allowNewMemberReadHistory: false
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Không phải thành viên của nhóm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: NOT_A_MEMBER
+                message: Bạn không phải thành viên của nhóm này
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+
+    put:
+      tags: [room-settings]
+      summary: Cập nhật cấu hình nhóm
+      description: |
+        Chỉ trưởng nhóm và phó nhóm (FR-006, QĐ-1 của spec).
+
+        Ghi trọn bộ bảy cờ, không phải cập nhật từng phần: hai quản trị viên sửa
+        cùng lúc thì người ghi sau thắng, và kết quả xác định được trên mọi thiết bị.
+
+        Sau khi ghi, server đẩy sự kiện `room.settings.updated` lên kênh
+        `chat:room:{roomId}` mang toàn bộ cấu hình mới (FR-022). Riêng hai cờ
+        `allowMemberSendMessage` và `allowNewMemberReadHistory` khi đổi giá trị còn
+        sinh thêm một tin nhắn hệ thống trong hàng tin của nhóm (FR-024a).
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomSettings'
+            examples:
+              lockRoom:
+                summary: Khoá nhóm, chỉ quản trị viên được gửi tin
+                value:
+                  allowMemberEditProfile: false
+                  allowMemberPin: true
+                  allowMemberCreateNote: true
+                  allowMemberCreatePoll: true
+                  allowMemberSendMessage: false
+                  highlightAdminMessages: true
+                  allowNewMemberReadHistory: true
+      responses:
+        '200':
+          description: Cấu hình sau khi cập nhật
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomSettings'
+        '400':
+          description: Thiếu trường hoặc sai kiểu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: VALIDATION_FAILED
+                message: 'allowMemberSendMessage: không được để trống'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            Người gọi là thành viên thường, hoặc vừa bị hạ khỏi vai trò quản trị
+            viên trong lúc màn hình đang mở (FR-024).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: NOT_AN_ADMIN
+                message: Chỉ quản trị viên được phép thực hiện thao tác này
+        '404':
+          $ref: '#/components/responses/RoomNotFound'
+
+components:
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+        maxLength: 40
+      description: Id của nhóm. Truyền id của một cuộc trò chuyện 1-1 sẽ trả 404 — DM không có cấu hình (FR-004).
+
+  schemas:
+    RoomSettings:
+      type: object
+      description: |
+        Bảy cờ của một nhóm. Năm cờ đầu chi phối HÀNH ĐỘNG của thành viên thường
+        (quản trị viên không bị chi phối — FR-008); hai cờ cuối chỉ đổi cách dữ
+        liệu được đọc và hiển thị.
+      required:
+        - allowMemberEditProfile
+        - allowMemberPin
+        - allowMemberCreateNote
+        - allowMemberCreatePoll
+        - allowMemberSendMessage
+        - highlightAdminMessages
+        - allowNewMemberReadHistory
+      properties:
+        allowMemberEditProfile:
+          type: boolean
+          description: Thành viên thường đổi được tên và ảnh đại diện nhóm. Mặc định `false` — giữ đúng hành vi đang chạy.
+        allowMemberPin:
+          type: boolean
+          description: Thành viên thường ghim được tin nhắn, ghi chú và bình chọn. Một luật cho cả ba loại (FR-010).
+        allowMemberCreateNote:
+          type: boolean
+          description: Thành viên thường tạo được ghi chú và nhắc hẹn.
+        allowMemberCreatePoll:
+          type: boolean
+          description: Thành viên thường tạo được bình chọn.
+        allowMemberSendMessage:
+          type: boolean
+          description: |
+            Thành viên thường gửi được tin nhắn. Tắt là "khoá nhóm".
+            Chỉ chặn TIN NHẮN — thả cảm xúc, bỏ phiếu bình chọn, trả lời Q&A vẫn
+            hoạt động (FR-013a).
+        highlightAdminMessages:
+          type: boolean
+          description: |
+            Tin nhắn của trưởng/phó nhóm mang nhãn phân biệt. Cờ này chỉ đổi hiển
+            thị ở client; server luôn trả `senderRole` bất kể giá trị cờ
+            (research.md QĐ-D).
+        allowNewMemberReadHistory:
+          type: boolean
+          description: |
+            Thành viên đọc được nội dung có trước lúc họ tham gia. Tắt thì mỗi
+            người chỉ thấy nội dung từ mốc tham gia gần nhất của mình trở đi —
+            áp cho cả tin nhắn, ghi chú, bình chọn và nhắc hẹn (FR-020, FR-020a).
+
+    ApiError:
+      type: object
+      description: Envelope lỗi chung của toàn hệ thống.
+      properties:
+        error:
+          type: string
+          example: NOT_AN_ADMIN
+        message:
+          type: string
+          example: Chỉ quản trị viên được phép thực hiện thao tác này
+
+  responses:
+    Unauthorized:
+      description: Thiếu hoặc sai token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            error: UNAUTHORIZED
+            message: Token không hợp lệ
+
+    RoomNotFound:
+      description: Nhóm không tồn tại, đã bị xoá, hoặc id truyền vào là một cuộc trò chuyện 1-1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            error: NOT_FOUND
+            message: Room not found
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tác động lên endpoint sẵn có
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# Các endpoint dưới đây KHÔNG đổi chữ ký, nhưng thêm một nhánh 403 mới khi cờ
+# tương ứng bị tắt và người gọi không phải quản trị viên. Mã lỗi thống nhất là
+# PERMISSION_DENIED, message lấy theo bảng ở data-model.md.
+#
+#   POST   /api/rooms/{id}/messages              ← allowMemberSendMessage
+#   PUT    /api/rooms/{id}                       ← allowMemberEditProfile
+#   POST   /api/rooms/{id}/avatar                ← allowMemberEditProfile
+#   DELETE /api/rooms/{id}/avatar                ← allowMemberEditProfile
+#   PUT    /api/chat/messages/{id}/pin           ← allowMemberPin
+#   PUT    /api/notes/{id}/pin                   ← allowMemberPin
+#   POST   /api/notes                            ← allowMemberCreateNote
+#   POST   /api/appointments                     ← allowMemberCreateNote
+#   POST   /api/polls                            ← allowMemberCreatePoll
+#
+# Ngoài ra `senderRole` ("admin" | "member") được thêm vào payload tin nhắn của
+# nhóm, ở cả response gửi tin, response lịch sử, và sự kiện realtime.
+#
+# Các endpoint đọc nội dung (lịch sử, tìm kiếm, danh sách ghim, danh sách ghi
+# chú/bình chọn/nhắc hẹn) không đổi chữ ký nhưng có thể trả ÍT hơn trước với
+# thành viên mới, khi allowNewMemberReadHistory bị tắt.

@@ -1,0 +1,3421 @@
+{
+  "@@locale": "vi",
+  "appTitle": "NovaChat",
+  "settings": "Cài đặt",
+  "settingsGeneral": "Cài đặt chung",
+  "settingsNotifications": "Thông báo",
+  "settingsShortcuts": "Phím tắt",
+  "settingsAbout": "Giới thiệu",
+  "languageDisplay": "Ngôn ngữ hiển thị",
+  "close": "Đóng",
+  "startWithSystem": "Khởi động cùng hệ thống",
+  "startWithSystemDesc": "Tự động mở ứng dụng khi bật máy tính.",
+  "languageVi": "Tiếng Việt",
+  "languageEn": "English",
+  "settingsMessages": "Tin nhắn",
+  "autoMentionOnReply": "Tự động nhắc tên khi trả lời trong nhóm",
+  "autoMentionOnReplyDesc": "Tự chèn @tên người được trả lời vào ô soạn tin khi bạn trả lời tin nhắn trong nhóm.",
+  "notificationConfig": "Cấu hình thông báo",
+  "playNotificationSound": "Phát âm thanh khi có tin nhắn mới",
+  "playNotificationSoundDesc": "Ứng dụng sẽ phát ra âm thanh chuông báo.",
+  "desktopNotifications": "Thông báo màn hình (Desktop Notifications)",
+  "showDesktopNotifications": "Hiển thị thông báo khi có tin nhắn",
+  "showDesktopNotificationsDesc": "Popup thông báo sẽ hiện góc màn hình.",
+  "previewMessage": "Xem trước nội dung tin nhắn",
+  "previewMessageDesc": "Hiện nội dung tin nhắn trong thông báo. Khi tắt, thông báo chỉ ghi \"Tin nhắn mới\".",
+  "shortcutList": "Danh sách phím tắt",
+  "shortcutDesc": "Sử dụng phím tắt giúp bạn nhắn tin nhanh hơn.",
+  "shortcutSendMessage": "Gửi tin nhắn",
+  "shortcutNewLine": "Xuống dòng",
+  "shortcutSearch": "Tìm tin nhắn trong hội thoại đang mở",
+  "shortcutClose": "Đóng cửa sổ hiện tại",
+  "aboutAppTitle": "NovaChat - Liên lạc nội bộ",
+  "aboutVersion": "Phiên bản {version} (build {build})",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDesc": "Ứng dụng liên lạc và làm việc nội bộ doanh nghiệp. Mọi dữ liệu của bạn được bảo mật tuyệt đối.",
+  "aboutCopyright": "© 2026 Nội bộ Công ty. All rights reserved.",
+  "messages": "Tin nhắn",
+  "contacts": "Danh bạ",
+  "contactsComingSoon": "Danh bạ — tính năng đang phát triển",
+  "importantMessages": "Tin nhắn quan trọng",
+  "fileCabinet": "Tủ tài liệu",
+  "fileCabinetComingSoon": "Tủ tài liệu — tính năng đang phát triển",
+  "work": "Công việc",
+  "workComingSoon": "Công việc — tính năng đang phát triển",
+  "accountInfo": "Thông tin tài khoản",
+  "myProfile": "Hồ sơ của bạn",
+  "logout": "Đăng xuất",
+  "unpin": "Bỏ ghim",
+  "pin": "Ghim hội thoại",
+  "moveToPriority": "Chuyển sang mục Ưu tiên",
+  "moveToOther": "Chuyển sang mục Khác",
+  "assignedTagRemoved": "Đã bỏ phân loại hội thoại",
+  "assignedTagAdded": "Đã phân loại hội thoại vào nhóm: {tag}",
+  "@assignedTagAdded": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "manageTags": "Quản lý thẻ phân loại",
+  "classify": "Phân loại",
+  "markAsRead": "Đánh dấu đã đọc",
+  "markAsUnread": "Đánh dấu chưa đọc",
+  "conversationOptions": "Tùy chọn",
+  "swipeActionMore": "Thêm",
+  "swipeActionDelete": "Xóa",
+  "swipeActionRead": "Đã đọc",
+  "swipeActionUnread": "Chưa đọc",
+  "inviteToGroup": "Thêm vào nhóm",
+  "muteConversation": "Tắt thông báo",
+  "unmuteConversation": "Bật thông báo",
+  "deleteHistory": "Xóa lịch sử trò chuyện",
+  "deleteHistoryConfirm": "Xóa lịch sử trò chuyện?",
+  "cannotUndo": "Hành động này không thể hoàn tác.",
+  "delete": "Xóa",
+  "cancel": "Hủy",
+  "toastMuteEnabled": "Đã tắt thông báo hội thoại",
+  "toastMuteDisabled": "Đã bật thông báo hội thoại",
+  "loginSubTitle": "Đăng nhập tài khoản NovaChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp",
+  "loginWithPassword": "Đăng nhập với mật khẩu",
+  "username": "Username",
+  "password": "Mật khẩu",
+  "noAccountRegisterNow": "Chưa có tài khoản? Đăng ký ngay",
+  "registerSubTitle": "Đăng ký tài khoản NovaChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp",
+  "register": "Đăng ký",
+  "usernameRegisterHint": "Username (3-32, chữ/số/_)",
+  "passwordRegisterHint": "Mật khẩu (tối thiểu 8 ký tự)",
+  "displayNameHint": "Tên hiển thị",
+  "createAccount": "Tạo tài khoản",
+  "alreadyHaveAccount": "Đã có tài khoản? Đăng nhập ngay",
+  "errInvalidCredentials": "Sai username hoặc password",
+  "errUsernameLength": "Username phải dài 3-32 ký tự",
+  "errUsernameFormat": "Username chỉ gồm chữ, số, dấu gạch dưới",
+  "errPasswordLength": "Password phải đủ 8 ký tự trở lên",
+  "emptyOtherConversations": "Chưa có hội thoại trong mục Khác",
+  "emptyConversations": "Chưa có cuộc trò chuyện",
+  "addConversation": "Thêm cuộc trò chuyện",
+  "errLoadConversations": "Không tải được danh sách: {error}",
+  "@errLoadConversations": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "retry": "Thử lại",
+  "search": "Tìm kiếm",
+  "createGroup": "Tạo nhóm",
+  "tabPriority": "Ưu tiên",
+  "tabOther": "Khác",
+  "unread": "Chưa đọc",
+  "filtering": "Đang lọc",
+  "byStatus": "Theo trạng thái",
+  "all": "Tất cả",
+  "byTags": "Theo thẻ phân loại",
+  "options": "Tuỳ chọn",
+  "confirm": "Xác nhận",
+  "confirmMarkAllAsRead": "Bạn có chắc chắn muốn đánh dấu đã đọc cho tất cả cuộc trò chuyện?",
+  "cancelCaps": "HỦY",
+  "markAllAsReadCaps": "ĐÁNH DẤU ĐÃ ĐỌC",
+  "featureComingSoon": "{label} — tính năng đang phát triển",
+  "@featureComingSoon": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "hideConversation": "Ẩn cuộc trò chuyện",
+  "hideConversationDesc": "Nhập mã PIN 4 chữ số để ẩn cuộc trò chuyện này:",
+  "setupPinTitle": "Đặt mã PIN 4 số",
+  "setupPinDesc": "Tạo mã PIN 4 chữ số để bảo vệ các cuộc trò chuyện bị ẩn:",
+  "confirmPinTitle": "Xác nhận mã PIN",
+  "confirmPinDesc": "Nhập lại mã PIN 4 chữ số để xác nhận:",
+  "enterPinToUnlock": "Nhập mã PIN để mở cuộc trò chuyện bị ẩn:",
+  "pinMismatchError": "Mã PIN không trùng khớp. Vui lòng thử lại!",
+  "incorrectPinError": "Mã PIN không đúng. Vui lòng thử lại!",
+  "unhideConversation": "Bỏ ẩn cuộc trò chuyện",
+  "unhideConversationDesc": "Bạn có chắc chắn muốn hiển thị lại cuộc trò chuyện này trong danh sách tin nhắn?",
+  "toastUnhideSuccess": "Đã hiện lại cuộc trò chuyện",
+  "hiddenConversationsSection": "Cuộc trò chuyện bị ẩn",
+  "enterPin": "Nhập mã PIN",
+  "hide": "ẨN",
+  "deleteConversation": "Xóa cuộc trò chuyện",
+  "deleteConversationDesc": "Bạn có chắc chắn muốn xóa cuộc trò chuyện này? Toàn bộ lịch sử tin nhắn sẽ bị xóa và không thể khôi phục.",
+  "reportViolation": "Báo cáo vi phạm",
+  "reportViolationDesc": "Bạn có chắc chắn muốn báo cáo tài khoản/nhóm này vì hành vi vi phạm điều khoản dịch vụ của hệ thống?",
+  "report": "BÁO CÁO",
+  "reportViolationSuccess": "Cảm ơn bạn đã báo cáo. Chúng tôi sẽ xem xét trong thời gian sớm nhất.",
+  "toastMute1h": "Đã tắt thông báo trong 1 giờ",
+  "toastMute4h": "Đã tắt thông báo trong 4 giờ",
+  "toastMute8h": "Đã tắt thông báo trong 8 giờ",
+  "toastMuteForever": "Đã tắt thông báo vĩnh viễn",
+  "mute1h": "Trong 1 giờ",
+  "mute4h": "Trong 4 giờ",
+  "mute8h": "Trong 8 giờ",
+  "muteForever": "Cho đến khi được mở lại",
+  "toastMuteOff": "Đã bật thông báo hội thoại",
+  "toastMuteOn": "Đã tắt thông báo hội thoại",
+  "toastHideSuccess": "Đã ẩn trò chuyện",
+  "toastDeleteSuccess": "Đã xóa cuộc trò chuyện",
+  "toastAutoDeleteOff": "Đã tắt tự động xóa tin nhắn",
+  "toastAutoDelete1d": "Đã thiết lập tin nhắn tự xóa sau 1 ngày",
+  "toastAutoDelete7d": "Đã thiết lập tin nhắn tự xóa sau 7 ngày",
+  "toastAutoDelete30d": "Đã thiết lập tin nhắn tự xóa sau 30 ngày",
+  "noAutoDelete": "Không tự xóa",
+  "autoDelete1d": "Tự xóa sau 1 ngày",
+  "autoDelete7d": "Tự xóa sau 7 ngày",
+  "autoDelete30d": "Tự xóa sau 30 ngày",
+  "autoDeleteMessages": "Tin nhắn tự xóa",
+  "deleteConversationMenu": "Xóa hội thoại",
+  "clearChatHistoryMenu": "Xóa lịch sử trò chuyện",
+  "clearChatHistoryTitle": "Xóa lịch sử trò chuyện",
+  "clearChatHistoryDesc": "Toàn bộ tin nhắn trong cuộc trò chuyện này sẽ bị xóa chỉ ở phía bạn. Đối phương vẫn giữ nguyên tin nhắn. Bạn có chắc chắn?",
+  "clearChatHistoryConfirm": "XÓA LỊCH SỬ",
+  "toastClearHistorySuccess": "Đã xóa lịch sử trò chuyện",
+  "clearChatHistoryFailed": "Không thể xóa lịch sử trò chuyện",
+  "reportViolationMenu": "Báo xấu",
+  "groupChat": "Nhóm chat",
+  "youWithColon": "Bạn: {text}",
+  "@youWithColon": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "you": "Bạn",
+  "muteNotification": "Tắt thông báo",
+  "unmuteNotification": "Bật thông báo",
+  "strangerLabel": "người dùng",
+  "importantMessagesTitle": "Tin nhắn quan trọng",
+  "toastLoadBookmarksError": "Lỗi tải bookmark: {error}",
+  "@toastLoadBookmarksError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "messageRecalled": "Tin nhắn đã thu hồi",
+  "emptyLabel": "(rỗng)",
+  "today": "Hôm nay",
+  "yesterday": "Hôm qua",
+  "noImportantMessages": "Chưa có tin nhắn quan trọng nào.\nGiữ một tin và chọn \"Đánh dấu tin nhắn\" để lưu lại.",
+  "bookmarksSidebarTitle": "Tin đánh dấu",
+  "removeBookmark": "Bỏ đánh dấu",
+  "toastRemoveBookmarkError": "Không bỏ đánh dấu được: {error}",
+  "@toastRemoveBookmarkError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "addConversationTooltip": "Thêm cuộc trò chuyện",
+  "exitSelectionMode": "Thoát chế độ chọn",
+  "selectedMessagesCount": "Đã chọn {count} tin nhắn",
+  "@selectedMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "copySelected": "Copy các tin đã chọn",
+  "copiedMessagesCount": "Đã copy {count} tin nhắn",
+  "@copiedMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSelected": "Chia sẻ các tin đã chọn",
+  "recallSelected": "Thu hồi các tin đã chọn",
+  "recalledMessagesCount": "Đã thu hồi {count} tin nhắn",
+  "@recalledMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recallSelectedConfirmAction": "Thu hồi",
+  "recallSelectedConfirmTitle": "Thu hồi tin nhắn?",
+  "recallSelectedConfirmBody": "{count} tin nhắn sẽ được thu hồi với mọi người trong cuộc trò chuyện. Không thể hoàn tác.",
+  "@recallSelectedConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteForYou": "Xoá ở phía bạn",
+  "inviteToGroupTitle": "Mời tham gia nhóm",
+  "searchGroupHint": "Tìm nhóm theo tên",
+  "noMatchingGroup": "Không tìm thấy nhóm phù hợp",
+  "inviteSentTo": "Đã gửi lời mời tham gia nhóm đến {name}",
+  "@inviteSentTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminPermissionRequired": "Chỉ quản trị viên mới có quyền thêm thành viên",
+  "inviteToGroupError": "Không thể mời vào nhóm: {error}",
+  "@inviteToGroupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToGroupSuccess": "Đã thêm vào {successCount} nhóm, thất bại {failCount} nhóm (yêu cầu quyền Admin)",
+  "@addedToGroupSuccess": {
+    "placeholders": {
+      "successCount": {
+        "type": "int"
+      },
+      "failCount": {
+        "type": "int"
+      }
+    }
+  },
+  "invite": "Mới",
+  "chatsTab": "Trò chuyện",
+  "groupsTab": "Nhóm",
+  "errLoadMoreHistory": "Không tải thêm được lịch sử: {error}",
+  "@errLoadMoreHistory": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errMessageNotFound": "Không tìm thấy tin nhắn hoặc tin nhắn quá cũ",
+  "errMessageDeleted": "Tin nhắn không tồn tại hoặc đã bị xóa",
+  "jumpingToMessage": "Đang mở tin nhắn…",
+  "errJumpToMessage": "Chưa cuộn tới được tin nhắn — thử lại giúp mình",
+  "errRealtimeConnect": "Không kết nối được realtime: {error}",
+  "@errRealtimeConnect": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errLoadHistory": "Không tải được lịch sử: {error}",
+  "@errLoadHistory": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errRealtimeError": "Realtime lỗi: {error}",
+  "@errRealtimeError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errUnpinFailed": "Không bỏ ghim được: {error}",
+  "@errUnpinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errReactionFailed": "Không lưu được biểu cảm: {error}",
+  "@errReactionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errImageSelectFailed": "Không mở được trình chọn ảnh: {error}",
+  "@errImageSelectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errImageSendFailed": "Gửi ảnh \"{name}\" lỗi: {error}",
+  "@errImageSendFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errFileSelectFailed": "Không mở được trình chọn tệp: {error}",
+  "@errFileSelectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errFileReadFailed": "Không đọc được tệp \"{name}\"",
+  "@errFileReadFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filePickerStillBusy": "Đang chuẩn bị tệp đã chọn, vui lòng chờ",
+  "filePickerPreparing": "Đang tải tệp đã chọn về máy…",
+  "errFileTooLarge": "Tệp \"{name}\" vượt quá {maxMb}MB, không gửi được",
+  "@errFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "errFileSendFailed": "Gửi tệp \"{name}\" lỗi: {error}",
+  "@errFileSendFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errCardSendFailed": "Gửi danh thiếp lỗi: {error}",
+  "@errCardSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errStickerSendFailed": "Gửi sticker lỗi: {error}",
+  "@errStickerSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errSendFailed": "Gửi lỗi: {error}",
+  "@errSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "membersCount": "{count} thành viên",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectingWithDots": "Đang kết nối…",
+  "disconnected": "Mất kết nối",
+  "inactive": "Không hoạt động",
+  "active": "Đang hoạt động",
+  "lastSeenMinutesAgo": "Truy cập {count} phút trước",
+  "@lastSeenMinutesAgo": {
+    "description": "Feature 036 — mốc truy cập gần nhất, đơn vị phút",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSeenHoursAgo": "Truy cập {count} giờ trước",
+  "@lastSeenHoursAgo": {
+    "description": "Feature 036 — mốc truy cập gần nhất, đơn vị giờ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSeenDaysAgo": "Truy cập {count} ngày trước",
+  "@lastSeenDaysAgo": {
+    "description": "Feature 036 — mốc truy cập gần nhất, đơn vị ngày",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repliedToYou": "chính bạn",
+  "noMessagesGetStarted": "Chưa có tin nhắn — gửi lời chào để bắt đầu nhé",
+  "toastDeleteMessagesSuccess": "Đã xoá {count} tin nhắn ở phía bạn",
+  "@toastDeleteMessagesSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toastDeleteMessagesError": "Xoá lỗi: {error}",
+  "@toastDeleteMessagesError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "shareComingSoon": "Chia sẻ — tính năng đang phát triển",
+  "repliedOriginalMessageRecalled": "Tin nhắn gốc đã thu hồi — đã huỷ trích dẫn",
+  "quickLikeTooltip": "Thả 👍 nhanh",
+  "isTyping": "đang soạn tin...",
+  "justNow": "vừa xong",
+  "minutesAgo": "{count} phút",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count} giờ",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{count} ngày",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "send": "Gửi",
+  "sticker": "Sticker",
+  "stickerComingSoon": "Sticker (sắp ra mắt)",
+  "images": "Gửi ảnh",
+  "imagesComingSoon": "Gửi ảnh (sắp ra mắt)",
+  "photosAndVideos": "Ảnh/Video",
+  "@photosAndVideos": {
+    "description": "Nhãn nút chọn ảnh lẫn video từ thư viện máy (lưới tiện ích + tooltip thanh công cụ)."
+  },
+  "composerFileAction": "File",
+  "@composerFileAction": {
+    "description": "Nhãn ô gửi tệp bất kỳ trong lưới tiện ích. Khách hiểu \"Tài liệu\" là chỉ văn bản nên không nghĩ tới việc gửi video ở đây."
+  },
+  "attachFile": "Đính kèm tệp",
+  "attachFileComingSoon": "Đính kèm (sắp ra mắt)",
+  "formatText": "Định dạng văn bản",
+  "shareContact": "Chia sẻ danh thiếp",
+  "voiceMessage": "Tin nhắn thoại",
+  "moreOptions": "Tuỳ chọn khác",
+  "moreOptionsComingSoon": "Tuỳ chọn khác (sắp ra mắt)",
+  "inputMessageHint": "Nhập tin nhắn...",
+  "group": "Nhóm",
+  "chatWith": "Chat với {name}",
+  "@chatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageDetails": "Chi tiết tin nhắn",
+  "sender": "Người gửi",
+  "time": "Thời gian",
+  "length": "Độ dài",
+  "charactersCount": "{count} ký tự",
+  "@charactersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Quay lại",
+  "members": "Thành viên",
+  "addMember": "Thêm thành viên",
+  "membersListWithCount": "Danh sách thành viên ({count})",
+  "@membersListWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupOwner": "Trưởng nhóm",
+  "memberDeactivated": "Đã khoá",
+  "groupAdmin": "Phó nhóm",
+  "transferOwnershipAndLeave": "Chuyển quyền và rời nhóm",
+  "transferOwnershipAndLeaveConfirm": "Quyền trưởng nhóm sẽ được chuyển cho thành viên đã chọn, sau đó bạn rời nhóm. Tiếp tục?",
+  "leaveRoom": "Rời nhóm",
+  "leaveRoomConfirm": "Bạn có chắc muốn rời nhóm này? Bạn sẽ không nhận được tin mới từ nhóm sau khi rời.",
+  "transferOwnershipFailed": "Chuyển quyền thất bại: {error}",
+  "@transferOwnershipFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "leftRoomToast": "Đã rời nhóm",
+  "leaveRoomFailed": "Rời nhóm thất bại: {error}",
+  "@leaveRoomFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "promotedToAdminToast": "Đã thăng cấp {name} thành phó nhóm",
+  "@promotedToAdminToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demotedToMemberToast": "Đã hạ {name} thành thành viên",
+  "@demotedToMemberToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeRoleFailed": "Đổi vai trò thất bại: {error}",
+  "@changeRoleFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "removeFromGroup": "Xoá khỏi nhóm",
+  "removeFromGroupConfirm": "Bạn có chắc muốn xoá {name} khỏi nhóm?",
+  "@removeFromGroupConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Xoá",
+  "removedFromGroupToast": "Đã xoá {name} khỏi nhóm",
+  "@removedFromGroupToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFailed": "Xoá thất bại: {error}",
+  "@removeFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "demoteAdmin": "Hạ phó nhóm",
+  "promoteToAdmin": "Thêm phó nhóm",
+  "copyGroup": "Copy nhóm",
+  "noSearchResults": "Không tìm thấy kết quả cho \"{query}\"",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "filterBy": "Lọc theo:",
+  "messagesTab": "Tin nhắn",
+  "filesTab": "File",
+  "searchError": "Lỗi tìm kiếm: {error}",
+  "@searchError": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "dateSent": "Ngày gửi",
+  "fromWithDate": "Từ {date}",
+  "@fromWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "toWithDate": "Đến {date}",
+  "@toWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "last7Days": "7 ngày qua",
+  "last30Days": "30 ngày qua",
+  "last90Days": "90 ngày qua",
+  "selectTimeRange": "Chọn khoảng thời gian",
+  "fromDate": "Từ ngày",
+  "toDate": "Đến ngày",
+  "suggestedTime": "Gợi ý thời gian",
+  "weekdayCn": "CN",
+  "weekdayT2": "T2",
+  "weekdayT3": "T3",
+  "weekdayT4": "T4",
+  "weekdayT5": "T5",
+  "weekdayT6": "T6",
+  "weekdayT7": "T7",
+  "searchEmptyHint": "Hãy nhập từ khóa để bắt đầu tìm kiếm\ntin nhắn và file trong trò chuyện",
+  "searchInConversation": "Tìm kiếm trong trò chuyện",
+  "enterKeywordsToSearch": "Nhập từ khóa để tìm kiếm",
+  "clearTooltip": "Xóa",
+  "unnamedFile": "(tệp không tên)",
+  "clearFilter": "Bỏ lọc",
+  "failedToLoad": "Không tải được: {error}",
+  "@failedToLoad": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "globalSearchTabContacts": "Liên hệ",
+  "globalSearchError": "Đã xảy ra lỗi",
+  "globalSearchSeeAllMessages": "Xem tất cả tin nhắn",
+  "globalSearchGroupNotSupported": "Tính năng nhóm chưa được hỗ trợ",
+  "globalSearchFileSearchComingSoon": "Tính năng tìm kiếm file đang được phát triển",
+  "globalSearchEmptyResult": "Không tìm thấy kết quả",
+  "globalSearchEmptyHint": "Vui lòng thử lại từ khóa khác",
+  "globalSearchInitialHint": "Nhập từ khóa để tìm kiếm liên hệ, tin nhắn",
+  "globalSearchFilterFileType": "Loại",
+  "globalSearchFilterFileTypeFilterLabel": "Lọc loại file",
+  "globalSearchFilterDateFilterLabel": "Lọc ngày gửi",
+  "senderFilterTitle": "Chọn người gửi",
+  "senderFilterMe": "Tôi",
+  "senderFilterMeWithDisplay": "Tôi ({displayName})",
+  "@senderFilterMeWithDisplay": {
+    "placeholders": {
+      "displayName": {
+        "type": "String"
+      }
+    }
+  },
+  "dateFilterClear": "Xoá lọc",
+  "dateFilterApply": "Áp dụng",
+  "last365Days": "365 ngày qua",
+  "personal": "Cá nhân",
+  "tagCustomer": "Khách hàng",
+  "tagFamily": "Gia đình",
+  "tagWork": "Công việc",
+  "tagFriends": "Bạn bè",
+  "tagReplyLater": "Trả lời sau",
+  "tagColleagues": "Đồng nghiệp",
+  "searchFieldPlaceholder": "Số điện thoại / Username",
+  "searchInitialPrompt": "Nhập số điện thoại hoặc Username để tìm kiếm đồng nghiệp.",
+  "searchResultsTitle": "Kết quả tìm kiếm",
+  "sendMessageButton": "Nhắn tin",
+  "profileCallButton": "Gọi điện",
+  "profilePersonalInfo": "Thông tin cá nhân",
+  "profilePhotos": "Hình ảnh",
+  "profileNoPersonalInfo": "Chưa cập nhật thông tin",
+  "coverChange": "Đổi ảnh bìa",
+  "coverRemove": "Gỡ ảnh bìa",
+  "coverUpdateTitle": "Cập nhật ảnh bìa",
+  "coverUpdated": "Đã cập nhật ảnh bìa",
+  "coverRemoved": "Đã gỡ ảnh bìa",
+  "coverRemoveConfirmTitle": "Gỡ ảnh bìa?",
+  "coverRemoveConfirmMessage": "Hồ sơ của bạn sẽ quay về nền màu mặc định.",
+  "createGroupFailed": "Tạo nhóm thất bại: {error}",
+  "@createGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "groupNameHint": "Nhập tên nhóm...",
+  "searchMemberHint": "Tìm theo tên hoặc @username",
+  "noRecentChatsToGroup": "Chưa có trò chuyện nào — gõ tên/@username để tìm đồng nghiệp thêm vào nhóm.",
+  "recentChats": "Trò chuyện gần đây",
+  "noMembersFound": "Không có ai khớp với \"{query}\"",
+  "@noMembersFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "deselectTooltip": "Bỏ chọn",
+  "creating": "Đang tạo…",
+  "selected": "Đã chọn",
+  "statusMuted": "Đang tắt",
+  "statusPinned": "Đã ghim",
+  "toastPinEnabled": "Đã ghim hội thoại",
+  "toastPinDisabled": "Đã bỏ ghim",
+  "cannotUpdate": "Không cập nhật được: {error}",
+  "@cannotUpdate": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "searchNoResultsFound": "Không tìm thấy tài khoản phù hợp với từ khóa này.",
+  "copy": "Copy",
+  "pinnedListWithCount": "Danh sách ghim ({count})",
+  "@pinnedListWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collapse": "Thu gọn",
+  "message": "Tin nhắn",
+  "note": "Ghi chú",
+  "poll": "Bình chọn",
+  "appointment": "Nhắc hẹn",
+  "morePins": "+{count} ghim",
+  "@morePins": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unpinMessage": "Bỏ ghim tin nhắn",
+  "pinMessage": "Ghim tin nhắn",
+  "toastPinGroupEnabled": "Đã ghim nhóm",
+  "errPinFailed": "Không lưu được ghim: {error}",
+  "@errPinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "verbPinned": "đã ghim",
+  "verbUnpinned": "đã bỏ ghim",
+  "fallbackMessagePreview": "tin nhắn",
+  "view": "Xem",
+  "permissionPinDesc": "Ghim tin nhắn, ghi chú, bình chọn lên đầu hội thoại",
+  "conversationInfo": "Thông tin hội thoại",
+  "errLoadConversation": "Không tải được hội thoại: {error}",
+  "@errLoadConversation": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errNoPeerData": "Panel không có dữ liệu peer.",
+  "mediaPhotosVideos": "Ảnh/Video",
+  "errLoadMedia": "Lỗi tải Ảnh/Video: {error}",
+  "@errLoadMedia": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "viewAll": "Xem tất cả",
+  "mediaFiles": "File",
+  "errLoadFiles": "Lỗi tải File: {error}",
+  "@errLoadFiles": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "mediaLinks": "Link",
+  "errLoadLinks": "Lỗi tải Link: {error}",
+  "@errLoadLinks": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "errLoadInfo": "Không tải được thông tin: {error}",
+  "@errLoadInfo": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "muteUntil8AM": "Cho đến 8:00 AM",
+  "unmuteLabel": "Bỏ tắt thông báo",
+  "muteConfirmDesc": "Bạn có chắc muốn tắt thông báo hội thoại này:",
+  "agree": "Đồng ý",
+  "select": "Chọn",
+  "noLinksShared": "Chưa có Link được chia sẻ trong hội thoại này",
+  "noFilesShared": "Chưa có File được chia sẻ trong hội thoại này",
+  "noMediaShared": "Chưa có Ảnh/Video được chia sẻ trong hội thoại này",
+  "viewOriginalMessage": "Xem tin nhắn gốc",
+  "downloadToDevice": "Tải về máy",
+  "deleteForMeOnly": "Xoá chỉ ở phía tôi",
+  "recallForEveryone": "Xoá ở cả người nhận (Thu hồi)",
+  "toastLinkCopied": "Đã chép liên kết",
+  "toastMessageHidden": "Đã ẩn tin nhắn",
+  "errHideFailed": "Ẩn thất bại: {error}",
+  "@errHideFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "toastRecallSuccess": "Đã thu hồi tin nhắn",
+  "errRecallFailed": "Thu hồi thất bại: {error}",
+  "@errRecallFailed": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "featureUnderDevelopment": "{feature} — tính năng đang phát triển",
+  "@featureUnderDevelopment": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "filterBySender": "Lọc theo người gửi",
+  "filterByDate": "Lọc theo ngày gửi",
+  "errorWithMessage": "Lỗi: {message}",
+  "@errorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "noPhotosOrVideos": "Chưa có ảnh hoặc video",
+  "noFiles": "Chưa có File",
+  "noLinks": "Chưa có Link",
+  "dateGroupHeader": "Ngày {day} Tháng {month}",
+  "@dateGroupHeader": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "storageArchive": "Kho lưu trữ",
+  "editNicknameTooltip": "Đổi tên gợi nhớ",
+  "needFirstMessage": "Hãy gửi tin nhắn đầu tiên để dùng tính năng này",
+  "@needFirstMessage": {
+    "description": "Toast khi bấm ghim / tắt thông báo / đổi tên gợi nhớ ở DM chưa có tin nhắn nào — hội thoại chưa tồn tại phía server nên chưa lưu được"
+  },
+  "toastEditNicknameComingSoon": "Đổi tên gợi nhớ — tính năng đang phát triển",
+  "share": "Chia sẻ",
+  "viewProfile": "Trang\ncá nhân",
+  "hrInfo": "Thông tin nhân sự",
+  "hrInfoDesc": "Xem phòng ban, mã nhân viên, chức danh",
+  "personalDrive": "Tài liệu của tôi",
+  "personalDriveDesc": "Lưu trữ tệp tin, tài liệu công việc",
+  "workCalendar": "Lịch làm việc & Nhiệm vụ",
+  "workCalendarDesc": "Quản lý lịch họp, tiến độ dự án",
+  "accountSecurity": "Bảo mật tài khoản",
+  "accountSecurityDesc": "Thiết lập mật khẩu, thiết bị truy cập",
+  "systemSettingsDesc": "Ngôn ngữ, giao diện sáng/tối, phím tắt",
+  "personalDriveComingSoon": "Tính năng lưu trữ tài liệu đang được phát triển",
+  "workCalendarComingSoon": "Tính năng lịch làm việc đang được phát triển",
+  "accountSecurityComingSoon": "Tính năng bảo mật tài khoản đang được phát triển",
+  "updateHrInfoComingSoon": "Cập nhật thông tin nhân sự — sắp ra mắt",
+  "staffId": "Mã nhân viên",
+  "department": "Phòng ban",
+  "jobTitle": "Chức danh",
+  "workEmail": "Email công sở",
+  "deptBoardOfDirectors": "Ban Giám đốc",
+  "deptSoftwareDev": "Phòng Phát triển Phần mềm",
+  "titleCto": "Giám đốc Công nghệ",
+  "titleSoftwareEngineer": "Kỹ sư phần mềm",
+  "update": "Cập nhật",
+  "logoutConfirm": "Bạn có chắc chắn muốn đăng xuất không?",
+  "discover": "Khám phá",
+  "diary": "Nhật ký",
+  "errorLoadingProfile": "Không tải được hồ sơ: {error}",
+  "@errorLoadingProfile": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingPersonalInfo": "Đang tải thông tin cá nhân...",
+  "mockContactsSearchHint": "Tìm đồng nghiệp, tin nhắn...",
+  "mockContactsFriendRequests": "Lời mời kết bạn",
+  "mockContactsDeviceContacts": "Danh bạ máy",
+  "mockContactsGroups": "Nhóm",
+  "mockContactsOfficialAccount": "Official Account",
+  "mockContactsFriendList": "Danh sách đồng nghiệp",
+  "mockContactsOnlineAgo": "Hoạt động {minutes} phút trước",
+  "@mockContactsOnlineAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "mockContactsActiveNow": "Đang hoạt động",
+  "mockDiscoverySearchHint": "Khám phá tiện ích...",
+  "mockDiscoveryMiniApps": "Mini Apps",
+  "mockDiscoveryMiniAppsDesc": "Trải nghiệm hàng trăm dịch vụ tiện ích ngay trên ứng dụng mà không cần cài đặt thêm.",
+  "mockDiscoveryPopularServices": "Dịch vụ phổ biến",
+  "mockDiscoveryWallet": "Ví liên kết",
+  "mockDiscoveryEntertainment": "Giải trí",
+  "mockDiscoveryGifts": "Quà tặng",
+  "mockDiscoveryEducation": "Học tập",
+  "mockDiscoveryFlightTickets": "Vé máy bay",
+  "mockDiscoveryShopping": "Mua sắm",
+  "mockDiscoveryPublicServices": "Dịch vụ công",
+  "mockDiscoveryHealth": "Sức khỏe",
+  "mockNewsfeedStatusHint": "Hôm nay bạn thế nào?",
+  "mockNewsfeedOneHourAgo": "1 giờ trước",
+  "mockNewsfeedFiveHoursAgo": "5 giờ trước",
+  "mockNewsfeedPost1": "Chuyến du lịch hè thật tuyệt vời cùng mọi người! 🌊🏖️",
+  "mockNewsfeedPost2": "Hoàn thành xong dự án chat cực kỳ mượt mà. Cảm ơn mọi người đã đồng hành!",
+  "mockNewsfeedLike": "Thích",
+  "mockNewsfeedComment": "Bình luận",
+  "comingSoonFeatureTitle": "Tính năng \"{name}\"",
+  "@comingSoonFeatureTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoonFeatureDesc": "Tính năng này đang được phát triển và chưa sẵn sàng sử dụng. Vui lòng quay lại sau!",
+  "comingSoonBackToMessages": "Quay lại Tin nhắn",
+  "errorPickImage": "Không mở được trình chọn ảnh: {error}",
+  "@errorPickImage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorReadImage": "Không đọc được ảnh",
+  "errorImageTooLarge": "Ảnh tối đa 5 MB",
+  "toastAvatarUpdated": "Đã cập nhật ảnh đại diện",
+  "errorUploadFailed": "Tải lên thất bại: {error}",
+  "@errorUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "toastAvatarDeleted": "Đã xoá ảnh đại diện",
+  "errorDeleteFailed": "Xoá thất bại: {error}",
+  "@errorDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadPresetFailed": "Không tải được ảnh mẫu: HTTP {statusCode}",
+  "@errorLoadPresetFailed": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLoadPresetGeneric": "Lỗi khi tải ảnh mẫu: {error}",
+  "@errorLoadPresetGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarPresetLibrary": "Thư viện",
+  "currentAvatarTitle": "Ảnh đại diện hiện tại",
+  "deleteAvatarBtn": "Xoá ảnh",
+  "updateAvatarTitle": "Cập nhật ảnh đại diện",
+  "avatarEmptyStateText": "Bạn chưa cập nhật ảnh đại diện nào",
+  "deleteAvatarConfirmTitle": "Xoá ảnh đại diện?",
+  "deleteAvatarConfirmMessage": "Sau khi xoá, ảnh đại diện sẽ trở về chữ cái đầu của tên.",
+  "uploadFromComputer": "Tải lên từ máy tính",
+  "changePassword": "Đổi mật khẩu",
+  "oldPassword": "Mật khẩu hiện tại",
+  "newPassword": "Mật khẩu mới",
+  "confirmNewPassword": "Xác nhận mật khẩu mới",
+  "changePasswordOtherDevicesNotice": "Sau khi đổi, các thiết bị khác đang đăng nhập sẽ bị đăng xuất.",
+  "changePasswordSuccess": "Đổi mật khẩu thành công!",
+  "passwordsDoNotMatch": "Mật khẩu xác nhận không khớp",
+  "errOldPasswordIncorrect": "Mật khẩu hiện tại không chính xác",
+  "changePasswordBtn": "Cập nhật mật khẩu",
+  "errPasswordLengthShort": "Mật khẩu mới phải dài từ 8 ký tự trở lên",
+  "meetingsTab": "Lịch họp",
+  "tasksTab": "Nhiệm vụ",
+  "noMeetings": "Không có cuộc họp nào sắp diễn ra",
+  "noTasks": "Không có nhiệm vụ nào cần làm",
+  "createMeeting": "Tạo cuộc họp",
+  "createTask": "Tạo nhiệm vụ",
+  "taskTitle": "Tiêu đề công việc",
+  "meetingTitle": "Tiêu đề cuộc họp",
+  "meetingTime": "Thời gian họp",
+  "meetingLocation": "Địa điểm / Liên kết",
+  "assignee": "Người thực hiện",
+  "dueDate": "Hạn hoàn thành",
+  "description": "Mô tả",
+  "accept": "Tham gia",
+  "decline": "Từ chối",
+  "statusAccepted": "Đã tham gia",
+  "statusDeclined": "Đã từ chối",
+  "statusPending": "Chưa phản hồi",
+  "statusTodo": "Cần làm",
+  "statusInProgress": "Đang làm",
+  "statusDone": "Đã xong",
+  "toastCreateSuccess": "Tạo thành công!",
+  "toastUpdateSuccess": "Cập nhật thành công!",
+  "overdue": "Quá hạn",
+  "startTimeLabel": "Bắt đầu",
+  "endTimeLabel": "Kết thúc",
+  "yourTags": "Thẻ của bạn",
+  "addTag": "Thêm thẻ",
+  "addTagTitle": "Thêm thẻ mới",
+  "editTagTitle": "Sửa thẻ",
+  "tagNameLabel": "Tên thẻ",
+  "tagNameHint": "Nhập tên thẻ",
+  "tagColorLabel": "Màu thẻ",
+  "tagConversations": "Hội thoại đã gán",
+  "addConversationToTag": "Thêm hội thoại",
+  "noConversationInTag": "Chưa gán hội thoại nào",
+  "selectConversations": "Chọn hội thoại",
+  "saveTag": "Lưu thẻ",
+  "deleteTagTitle": "Xoá thẻ phân loại?",
+  "tagDeleted": "Đã xoá thẻ",
+  "tagSaveFailed": "Không lưu được thẻ, thử lại sau",
+  "emptyTagList": "Chưa có thẻ nào",
+  "doneLabel": "Xong",
+  "deleteTagBody": "{count} hội thoại sẽ bị bỏ phân loại. Thao tác này không hoàn tác được.",
+  "@deleteTagBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollEnterQuestion": "Nhập câu hỏi bình chọn",
+  "pollNeedMinOptions": "Cần ít nhất 2 phương án",
+  "pollCreateTitle": "Tạo bình chọn",
+  "pollQuestionLabel": "Câu hỏi bình chọn",
+  "pollOptionLabel": "Phương án",
+  "pollOptionPlaceholder": "Phương án {number}",
+  "@pollOptionPlaceholder": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pollDeleteOption": "Xoá phương án",
+  "pollAddOption": "Thêm phương án",
+  "pollAllowMultiple": "Chọn nhiều phương án",
+  "pollAllowSingle": "Chọn một phương án",
+  "pollDetailTitle": "Chi tiết bình chọn",
+  "pollNoVotersYet": "Chưa có ai bình chọn",
+  "pollVoterCount": "{count} người đã bình chọn",
+  "@pollVoterCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollVoterSelectionSummary": "{voters} người đã bình chọn · {selections} lượt chọn",
+  "@pollVoterSelectionSummary": {
+    "placeholders": {
+      "voters": {
+        "type": "int"
+      },
+      "selections": {
+        "type": "int"
+      }
+    }
+  },
+  "pollOptionsHeader": "Tuỳ chọn bình chọn",
+  "pollViewVotes": "Xem bình chọn",
+  "pollViewDetails": "Xem chi tiết",
+  "pollUnpin": "Bỏ ghim bình chọn",
+  "pollPin": "Ghim bình chọn",
+  "pollShareToGroup": "Chia sẻ vào nhóm",
+  "pollEnd": "Kết thúc bình chọn",
+  "pollUserLeftGroup": "Người dùng đã rời nhóm",
+  "pollQuickLike": "Thả 👍 nhanh",
+  "stickerLoadError": "Không tải được bộ sticker: {error}",
+  "@stickerLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerStoreComingSoon": "Tính năng Kho sticker sẽ sớm ra mắt",
+  "stickerRecent": "Sticker gần đây",
+  "stickerMinimize": "Thu nhỏ",
+  "stickerExpand": "Mở rộng",
+  "stickerSearchHint": "Tìm kiếm sticker",
+  "stickerNoRecent": "Chưa có sticker gần đây",
+  "stickerNoPacks": "Chưa có bộ sticker nào",
+  "stickerPackEmpty": "Bộ này chưa có sticker",
+  "stickerManage": "Quản lý sticker",
+  "stickerManageComingSoon": "Tính năng Quản lý sticker sẽ sớm ra mắt",
+  "stickerAdd": "Thêm sticker",
+  "viewerNoPermission": "Bạn không có quyền xem tài liệu này",
+  "viewerCannotPreview": "Không xem nhanh được tài liệu này",
+  "viewerEmptyFile": "(tệp rỗng)",
+  "viewerCsvRowsInfo": "Hiển thị {current}/{total} dòng — tải về để xem đầy đủ",
+  "@viewerCsvRowsInfo": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "videoCannotPlay": "Không phát được video này",
+  "unreadMessagesCount": "{count} tin nhắn chưa đọc",
+  "@unreadMessagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unreadMessagesLabel": "Tin nhắn chưa đọc",
+  "userIsTyping": "{who} đang soạn tin...",
+  "@userIsTyping": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "usersAreTyping": "{count} người đang soạn tin...",
+  "@usersAreTyping": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reactionsTitle": "Biểu cảm ({count})",
+  "@reactionsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "andMoreUsers": "và {count} người khác",
+  "@andMoreUsers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replyingTo": "Đang trả lời {name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelReply": "Huỷ trả lời",
+  "forwardTag": "[Đã chuyển tiếp]",
+  "forwardSuccessCount": "Đã chuyển tiếp tới {count} cuộc trò chuyện",
+  "@forwardSuccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardError": "Chuyển tiếp lỗi: {error}",
+  "@forwardError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "forwardTitle": "Chuyển tiếp tin nhắn",
+  "forwardCountTitle": "Chuyển tiếp {count} tin nhắn",
+  "@forwardCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addNoteHint": "Thêm lời nhắn...",
+  "shareSystemTitle": "Nhận chia sẻ từ hệ thống",
+  "shareUploadingProgress": "Đang tải lên tệp {current}/{total}...",
+  "@shareUploadingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sharePreparing": "Đang chuẩn bị...",
+  "shareFailedAll": "Chia sẻ thất bại tới mọi người nhận",
+  "shareSuccessCount": "Đã chia sẻ tới {count} người nhận",
+  "@shareSuccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSearchRecipient": "Tìm kiếm người nhận...",
+  "searchNoResultsFor": "Không tìm thấy ai khớp với \"{query}\"",
+  "@searchNoResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchAllFileTypes": "Tất cả loại file",
+  "timeDaysAgo": "{count} ngày",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "licenseExpiredAlert": "Bản quyền hệ thống đã hết hạn. Hệ thống sẽ ngừng hoạt động sau {deadline} nữa. Vui lòng liên hệ quản trị viên để gia hạn.",
+  "@licenseExpiredAlert": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseWillExpireAlert": "Bản quyền hệ thống sẽ hết hạn {remaining}. Vui lòng liên hệ quản trị viên để gia hạn.",
+  "@licenseWillExpireAlert": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "licenseSystemStopped": "Hệ thống đã ngừng hoạt động",
+  "hideNotification": "Ẩn thông báo",
+  "updateProfileSuccess": "Cập nhật thông tin cá nhân thành công",
+  "updateProfileFailed": "Cập nhật thất bại: {error}",
+  "@updateProfileFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateProfileTitle": "Cập nhật thông tin",
+  "displayNameRequired": "Tên hiển thị *",
+  "displayNameEmptyError": "Tên hiển thị không được để trống",
+  "sysNotifications": "Thông báo hệ thống",
+  "sysNotificationsDesc": "Nhận thông báo khi có tin nhắn gửi đến.",
+  "assigneeRequired": "Vui lòng chọn người thực hiện",
+  "searchAssigneeHint": "Tìm theo tên hoặc username...",
+  "selectedAssignee": "Đã chọn: {name}",
+  "@selectedAssignee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "selectDueDate": "Chọn hạn hoàn thành...",
+  "dueDateLabel": "Hạn: {date}",
+  "@dueDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingEndTimeAfterStart": "Thời gian kết thúc phải sau thời gian bắt đầu",
+  "inviteParticipants": "Mời thành viên tham gia",
+  "searchParticipantsHint": "Tìm và thêm người tham gia...",
+  "meetingCreator": "Người tạo cuộc họp",
+  "invalidFilePath": "Đường dẫn tệp không hợp lệ",
+  "downloadingFile": "Đang tải tệp xuống...",
+  "downloadingFileNamed": "Đang tải {fileName}",
+  "@downloadingFileNamed": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadCancelled": "Đã huỷ tải tệp",
+  "downloadFileFailed": "Tải tệp xuống thất bại: {error}",
+  "@downloadFileFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fileSavedSuccess": "Đã lưu tệp thành công",
+  "selectSaveDirectory": "Chọn thư mục lưu tệp tin",
+  "saveFileDialogTitle": "Lưu tệp về máy",
+  "fileSavedTo": "Đã lưu {fileName}",
+  "@fileSavedTo": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "fileDownloadedToDownloads": "Đã tải xong {fileName} — xem trong thư mục Tải xuống",
+  "@fileDownloadedToDownloads": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "fileDownloadedToFilesApp": "Đã tải xong {fileName} — xem trong ứng dụng Tệp",
+  "@fileDownloadedToFilesApp": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "openContainingFolder": "Mở thư mục",
+  "openFolderFailed": "Không mở được thư mục chứa tệp",
+  "openAppTitle": "Mở NovaChat",
+  "exit": "Thoát",
+  "recalledMessage": "Tin nhắn đã được thu hồi",
+  "groupBoard": "Bảng tin nhóm",
+  "conversationBoard": "Bảng tin hội thoại",
+  "reminderBoard": "Nhắc hẹn",
+  "pinnedNotesPolls": "Ghim, ghi chú, bình chọn",
+  "groupMembers": "Thành viên nhóm",
+  "unmuteSuccess": "Đã bỏ tắt thông báo",
+  "muteGroupSuccess": "Đã tắt thông báo nhóm",
+  "adminOnlyAddMember": "Chỉ quản trị viên mới có quyền thêm thành viên",
+  "leaveGroupConfirmTitle": "Rời nhóm",
+  "leaveGroupConfirmMessage": "Bạn có chắc muốn rời nhóm này? Bạn sẽ không nhận được tin mới từ nhóm sau khi rời.",
+  "leaveGroupSuccess": "Đã rời nhóm",
+  "leaveGroupFailed": "Rời nhóm thất bại: {error}",
+  "@leaveGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mutedStatus": "Đang tắt",
+  "muteNotifications": "Tắt thông báo",
+  "addMemberButton": "Thêm\nthành viên",
+  "manageGroupButton": "Quản lý\nnhóm",
+  "leaveGroupButton": "Rời nhóm",
+  "renameGroupSuccess": "Đã đổi tên nhóm",
+  "renameGroupFailed": "Đổi tên thất bại: {error}",
+  "@renameGroupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAlias": "Đổi biệt danh",
+  "createGroupWith": "Tạo nhóm với {name}",
+  "@createGroupWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "searchMessages": "Tìm\ntin nhắn",
+  "changeBackground": "Đổi\nhình nền",
+  "unmute": "Bỏ tắt tiếng",
+  "mute": "Tắt tiếng",
+  "createPollButton": "Tạo bình chọn",
+  "createNoteButton": "Tạo ghi chú",
+  "boardTabAll": "Tất cả",
+  "boardTabPinned": "Tin đã ghim",
+  "boardTabNote": "Ghi chú",
+  "boardTabPoll": "Bình chọn",
+  "boardEmptyAll": "Chưa có nội dung nào trong bảng tin",
+  "boardEmptyPinned": "Chưa có tin nhắn nào được ghim",
+  "boardEmptyNote": "Chưa có ghi chú nào",
+  "boardEmptyPoll": "Chưa có bình chọn nào",
+  "boardLoadFailed": "Không tải được bảng tin",
+  "userHasLeft": "Người dùng đã rời nhóm",
+  "pinnedMessageTag": "Tin đã ghim",
+  "noteTag": "Ghi chú",
+  "viewMessage": "Xem tin nhắn",
+  "noteOptions": "Tuỳ chọn ghi chú",
+  "editLabel": "Sửa",
+  "pinNote": "Ghim ghi chú",
+  "unpinNote": "Bỏ ghim",
+  "deleteLabel": "Xoá",
+  "editedLabel": "đã chỉnh sửa",
+  "timeToday": "Hôm nay",
+  "timeAt": "lúc",
+  "photoTag": "[Hình ảnh]",
+  "videoTag": "[Video]",
+  "fileTag": "[Tệp đính kèm]",
+  "stickerTag": "[Nhãn dán]",
+  "locationTag": "[Vị trí]",
+  "messageTag": "[Tin nhắn]",
+  "createNew": "Tạo mới",
+  "noTextsShared": "Chưa có tin nhắn văn bản nào",
+  "noVoicesShared": "Chưa có tin nhắn thoại nào",
+  "noRemindersShared": "Chưa có nhắc hẹn nào trong hội thoại này",
+  "noFilesCategoryMatch": "Không có tệp nào thuộc nhóm \"{category}\"",
+  "@noFilesCategoryMatch": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNotSavedTitle": "Không lưu được đăng nhập trên máy này",
+  "sessionNotSavedBody": "Bạn vẫn dùng bình thường lúc này, nhưng khi đóng ứng dụng sẽ phải đăng nhập lại từ đầu. Nguyên nhân thường gặp: phần mềm diệt virus hoặc chính sách bảo mật của công ty không cho ứng dụng ghi tệp đăng nhập trên máy này.",
+  "sessionNotSavedErrorCode": "Mã lỗi: {code}",
+  "@sessionNotSavedErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNotSavedLogHint": "Gửi tệp nhật ký này cho bộ phận kỹ thuật:",
+  "sessionNotSavedCopyLog": "Sao chép đường dẫn",
+  "sessionNotSavedCopied": "Đã sao chép đường dẫn tệp nhật ký",
+  "sessionNotSavedDismiss": "Đã hiểu",
+  "connectionBlameClient": "Do mạng của bạn",
+  "connectionBlameServer": "Do máy chủ",
+  "connectionBlameUndetermined": "Chưa xác định được nguyên nhân",
+  "connectionDeviceOfflineTitle": "Thiết bị của bạn đang không có mạng",
+  "connectionDeviceOfflineHint": "Hãy bật Wi-Fi hoặc dữ liệu di động, rồi thử lại.",
+  "connectionNetworkBrokenTitle": "Mạng của bạn không tới được máy chủ",
+  "connectionNetworkBrokenHint": "Thiết bị có mạng nhưng không tìm được đường tới máy chủ. Hãy kiểm tra Wi-Fi, VPN hoặc DNS.",
+  "connectionServerUnavailableTitle": "Máy chủ đang không phản hồi",
+  "connectionServerUnavailableHint": "Mạng của bạn vẫn tốt — máy chủ mới là bên đang ngừng phục vụ. Vui lòng báo quản trị viên hệ thống.",
+  "connectionServerDegradedTitle": "Máy chủ đang gặp sự cố",
+  "connectionServerDegradedHint": "Máy chủ có trả lời nhưng một thành phần bên trong đang hỏng. Vui lòng báo quản trị viên hệ thống.",
+  "connectionRealtimeUnavailableTitle": "Tin nhắn tức thời đang gián đoạn",
+  "connectionRealtimeUnavailableHint": "Máy chủ vẫn tốt nhưng máy này không mở được kênh tin nhắn tức thời — thường do tường lửa hoặc proxy chặn. Tin nhắn mới có thể đến chậm.",
+  "connectionSlowLinkTitle": "Mạng chậm hoặc chập chờn",
+  "connectionSlowLinkHint": "Máy chủ vẫn trả lời được nhưng đường truyền tới máy này rất chậm hoặc hay đứt quãng. Tin nhắn có thể đến trễ. Thử đổi sang Wi-Fi khác hoặc di chuyển tới chỗ sóng tốt hơn.",
+  "connectionBlameLikelyNetwork": "Nhiều khả năng do đường truyền",
+  "connectionUndeterminedTitle": "Không kết nối được tới máy chủ",
+  "connectionUndeterminedHint": "Yêu cầu gửi đi không có hồi đáp nên chưa thể khẳng định lỗi ở phía bạn hay phía máy chủ.",
+  "connectionDetailsTitle": "Chi tiết kết nối",
+  "connectionCheckDevice": "Mạng của thiết bị",
+  "connectionCheckServer": "Máy chủ trả lời",
+  "connectionCheckDatabase": "Cơ sở dữ liệu máy chủ",
+  "connectionCheckRealtime": "Kênh tin nhắn tức thời",
+  "connectionCheckOk": "Bình thường",
+  "connectionCheckFailed": "Không đạt",
+  "connectionCheckUnknown": "Chưa rõ",
+  "connectionRecheck": "Kiểm tra lại",
+  "connectionChecking": "Đang kiểm tra…",
+  "connectionTechnicalDetail": "Chi tiết kỹ thuật",
+  "connectionLastChecked": "Kiểm tra lúc {time}",
+  "@connectionLastChecked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionHttpStatus": "Máy chủ trả mã HTTP {status}",
+  "@connectionHttpStatus": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "connectionLatency": "Máy chủ trả lời sau {ms} ms",
+  "@connectionLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceFilePickerTitle": "Gần đây",
+  "deviceFilePickerSearchHint": "Tìm kiếm",
+  "deviceFilePickerSend": "Gửi ({count})",
+  "@deviceFilePickerSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceFilePickerSelectAll": "Chọn tất cả",
+  "deviceFilePickerDeselectAll": "Bỏ chọn",
+  "deviceFilePickerBrowseMore": "Duyệt thêm…",
+  "deviceFilePickerEmpty": "Chưa có tệp nào",
+  "deviceFilePickerNoResults": "Không tìm thấy tệp",
+  "deviceFilePickerLoadFailed": "Không tải được danh sách tệp",
+  "deviceFilePickerLimitReached": "Chỉ gửi tối đa {max} tệp mỗi lần",
+  "@deviceFilePickerLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceFilePickerGridView": "Dạng lưới",
+  "deviceFilePickerListView": "Dạng danh sách",
+  "fileAccessExplainerTitle": "Cho phép truy cập tệp",
+  "fileAccessExplainerBody": "Để hiện các tệp gần đây trên máy và gửi nhanh, ứng dụng cần quyền \"Truy cập tất cả tệp\". Ứng dụng chỉ đọc nội dung những tệp bạn chọn gửi.",
+  "fileAccessExplainerAllow": "Bật quyền",
+  "fileAccessExplainerUseSystemPicker": "Dùng trình chọn của máy",
+  "fileAccessExplainerDontAskAgain": "Không hỏi lại",
+  "errGeneric": "Đã có lỗi xảy ra, vui lòng thử lại",
+  "errNetwork": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại",
+  "errTimeout": "Máy chủ phản hồi quá lâu, vui lòng thử lại",
+  "errServer": "Máy chủ đang bận hoặc gặp sự cố, vui lòng thử lại sau",
+  "errSessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+  "errForbidden": "Bạn không có quyền thực hiện thao tác này",
+  "errNotFound": "Nội dung không còn tồn tại",
+  "errPayloadTooLarge": "Tệp vượt quá dung lượng cho phép",
+  "errTooManyRequests": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút",
+  "errWidgetFailed": "Phần này chưa hiển thị được.\nHãy thử mở lại hoặc khởi động lại ứng dụng.",
+  "previewFile": "[Tài liệu]",
+  "previewAudio": "[Tin nhắn thoại]",
+  "previewSticker": "[Sticker]",
+  "previewContact": "[Danh thiếp]",
+  "previewPoll": "[Bình chọn]",
+  "previewAppointment": "[Lịch hẹn]",
+  "previewCall": "[Cuộc gọi]",
+  "previewMedia": "[Phương tiện]",
+  "storageKindImage": "Ảnh",
+  "storageKindVideo": "Video",
+  "storageKindFile": "Tệp",
+  "adminFilterLocked": "Đã khoá",
+  "callOngoingTitle": "Đang trong cuộc gọi",
+  "callOngoingVideo": "Cuộc gọi video đang diễn ra",
+  "callOngoingVoice": "Cuộc gọi thoại đang diễn ra",
+  "callOngoingChannelName": "Cuộc gọi đang diễn ra",
+  "callOngoingChannelDesc": "Giữ cuộc gọi hoạt động khi màn hình tắt",
+  "callKindVideo": "Cuộc gọi video",
+  "callKindVoice": "Cuộc gọi thoại",
+  "incomingCall": "Cuộc gọi đến",
+  "missedCall": "Cuộc gọi nhỡ",
+  "answer": "Nghe",
+  "notifChannelMessagesSilent": "Tin nhắn (không âm thanh)",
+  "notifChannelMessagesDesc": "Thông báo tin nhắn trò chuyện mới",
+  "notifChannelMessagesSilentDesc": "Thông báo tin nhắn khi bạn đã tắt âm thanh trong Cài đặt",
+  "notifSenderAvatarAlt": "Ảnh đại diện người gửi",
+  "newMessage": "Tin nhắn mới",
+  "unnamedSource": "Không tên",
+  "downloadFailed": "Tải tệp xuống thất bại: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "savedFileName": "Đã lưu {name}",
+  "@savedFileName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotDownloadFile": "Không tải được tệp",
+  "cannotLoadTextFile": "Không tải được nội dung tệp văn bản",
+  "appointmentNotificationTitle": "⏰ Nhắc hẹn",
+  "unknownMember": "Thành viên",
+  "mentionedPrefix": "[@Nhắc đến] ",
+  "newGroup": "Nhóm mới",
+  "youWereAddedToGroup": "Đã thêm bạn vào nhóm",
+  "callEnded": "Cuộc gọi đã kết thúc",
+  "callNoAnswer": "Không trả lời",
+  "groupCreated": "Nhóm đã được tạo",
+  "outboxLegacyFailure": "Tin nhắn chưa gửi được",
+  "outboxExpired": "Không gửi được trong 24 giờ",
+  "sendFailedGeneric": "Không gửi được tin nhắn",
+  "sendFailedLocalFileMissing": "Không còn tệp trên máy — hãy chọn lại tệp",
+  "roomSettingsSaveFailed": "Không lưu được cài đặt nhóm, vui lòng thử lại",
+  "searchFailed": "Không tìm được: {error}",
+  "@searchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminScreenTitle": "Quản lý nhân viên",
+  "adminGrantAdmin": "Cấp quyền quản trị",
+  "adminUnlockAccount": "Mở khoá tài khoản",
+  "adminRevokeAdminTitle": "Thu quyền quản trị?",
+  "adminRevoke": "Thu quyền",
+  "adminAccountCount": "{count} tài khoản",
+  "@adminAccountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSearchShortHint": "Tìm nhân viên...",
+  "adminPaneDescription": "Xem danh sách, chỉnh sửa thông tin, phân quyền hoặc khoá tài khoản nhân sự trong hệ thống chat.",
+  "adminSearchHint": "Tìm kiếm nhân viên theo tên, tài khoản, phòng ban...",
+  "adminLoadListFailed": "Lỗi tải danh sách: {error}",
+  "@adminLoadListFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMatchingEmployees": "Không tìm thấy nhân viên nào phù hợp",
+  "adminNoLockedAccounts": "Chưa có tài khoản nào bị khoá",
+  "adminNoEmployees": "Chưa có nhân viên nào",
+  "adminColAccount": "TÀI KHOẢN / NHÂN VIÊN",
+  "adminColDepartment": "PHÒNG BAN",
+  "adminColJobTitle": "CHỨC DANH / VỊ TRÍ",
+  "adminColWorkEmail": "EMAIL CÔNG VIỆC",
+  "adminColStatus": "TRẠNG THÁI",
+  "adminColActions": "THAO TÁC",
+  "adminEditInfo": "Sửa thông tin",
+  "adminMoreActions": "Thao tác khác",
+  "adminResetPassword": "Đặt lại mật khẩu",
+  "adminRevokeAdmin": "Thu quyền quản trị",
+  "adminLockAccount": "Khoá tài khoản",
+  "adminResetPasswordTitle": "Đặt lại mật khẩu?",
+  "adminResetPasswordBody": "Hệ thống sẽ sinh mật khẩu tạm cho \"{name}\" (@{username}) và hiện ra để bạn đọc lại cho họ.\n\nMật khẩu hiện tại của họ mất hiệu lực ngay, mọi thiết bị bị đăng xuất, và họ buộc phải đổi mật khẩu ở lần đăng nhập kế tiếp.",
+  "@adminResetPasswordBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminResetPasswordFailed": "Lỗi khi đặt lại mật khẩu",
+  "adminGrantAdminTitle": "Cấp quyền quản trị?",
+  "adminGrantAdminBody": "\"{name}\" (@{username}) sẽ quản lý được toàn bộ tài khoản nhân sự, gồm cả việc cấp quyền cho người khác.",
+  "@adminGrantAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRevokeAdminBody": "\"{name}\" (@{username}) sẽ mất quyền vào màn quản lý nhân viên ngay lập tức.",
+  "@adminRevokeAdminBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminGrant": "Cấp quyền",
+  "adminGrantedToast": "Đã cấp quyền quản trị cho \"{name}\"",
+  "@adminGrantedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRevokedToast": "Đã thu quyền quản trị của \"{name}\"",
+  "@adminRevokedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminChangeRoleFailed": "Lỗi khi đổi quyền",
+  "adminLockedToast": "Đã khoá tài khoản \"{name}\"",
+  "@adminLockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminLockFailed": "Lỗi khi khoá tài khoản",
+  "adminLockAccountTitle": "Khoá tài khoản?",
+  "adminLockAccountBody": "Tài khoản \"{name}\" (@{username}) sẽ bị đăng xuất khỏi mọi thiết bị và không đăng nhập được nữa. Lịch sử tin nhắn giữ nguyên, và bạn mở khoá lại được bất cứ lúc nào.",
+  "@adminLockAccountBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminCheckingOwnedGroups": "Đang kiểm tra nhóm họ đang làm trưởng…",
+  "adminCheckOwnedGroupsFailed": "Không kiểm tra được họ đang làm trưởng nhóm nào. Vẫn khoá được, nhưng hệ thống sẽ tự chọn trưởng nhóm thay cho bạn.",
+  "adminTransferOwnershipCount": "Chuyển quyền trưởng nhóm ({count} nhóm)",
+  "@adminTransferOwnershipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminTransferOwnershipHint": "Mở khoá sẽ KHÔNG trả lại quyền này. Chạm vào một nhóm để đổi người.",
+  "adminStrandedRooms": "{count} nhóm chỉ còn mình họ nên giữ nguyên trưởng nhóm: {names}.",
+  "@adminStrandedRooms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRoomSubtitle": "{count} thành viên · {names}",
+  "@adminRoomSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNotChosen": "Chưa chọn",
+  "adminSuccessorLocked": "{name} · đang bị khoá",
+  "@adminSuccessorLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminChange": "Đổi",
+  "adminNewOwnerFor": "Trưởng nhóm mới cho \"{room}\"",
+  "@adminNewOwnerFor": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSearchMember": "Tìm thành viên",
+  "adminNoMatch": "Không có ai khớp",
+  "adminCandidateLocked": "Đang bị khoá — không thể làm trưởng nhóm",
+  "adminCreateUserSuccess": "Tạo tài khoản nhân viên thành công",
+  "adminCreateUser": "Thêm nhân viên mới",
+  "adminUsernameLabel": "Tên đăng nhập (Username)",
+  "adminUsernameHelper": "Nhập chữ thường không dấu, số, dấu gạch dưới",
+  "adminUsernameRequired": "Vui lòng nhập tên đăng nhập",
+  "adminMin3Chars": "Tối thiểu 3 ký tự",
+  "adminPasswordHint": "Nhập tối thiểu 8 ký tự",
+  "adminPasswordRequired": "Vui lòng nhập mật khẩu",
+  "adminMin8Chars": "Tối thiểu 8 ký tự",
+  "adminDisplayNameLabel": "Tên hiển thị (Display Name)",
+  "adminDisplayNameHint": "Ví dụ: Nguyễn Văn A",
+  "adminDisplayNameRequired": "Vui lòng nhập tên hiển thị",
+  "adminUpdateSuccess": "Cập nhật thông tin thành công",
+  "adminEditUserTitle": "Sửa thông tin: @{username}",
+  "@adminEditUserTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDepartmentHint": "Ví dụ: Kế toán, Nhân sự, Phát triển phần mềm",
+  "adminJobTitleLabel": "Chức danh / Vị trí công việc",
+  "adminJobTitleHint": "Ví dụ: Trưởng phòng, Lập trình viên Flutter",
+  "adminWorkEmailLabel": "Email công việc",
+  "adminWorkEmailHint": "Ví dụ: employee@company.com",
+  "adminInvalidEmail": "Định dạng email không hợp lệ",
+  "adminResetPasswordOptional": "Đặt lại mật khẩu (Để trống nếu giữ nguyên)",
+  "adminResetPasswordMin8": "Mật khẩu đặt lại phải tối thiểu 8 ký tự",
+  "saveChanges": "Lưu thay đổi",
+  "adminUnlockedToast": "Đã mở khoá tài khoản \"{name}\"",
+  "@adminUnlockedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUnlockTitle": "Mở khoá tài khoản?",
+  "adminUnlockBody": "\"{name}\" (@{username}) sẽ đăng nhập lại được bằng mật khẩu cũ.",
+  "@adminUnlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNewPasswordOptional": "Đặt mật khẩu mới (không bắt buộc)",
+  "adminNewPasswordMin8": "Mật khẩu mới phải tối thiểu 8 ký tự",
+  "adminUnlock": "Mở khoá",
+  "adminPasswordResetDone": "Đã đặt lại mật khẩu",
+  "adminTempPasswordOf": "Mật khẩu tạm của \"{name}\" (@{username}):",
+  "@adminTempPasswordOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "copyAction": "Sao chép",
+  "adminTempPasswordCopied": "Đã sao chép mật khẩu tạm",
+  "adminTempPasswordNote": "Mật khẩu này chỉ hiện một lần — đóng hộp thoại là không xem lại được, phải đặt lại lần nữa. Nhân viên sẽ buộc phải đổi mật khẩu ngay khi đăng nhập.",
+  "currentPasswordRequired": "Vui lòng nhập mật khẩu hiện tại",
+  "sessionEndedPasswordChanged": "Mật khẩu đã được thay đổi",
+  "sessionEndedPasswordReset": "Mật khẩu đã được đặt lại",
+  "sessionEndedDeviceLimit": "Đã đăng nhập trên thiết bị khác",
+  "sessionEndedGeneric": "Phiên đăng nhập đã kết thúc",
+  "sessionEndedBackToLogin": "Về màn đăng nhập",
+  "sessionEndedSignInAgain": "Đăng nhập lại",
+  "appUpdateAvailable": "Đã có bản mới {version}",
+  "@appUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequiredNote": "Bản đang dùng đã hết hỗ trợ, vui lòng cập nhật để tiếp tục sử dụng.",
+  "shareUploadingCount": "Đang tải lên {count} tệp...",
+  "@shareUploadingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareDeliveredPrefix": "Đã gửi tới {count} người nhận. ",
+  "@shareDeliveredPrefix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardCountMessages": "Chuyển tiếp {count} tin nhắn",
+  "@forwardCountMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateOptionalNote": "Tải và cài đè bản mới, dữ liệu và phiên đăng nhập được giữ nguyên.",
+  "licenseWithinToday": "trong hôm nay",
+  "passwordChangedSuccess": "Đổi mật khẩu thành công",
+  "forcedChangeWrongCurrent": "Mật khẩu hiện tại không đúng. Kiểm tra lại với quản trị viên.",
+  "forcedChangeTitle": "Đổi mật khẩu để tiếp tục",
+  "forcedChangeBody": "Mật khẩu hiện tại do quản trị viên cấp nên chỉ dùng được một lần. Hãy đặt mật khẩu riêng của bạn.",
+  "newPasswordRequired": "Vui lòng nhập mật khẩu mới",
+  "retypeNewPassword": "Nhập lại mật khẩu mới",
+  "retypePasswordMismatch": "Mật khẩu nhập lại không khớp",
+  "forgotPasswordNotAvailable": "Chức năng đặt lại mật khẩu đang được phát triển. Vui lòng liên hệ quản trị viên để được hỗ trợ.",
+  "forgotPasswordSubtitle": "Nhập tên đăng nhập của bạn\nđể nhận hướng dẫn đặt lại mật khẩu",
+  "forgotPasswordTitle": "Quên mật khẩu",
+  "usernameHint": "Tên đăng nhập",
+  "sendRequest": "Gửi yêu cầu",
+  "backToSignIn": "Quay lại đăng nhập",
+  "accountLockedTitle": "Tài khoản đã bị khoá",
+  "sessionEndedAt": "Thời điểm: {time}",
+  "@sessionEndedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateRequired": "Bắt buộc cập nhật — phiên bản {version}",
+  "@appUpdateRequired": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appUpdateDownload": "Tải bản mới",
+  "appUpdateLater": "Để sau",
+  "appUpdateOpenFailed": "Không mở được trang tải bản mới",
+  "noMatchingGroups": "Không tìm thấy nhóm phù hợp",
+  "memberCount": "{count} thành viên",
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysShort": "{count} ngày",
+  "@daysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOccurredWith": "Đã có lỗi xảy ra: {error}",
+  "@errorOccurredWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLabel": "Lỗi",
+  "titleRequired": "Vui lòng nhập tiêu đề",
+  "uploading": "Đang tải lên...",
+  "compressingVideo": "Đang nén video...",
+  "shareFileMissing": "{name} (không còn trên máy)",
+  "@shareFileMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFileTooLarge": "{name} (vượt {maxMb}MB)",
+  "@shareFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "shareUploadFailed": "Chưa gửi — không tải lên được {files}. Bấm Chia sẻ để thử lại.",
+  "@shareUploadFailed": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDelivered": "Đã chia sẻ tới {count} người nhận",
+  "@shareDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sending": "Đang gửi...",
+  "sharePartialFailure": "{delivered}Chưa gửi được tới {names}. Bấm Chia sẻ để thử lại.",
+  "@sharePartialFailure": {
+    "placeholders": {
+      "delivered": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "recentTab": "Gần đây",
+  "noGroups": "Không có nhóm nào.",
+  "noOneMatches": "Không tìm thấy ai khớp với \"{query}\"",
+  "@noOneMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noConversations": "Không có cuộc trò chuyện nào.",
+  "forwardedToCount": "Đã chuyển tiếp tới {count} cuộc trò chuyện",
+  "@forwardedToCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forwardFailed": "Chuyển tiếp lỗi",
+  "searchHintDots": "Tìm kiếm...",
+  "closeSearch": "Đóng tìm kiếm",
+  "closeConversationInfo": "Đóng thông tin hội thoại",
+  "groupInfo": "Thông tin nhóm",
+  "callPermissionCameraMic": "Cần cấp quyền camera/micro trong Cài đặt để gọi",
+  "callPermissionMic": "Cần cấp quyền micro trong Cài đặt để gọi",
+  "callFailedWith": "Không gọi được: {error}",
+  "@callFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "showImageList": "Hiện danh sách ảnh",
+  "hideImageList": "Ẩn danh sách ảnh",
+  "bookmarkRemovedToast": "Đã bỏ đánh dấu",
+  "bookmarkAddedToast": "Đã đánh dấu tin nhắn",
+  "bookmarkMessage": "Đánh dấu tin nhắn",
+  "bookmarkShort": "Đánh dấu",
+  "featureInDevelopment": "{feature} — tính năng đang phát triển",
+  "@featureInDevelopment": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "featureRestrictedByOwner": "{feature} — trưởng nhóm đã tắt quyền này với thành viên",
+  "@featureRestrictedByOwner": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "comingSoonShort": "Sắp ra mắt",
+  "voiceCallTooltip": "Gọi thoại",
+  "videoCallTooltip": "Gọi video",
+  "callCalleeBusy": "Máy bận — người nhận đang trong cuộc gọi khác",
+  "callCallerBusy": "Bạn đang trong một cuộc gọi khác",
+  "callFull": "Cuộc gọi đã đủ người",
+  "callFailed": "Không gọi được",
+  "deletedForYouToast": "Đã xoá ở phía bạn",
+  "deleteFailed": "Xoá lỗi",
+  "recallImageConfirmBody": "Cả hai phía sẽ không xem được ảnh này nữa. Reactions và pin gắn với tin sẽ tự bị gỡ.",
+  "recallFailed": "Thu hồi lỗi",
+  "copyImage": "Copy hình ảnh",
+  "cannotLoadVideo": "Không thể tải video",
+  "copyLink": "Chép liên kết",
+  "download": "Tải xuống",
+  "zoomIn": "Phóng to",
+  "zoomOut": "Thu nhỏ",
+  "reactFailed": "Thả cảm xúc lỗi",
+  "saveToDevice": "Lưu về máy",
+  "maxAttachmentsReached": "Chỉ được chọn tối đa 10 ảnh/file",
+  "micPermissionForVoice": "Ứng dụng cần quyền micro để ghi âm tin nhắn thoại.",
+  "messageTooLong": "Tin nhắn tối đa {max} ký tự",
+  "@messageTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "mentionAllName": "Nhắc cả nhóm",
+  "mentionAllDesc": "Gửi thông báo tới mọi người trong nhóm",
+  "mentionGifName": "Tìm GIF",
+  "mentionGifDesc": "Gửi ảnh động nhanh",
+  "mentionStickerName": "Tìm sticker",
+  "mentionStickerDesc": "Gửi sticker nhanh",
+  "location": "Vị trí",
+  "document": "Tài liệu",
+  "cancelRecording": "Hủy ghi âm",
+  "recording": "Đang ghi âm...",
+  "sendVoiceMessage": "Gửi tin nhắn thoại",
+  "exitGifSearch": "Thoát tìm GIF",
+  "messageCopied": "Đã copy tin nhắn",
+  "bookmarkFailed": "Đánh dấu lỗi",
+  "recallTooOld": "Không thể thu hồi tin nhắn đã gửi quá 24 giờ",
+  "undoFailed": "Hoàn tác lỗi",
+  "reply": "Trả lời",
+  "saveToMyDocuments": "Lưu vào My Documents",
+  "copyMessage": "Copy tin nhắn",
+  "showInFolder": "Hiển thị trong thư mục",
+  "selectMultipleMessages": "Chọn nhiều tin nhắn",
+  "forwardShort": "Chuyển tiếp",
+  "saveToStoreShort": "Lưu kho",
+  "copyImageShort": "Copy ảnh",
+  "selectMultipleShort": "Chọn nhiều",
+  "detailsShort": "Chi tiết",
+  "savedToMyDocuments": "Đã lưu vào My Documents",
+  "saveToMyDocumentsFailed": "Lưu vào My Documents thất bại",
+  "savedFileMissing": "Tệp không còn ở nơi đã lưu — hãy tải lại",
+  "undo": "Hoàn tác",
+  "recallMessageConfirmBody": "Cả hai phía sẽ không xem được tin này nữa. Reactions và pin gắn với tin sẽ tự bị gỡ.",
+  "createAppointment": "Tạo nhắc hẹn",
+  "turnedOff": "Đã tắt",
+  "stickerPacksLoadFailed": "Không tải được bộ sticker: {error}",
+  "@stickerPacksLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerLoadFailed": "Lỗi tải sticker: {error}",
+  "@stickerLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentWithOlder": "Nhắc hẹn (+{count} nhắc hẹn khác)",
+  "@appointmentWithOlder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editAppointment": "Sửa nhắc hẹn",
+  "weekdayLong": "{day, select, 1{Thứ hai} 2{Thứ ba} 3{Thứ tư} 4{Thứ năm} 5{Thứ sáu} 6{Thứ bảy} other{Chủ nhật}}",
+  "@weekdayLong": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, 1{T2} 2{T3} 3{T4} 4{T5} 5{T6} 6{T7} other{CN}}",
+  "@weekdayShort": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "monthLabel": "Tháng {month}",
+  "@monthLabel": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthYearLabel": "Tháng {month}, {year}",
+  "@monthYearLabel": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentWhen": "{weekday} {date} lúc {time}",
+  "@appointmentWhen": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatDaily": "Hàng ngày",
+  "repeatWeekly": "Hàng tuần",
+  "repeatMonthly": "Hàng tháng",
+  "repeatNone": "Không lặp lại",
+  "repeatOnce": "Một lần",
+  "remindEveryone": "Nhắc tất cả mọi người",
+  "remindSomePeople": "Nhắc riêng {count} người",
+  "@remindSomePeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentCancelledStatus": "Đã huỷ",
+  "appointmentRemindedStatus": "Đã nhắc",
+  "appointmentUpcomingStatus": "Sắp tới",
+  "todayAt": "Hôm nay lúc {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAt": "Ngày mai lúc {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateAt": "{date} lúc {time}",
+  "@dateAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "imageCopied": "Đã copy hình ảnh",
+  "imageCopyFailed": "Không copy được hình ảnh vào clipboard",
+  "gifDisabled": "Tính năng GIF chưa được bật",
+  "gifLoadFailed": "Không tải được GIF, thử lại nhé",
+  "noGifs": "Chưa có GIF nào",
+  "noMatchingGifs": "Không tìm thấy GIF phù hợp",
+  "gifImage": "Ảnh GIF",
+  "gifImageTitled": "Ảnh GIF {title}",
+  "@gifImageTitled": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "gifKeywordSuggestions": "hihi,buổi sáng,hello,oke,angry,cảm ơn,chúc mừng,khóc",
+  "filePreviewTooLarge": "File lớn (>{maxMb}MB) — hãy tải về để mở nhanh hơn",
+  "@filePreviewTooLarge": {
+    "placeholders": {
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "previewAction": "Xem trước",
+  "pollEnded": "Đã kết thúc",
+  "pollChangeVote": "Đổi lựa chọn",
+  "pollVotersCount": "{count} người đã bình chọn",
+  "@pollVotersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pollSharedLabel": "Bình chọn được chia sẻ",
+  "at9Tomorrow": "9:00 mai",
+  "createShort": "Tạo",
+  "seenAction": "Đã xem",
+  "cancelAppointment": "Huỷ nhắc hẹn",
+  "appointmentDetails": "Chi tiết nhắc hẹn",
+  "cancelAppointmentShort": "Huỷ hẹn",
+  "appointmentContentRequired": "Nhập nội dung nhắc hẹn",
+  "appointmentTimeRequired": "Chọn thời gian nhắc",
+  "appointmentTimeInPast": "Thời gian nhắc hẹn phải ở tương lai",
+  "appointmentContentLabel": "Nhập nội dung",
+  "appointmentContentHint": "Nhập nội dung hoặc dán link",
+  "chooseTime": "Chọn thời gian",
+  "in15Minutes": "15 phút",
+  "in30Minutes": "30 phút",
+  "reminderDateTime": "Ngày giờ nhắc",
+  "repeatLabel": "Lặp lại",
+  "skip": "Bỏ qua",
+  "timeNotChosen": "Chưa chọn thời gian",
+  "reminderTime": "Giờ nhắc",
+  "formatBold": "Đậm",
+  "formatItalic": "Nghiêng",
+  "formatStrike": "Gạch ngang",
+  "addFriend": "Thêm bạn",
+  "imageCopyFailedShort": "Copy hình ảnh thất bại",
+  "documentNoPermission": "Bạn không có quyền xem tài liệu này",
+  "documentPreviewFailed": "Không xem nhanh được tài liệu này",
+  "gifByKlipy": "GIF bởi KLIPY",
+  "searchGifHint": "Tìm ảnh GIF",
+  "photoPermissionForSend": "Ứng dụng cần quyền truy cập thư viện ảnh để gửi hình ảnh.",
+  "grantPermission": "Cấp quyền",
+  "photoLimitedAccessNotice": "Bạn chỉ cho phép truy cập một số ảnh.",
+  "photoLimitedAccessManage": "Quản lý",
+  "photoLimitedAccessSelectMore": "Chọn thêm ảnh",
+  "photoLimitedAccessAllowAll": "Cho phép truy cập tất cả ảnh",
+  "selectedPhotosCount": "Đã chọn {count} ảnh",
+  "@selectedPhotosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendWithCount": "Gửi ({count})",
+  "@sendWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fetchingLocation": "Đang lấy vị trí hiện tại…",
+  "mentionKeyboardHint": "Nhấn ↑, ↓ để chọn, Enter để dùng",
+  "forwardedLabel": "Đã chuyển tiếp",
+  "sendFailedShort": "Gửi lỗi",
+  "sentStatus": "Đã gửi",
+  "sendFailedTapToRetry": "Gửi lỗi. Nhấn để gửi lại.",
+  "voicePlayFailed": "Không thể phát tin nhắn thoại: {error}",
+  "@voicePlayFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "callBack": "Gọi lại",
+  "thisIsYou": "Đây là chính bạn",
+  "attachment": "Tệp đính kèm",
+  "officePreviewProdOnly": "Xem nhanh Office chỉ khả dụng trên bản production (không xem được ở local) — đang tải file về máy",
+  "sharedLocation": "Vị trí đã chia sẻ",
+  "viewOnMap": "Xem trên bản đồ",
+  "stickerUnavailable": "Sticker không khả dụng",
+  "messageStatus": "Trạng thái tin nhắn",
+  "noOneSeenYet": "Chưa có ai xem tin này",
+  "seenByCount": "Đã xem ({count})",
+  "@seenByCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addReaction": "Bày tỏ cảm xúc",
+  "sendFailedAction": "Gửi thất bại",
+  "openFailedWith": "Không mở được: {error}",
+  "@openFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "documentViewerOpenFailed": "Không mở được trình xem tài liệu",
+  "emojiSmileys": "Cảm xúc",
+  "emojiAnimals": "Động vật & Thiên nhiên",
+  "emojiFoods": "Đồ ăn & Thức uống",
+  "emojiActivities": "Hoạt động",
+  "emojiTravel": "Du lịch & Địa điểm",
+  "emojiObjects": "Đồ vật",
+  "emojiSymbols": "Biểu tượng",
+  "emojiFlags": "Cờ",
+  "unsentCancelSend": "Huỷ gửi",
+  "unsentPending": "Tin nhắn đang chờ gửi",
+  "chatSearchLoading": "Đang tìm kiếm...",
+  "chatSearchResultIndex": "Kết quả {index} / {total}",
+  "@chatSearchResultIndex": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "peerDeactivatedComposerReason": "Tài khoản này đã bị khoá nên không nhận được tin nhắn mới",
+  "roomLockedComposerReason": "Nhóm đang khoá, chỉ trưởng và phó nhóm gửi được tin nhắn",
+  "welcomeHintMessaging": "Nhắn tin tức thì",
+  "welcomeHintCalls": "Gọi thoại & video",
+  "welcomeHintDocuments": "Chia sẻ tài liệu",
+  "unknownUser": "Người dùng",
+  "pollCreatedBy": "Tạo bởi {name} · {when}",
+  "@pollCreatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "pollNotInYourConversation": "Bình chọn nằm trong hội thoại bạn không tham gia",
+  "groupDissolved": "Nhóm đã được giải tán",
+  "removedFromGroup": "Bạn đã bị xoá khỏi nhóm",
+  "pollCreateFailed": "Tạo bình chọn thất bại: {error}",
+  "@pollCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pollVoteFailed": "Bình chọn thất bại: {error}",
+  "@pollVoteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "closePoll": "Đóng bình chọn",
+  "closePollConfirm": "Sau khi đóng, mọi người không thể bình chọn nữa.",
+  "closePollFailed": "Đóng bình chọn thất bại: {error}",
+  "@closePollFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "locationServiceOff": "Hãy bật dịch vụ định vị (GPS) để chia sẻ",
+  "locationPermissionNeeded": "Cần cấp quyền vị trí để chia sẻ",
+  "currentLocation": "Vị trí hiện tại",
+  "locationUnavailable": "Không xác định được vị trí, hãy thử lại ở nơi thoáng hơn",
+  "locationFailed": "Không lấy được vị trí: {error}",
+  "@locationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSendFailed": "Gửi tin nhắn thoại thất bại: {error}",
+  "@voiceSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentCreateFailed": "Tạo nhắc hẹn thất bại: {error}",
+  "@appointmentCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentUpdated": "Đã cập nhật nhắc hẹn",
+  "appointmentUpdateFailed": "Cập nhật nhắc hẹn thất bại: {error}",
+  "@appointmentUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelAppointmentConfirm": "Bạn có chắc chắn muốn huỷ nhắc hẹn này không?",
+  "appointmentCancelled": "Đã huỷ nhắc hẹn",
+  "appointmentCancelFailed": "Huỷ nhắc hẹn thất bại: {error}",
+  "@appointmentCancelFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentCannotForward": "Không chuyển tiếp được nhắc hẹn",
+  "deletedCountForYou": "Đã xoá {count} tin nhắn ở phía bạn",
+  "@deletedCountForYou": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "undoFailedWith": "Hoàn tác lỗi: {error}",
+  "@undoFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailedWith": "Xoá lỗi: {error}",
+  "@deleteFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gifSendFailed": "Không gửi được GIF: {error}",
+  "@gifSendFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCreateFailed": "Tạo ghi chú thất bại: {error}",
+  "@noteCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noteUnpinFailed": "Bỏ ghim ghi chú thất bại: {error}",
+  "@noteUnpinFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noteEditFailed": "Sửa ghi chú thất bại: {error}",
+  "@noteEditFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dropFilesHere": "Thả tệp tin tại đây để gửi",
+  "dropFilesHint": "Hỗ trợ gửi hình ảnh và tài liệu tối đa 50MB",
+  "messageNoLongerInConversation": "Tin nhắn này không còn trong cuộc trò chuyện của bạn",
+  "chatSearchPrompt": "Tìm kiếm tin nhắn",
+  "welcomeTitle": "Chào mừng đến với NovaChat",
+  "welcomeBody": "Chọn một cuộc trò chuyện ở danh sách bên trái để bắt đầu, hoặc tìm kiếm đồng nghiệp bạn muốn nhắn tin.",
+  "resend": "Gửi lại",
+  "contactSearchFailed": "Không tìm được. Thử lại sau.",
+  "contactSearchHint": "Tìm danh thiếp theo tên liên hệ",
+  "contactEmpty": "Chưa có liên hệ nào — gõ tên để tìm người khác.",
+  "contactNoMatch": "Không có ai khớp với \"{query}\".",
+  "@contactNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "addMembersAddedAndPending": "Đã thêm {added} thành viên, {pending} người đang chờ trưởng/phó nhóm duyệt",
+  "@addMembersAddedAndPending": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "addMembersAdded": "Đã thêm {count} thành viên",
+  "@addMembersAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addMembersPendingOne": "Đã gửi yêu cầu, chờ trưởng/phó nhóm duyệt",
+  "addMembersPendingMany": "Đã gửi yêu cầu cho {count} người, chờ trưởng/phó nhóm duyệt",
+  "@addMembersPendingMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addMembersSkipped": "{count} người không thể thêm vào nhóm",
+  "@addMembersSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adding": "Đang thêm…",
+  "alreadyJoined": "Đã tham gia",
+  "pendingApproval": "Đang chờ duyệt",
+  "membersWithCount": "Thành viên ({count})",
+  "@membersWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promotedToAdmin": "Đã thăng cấp {name} thành admin",
+  "@promotedToAdmin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demotedToMember": "Đã hạ {name} thành thành viên",
+  "@demotedToMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinApproved": "Đã duyệt {name} vào nhóm",
+  "@joinApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRejected": "Đã từ chối {name}",
+  "@joinRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approveFailed": "Duyệt thất bại",
+  "rejectFailed": "Từ chối thất bại",
+  "joinRequestAddedBy": "Do {name} thêm · {time}",
+  "@joinRequestAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "joinRequestAccountLocked": "{origin} · Tài khoản đã khoá",
+  "@joinRequestAccountLocked": {
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "transferOwnershipConfirm": "Chuyển quyền trưởng nhóm cho {name}? Bạn sẽ trở thành phó nhóm.",
+  "@transferOwnershipConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thisMember": "thành viên này",
+  "deputiesNoMembers": "Nhóm chưa có thành viên nào để bổ nhiệm.",
+  "deputiesNoMatch": "Không tìm thấy thành viên nào khớp \"{query}\".",
+  "@deputiesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeChoose": "Chọn ",
+  "welcomeReplyQuoted": "\"Trả lời\"",
+  "welcomeToQuote": " để trích dẫn nội dung tin nhắn",
+  "groupMaxMembers": "Nhóm tối đa {count} thành viên",
+  "@groupMaxMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupAvatar": "Ảnh đại diện nhóm",
+  "groupNoAvatar": "Nhóm chưa có ảnh đại diện",
+  "groupAvatarDeleteTitle": "Xoá ảnh đại diện nhóm?",
+  "groupAvatarDeleteBody": "Nhóm sẽ trở về biểu tượng mặc định.",
+  "groupCreatedAvatarFailed": "Đã tạo nhóm nhưng chưa đặt được ảnh đại diện. Bạn có thể thử lại trong phần Quản lý nhóm.",
+  "addMembersFailed": "Thêm thành viên thất bại",
+  "noChatsYetSearchHint": "Chưa có trò chuyện nào — gõ tên/@username để tìm đồng nghiệp.",
+  "changeRoleFailedAction": "Đổi vai trò thất bại",
+  "removeMemberConfirm": "Bạn có chắc muốn xoá {name} khỏi nhóm?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoved": "Đã xoá {name} khỏi nhóm",
+  "@memberRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFailedAction": "Xoá thất bại",
+  "demoteToMember": "Hạ thành thành viên",
+  "promoteToAdminLabel": "Thăng cấp lên quản trị viên",
+  "administrator": "Quản trị viên",
+  "groupLoadFailed": "Không tải được nhóm: {error}",
+  "@groupLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "groupNamedNoAvatar": "Nhóm \"{name}\" chưa có ảnh đại diện",
+  "@groupNamedNoAvatar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupAvatarDeleteBodyAll": "Nhóm sẽ trở về biểu tượng mặc định cho mọi thành viên.",
+  "blockFromGroup": "Chặn khỏi nhóm",
+  "blockedExplanation": "Những người đã bị chặn không thể tham gia lại nhóm, trừ khi được trưởng, phó nhóm bỏ chặn hoặc thêm lại vào nhóm.",
+  "addToBlockList": "Thêm vào danh sách chặn",
+  "blockedListCount": "Danh sách bị chặn ({count})",
+  "@blockedListCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMembersToBlock": "Không có thành viên nào hợp lệ để chặn",
+  "blockMemberConfirm": "Bạn có chắc chắn muốn chặn {name} khỏi nhóm? Người này sẽ bị xoá khỏi nhóm và không thể tham gia lại cho đến khi được bỏ chặn.",
+  "@blockMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "block": "Chặn",
+  "memberBlocked": "Đã chặn {name} khỏi nhóm",
+  "@memberBlocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockFailed": "Chặn thất bại",
+  "unblockMember": "Bỏ chặn thành viên",
+  "unblockConfirm": "Bỏ chặn {name}? Người này sẽ có thể được thêm lại vào nhóm.",
+  "@unblockConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unblock": "Bỏ chặn",
+  "memberUnblocked": "Đã bỏ chặn {name}",
+  "@memberUnblocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unblockFailed": "Bỏ chặn thất bại",
+  "searchMembers": "Tìm kiếm thành viên",
+  "noMatchingMembers": "Không tìm thấy thành viên phù hợp",
+  "blockMember": "Chặn thành viên",
+  "loadListFailed": "Tải danh sách thất bại: {error}",
+  "@loadListFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustDeputies": "Điều chỉnh phó nhóm",
+  "renameGroup": "Đổi tên nhóm",
+  "groupName": "Tên nhóm",
+  "joinRequestsPending": "{count} yêu cầu tham gia đang chờ duyệt",
+  "@joinRequestsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewMembers": "Duyệt thành viên",
+  "pendingApprovalCount": "Đang chờ duyệt ({count})",
+  "@pendingApprovalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joinRequestAlreadyHandled": "Yêu cầu này đã được xử lý",
+  "approve": "Duyệt",
+  "noJoinRequests": "Không có yêu cầu nào đang chờ duyệt.\nKhi thành viên thêm người vào nhóm, yêu cầu sẽ hiện ở đây.",
+  "ownerAndDeputies": "Trưởng & phó nhóm",
+  "deputiesCount": "Phó nhóm ({count})",
+  "@deputiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noDeputies": "Nhóm chưa có phó nhóm nào.",
+  "transferOwnership": "Chuyển quyền trưởng nhóm",
+  "transferOwnershipHint": "Người được chọn sẽ thành trưởng nhóm. Bạn vẫn ở trong nhóm nhưng không lấy lại quyền này được nếu họ không trao lại.",
+  "transferShort": "Chuyển quyền",
+  "ownershipTransferred": "Đã chuyển quyền trưởng nhóm",
+  "transferFailed": "Chuyển quyền thất bại",
+  "removeShort": "Gỡ",
+  "cannotLoadList": "Không tải được danh sách: {error}",
+  "@cannotLoadList": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "manageGroup": "Quản lý nhóm",
+  "deleteGroup": "Xoá nhóm",
+  "allowMembersTo": "Cho phép các thành viên trong nhóm:",
+  "permChangeNameAvatar": "Thay đổi tên & ảnh đại diện của nhóm",
+  "permCreateNoteAppointment": "Tạo mới ghi chú, nhắc hẹn",
+  "permCreatePoll": "Tạo mới bình chọn",
+  "permSendMessages": "Gửi tin nhắn",
+  "permRequireApproval": "Chế độ phê duyệt thành viên mới",
+  "permHighlightAdmins": "Đánh dấu tin nhắn từ trưởng/phó nhóm",
+  "permNewMembersReadHistory": "Cho phép thành viên mới đọc tin nhắn gần nhất",
+  "permJoinLink": "Cho phép dùng link tham gia nhóm",
+  "comingSoonBadge": "Sắp có",
+  "changeGroupPhoto": "Đổi ảnh nhóm",
+  "dissolveGroup": "Giải tán nhóm",
+  "dissolveGroupConfirm": "Mời tất cả mọi người rời nhóm và xóa tin nhắn? Nhóm đã giải tán sẽ KHÔNG THỂ khôi phục.",
+  "no": "Không",
+  "groupDissolvedToast": "Đã giải tán nhóm",
+  "transferAndLeaveConfirm": "Quyền trưởng nhóm sẽ được chuyển cho thành viên đã chọn, sau đó bạn rời nhóm. Tiếp tục?",
+  "leaveGroupConfirm": "Bạn có chắc muốn rời nhóm này? Bạn sẽ không nhận được tin mới từ nhóm sau khi rời.",
+  "leaveGroupFailedAction": "Rời nhóm thất bại",
+  "chooseNewOwner": "Chọn trưởng nhóm mới",
+  "transferBeforeLeaving": "Bạn cần chuyển quyền trưởng nhóm cho thành viên khác trước khi rời nhóm.",
+  "loadFailedWith": "Không tải được: {error}",
+  "@loadFailedWith": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noOneToTransferTo": "Nhóm không còn ai để nhận quyền. Bạn cần dùng \"Giải tán nhóm\" thay vì rời.",
+  "continueAction": "Tiếp tục",
+  "welcomeInvite": "Mời thêm bạn",
+  "welcomeToGroup": " vào nhóm ",
+  "welcomeType": "Gõ ",
+  "welcomeTo": " để ",
+  "welcomeMention": "Nhắc đến và thu hút sự chú ý",
+  "welcomeOfColleagues": " của đồng nghiệp trong nhóm",
+  "storeFullKeepFailed": "Kho không còn chỗ — hãy dọn bớt rồi giữ lại mục này",
+  "keepFailed": "Không giữ được mục này, thử lại sau",
+  "goToOriginalMessage": "Về tin nhắn gốc",
+  "originalMessageGone": "Tin nhắn gốc không còn",
+  "kindVoiceShort": "Thoại",
+  "myDocumentsSubtitle": "Lưu và đồng bộ dữ liệu giữa các thiết bị",
+  "tabLinks": "Liên kết",
+  "tabTexts": "Văn bản",
+  "storageFull": "Kho đã đầy. Nội dung lưu mới sẽ tự xoá sau một thời gian — dọn bớt để giữ lại.",
+  "storageNearlyFull": "Kho sắp đầy. Dọn bớt để nội dung mới vẫn được giữ dài hạn.",
+  "expiresToday": "Hết hạn hôm nay",
+  "daysLeft": "Còn {days} ngày",
+  "@daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "unpinShort": "Gỡ ghim",
+  "notePinToggleFailed": "{action} ghi chú thất bại: {error}",
+  "@notePinToggleFailed": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pinVerb": "Ghim",
+  "unpinVerb": "Bỏ ghim",
+  "createdByName": "Tạo bởi {name}",
+  "@createdByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCreatedBy": "Tạo bởi {name} - {when}",
+  "@noteCreatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "editedSuffix": " · đã chỉnh sửa",
+  "saveNote": "Lưu ghi chú",
+  "editNote": "Sửa ghi chú",
+  "bgDefault": "Mặc định",
+  "bgSoftBlue": "Xanh lam dịu",
+  "bgFreshGreen": "Lục tươi mát",
+  "bgDreamyPink": "Hồng thơ mộng",
+  "bgWarmYellow": "Vàng nắng ấm",
+  "bgMinimalGray": "Xám tối giản",
+  "fileTypeAll": "Loại tệp",
+  "fileTypeDocument": "Văn bản",
+  "fileTypeSpreadsheet": "Bảng tính",
+  "fileTypePresentation": "Trình chiếu",
+  "fileTypeArchive": "Nén",
+  "cleanUpStorage": "Dọn dẹp kho",
+  "listLoadFailedPullToRetry": "Không tải được danh sách. Kéo xuống để thử lại.",
+  "storageEmpty": "Kho chưa có nội dung nào chiếm dung lượng.",
+  "selectedItemsSize": "Đã chọn {count} mục · {size}",
+  "@selectedItemsSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFromStorageTitle": "Xoá khỏi kho?",
+  "deleteFromStorageBody": "Xoá {count} mục và giải phóng {size}.\nNội dung đã xoá không khôi phục được.",
+  "@deleteFromStorageBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "freedSpace": "Đã giải phóng {size}",
+  "@freedSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteUnsuccessful": "Xoá không thành công, thử lại sau",
+  "movedToLongTerm": "Đã chuyển sang lưu dài hạn",
+  "filePreviewUnavailable": "Tệp không xem trước được",
+  "originalMessageUnavailable": "Tin nhắn gốc không còn khả dụng",
+  "expiringSoon": "Sắp hết hạn",
+  "keepLongTerm": "Giữ dài hạn",
+  "openMyDocumentsFailed": "Không mở được My Documents",
+  "myDocumentsIntroTitle": "Không gian lưu trữ của riêng bạn",
+  "myDocumentsIntroBody": "My Documents giúp bạn lưu ảnh, video, tệp, hoặc cất lại tin nhắn từ mọi cuộc trò chuyện. Ghim để mở nhanh ở lần sau.",
+  "myDocumentsPinned": "Đã ghim My Documents",
+  "pinFailedAction": "Ghim thất bại",
+  "storageUsed": "Đã dùng {used} / {quota}",
+  "@storageUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "quota": {
+        "type": "String"
+      }
+    }
+  },
+  "temporaryItemsWillExpire": "{count} mục lưu tạm sẽ tự xoá khi hết hạn",
+  "@temporaryItemsWillExpire": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanUp": "Dọn dẹp",
+  "temporaryItemsSummary": "{count} mục đang lưu tạm · {size}",
+  "@temporaryItemsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "viewNote": "Xem ghi chú",
+  "noteCreateFailedAction": "Tạo ghi chú thất bại",
+  "noteEditFailedAction": "Sửa ghi chú thất bại",
+  "deleteNoteTitle": "Xoá ghi chú?",
+  "deleteNoteBody": "Ghi chú sẽ bị xoá khỏi bảng tin của mọi người.",
+  "deleteNoteFailed": "Xoá ghi chú thất bại",
+  "pollCreateFailedAction": "Tạo bình chọn thất bại",
+  "pollVoteFailedAction": "Bình chọn thất bại",
+  "unpinFailedAction": "Gỡ ghim thất bại",
+  "endPollFailed": "Kết thúc bình chọn thất bại",
+  "featureInDevelopmentPlain": "Tính năng đang được phát triển",
+  "nicknameExplanation": "Tên gợi nhớ giúp bạn nhận biết đồng nghiệp dễ dàng hơn, chỉ hiển thị với riêng bạn.",
+  "nicknameHint": "Nhập tên gợi nhớ",
+  "nicknameUpdated": "Đã cập nhật tên gợi nhớ",
+  "updateFailedAction": "Cập nhật thất bại",
+  "contentLabel": "Nội dung",
+  "noteContentHint": "Nhập nội dung hoặc dán liên kết",
+  "pinConversationNote": "Ghim ghi chú hội thoại",
+  "copyContent": "Sao chép nội dung",
+  "noteCopied": "Đã sao chép ghi chú",
+  "remindersLoadFailed": "Không tải được danh sách nhắc hẹn",
+  "appointmentCreateFailedShort": "Tạo nhắc hẹn thất bại",
+  "appointmentUpdateFailedShort": "Cập nhật nhắc hẹn thất bại",
+  "cancelNamedAppointment": "Huỷ nhắc hẹn \"{title}\"?",
+  "@cancelNamedAppointment": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentCancelFailedShort": "Huỷ nhắc hẹn thất bại",
+  "pastSection": "Đã qua",
+  "changeChatBackground": "Thay đổi hình nền chat",
+  "backgroundFromPhotoApplied": "Đã áp dụng hình nền từ ảnh",
+  "backgroundApplied": "Đã áp dụng hình nền \"{name}\"",
+  "@backgroundApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoFromDevice": "Ảnh từ thiết bị",
+  "filterByFileType": "Lọc theo loại tệp",
+  "noResultsFound": "Không tìm thấy kết quả nào",
+  "deleteFileFailed": "Lỗi xóa tệp",
+  "actionsTooltip": "Tác vụ",
+  "gridColumnsChanged": "Đã đổi bố cục thành {count} cột",
+  "@gridColumnsChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSuccess": "Chia sẻ thành công!",
+  "shareFailedAction": "Chia sẻ thất bại",
+  "allConversationsLoaded": "Đã tải toàn bộ cuộc trò chuyện",
+  "createGroupInDevelopment": "Tạo nhóm mới đang được phát triển",
+  "callRinging": "Đang đổ chuông...",
+  "callConnecting": "Đang kết nối...",
+  "callReconnecting": "Đang kết nối lại...",
+  "youAreSharingScreen": "Bạn đang chia sẻ màn hình",
+  "someoneSharingScreen": "{name} đang chia sẻ màn hình",
+  "@someoneSharingScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mutedLabel": "Đang tắt tiếng",
+  "namesMuted": "{names} đang tắt tiếng",
+  "@namesMuted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "incomingVideoCall": "Cuộc gọi video đến...",
+  "incomingVoiceCall": "Cuộc gọi thoại đến...",
+  "incomingGroupVideoCall": "Cuộc gọi video đến (nhóm)...",
+  "incomingGroupVoiceCall": "Cuộc gọi thoại đến (nhóm)...",
+  "unmuteMic": "Bật tiếng",
+  "lowerHand": "Hạ tay",
+  "raiseHand": "Giơ tay",
+  "speakerView": "Chế độ người nói",
+  "gridView": "Chế độ lưới",
+  "stopSharing": "Dừng chia sẻ",
+  "shareScreen": "Chia sẻ màn hình",
+  "turnOffCamera": "Tắt camera",
+  "turnOnCamera": "Bật camera",
+  "screenShareFailedMac": "Không chia sẻ được màn hình. Hãy mở System Settings › Privacy & Security › Screen Recording và cấp quyền cho ứng dụng, sau đó thử lại.",
+  "screenShareFailed": "Không chia sẻ được màn hình. Vui lòng thử lại.",
+  "inviting": "Đang mời…",
+  "inviteAction": "Mời",
+  "inviteCount": "Mời {count} người",
+  "@inviteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speakerShort": "Người nói",
+  "gridShort": "Dạng lưới",
+  "yourScreen": "Màn hình của bạn",
+  "screenOf": "Màn hình · {name}",
+  "@screenOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pollAlreadyOpen": "Đang có một bình chọn mở, hãy đóng nó trước",
+  "pollCreateFailedShort": "Không tạo được bình chọn",
+  "voteLockedOrClosed": "Phiếu đã được chốt hoặc bình chọn đã đóng",
+  "voteSendFailed": "Không gửi được phiếu",
+  "questionInvalid": "Câu hỏi không hợp lệ",
+  "questionSendFailed": "Không gửi được câu hỏi",
+  "participant": "Người tham gia",
+  "answered": "Đã trả lời",
+  "entireScreen": "Toàn màn hình · {name}",
+  "@entireScreen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callTitle": "Cuộc gọi",
+  "peopleInCall": "{count} người trong cuộc gọi",
+  "@peopleInCall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingForOthers": "Đang chờ người khác...",
+  "fullScreenIntentTitle": "Bật hiển thị cuộc gọi đến",
+  "fullScreenIntentBody": "Android chưa cho phép ứng dụng hiện màn hình cuộc gọi đến khi máy đang khoá. Nếu không bật, bạn chỉ thấy một thông báo nhỏ và dễ nhỡ cuộc gọi.\n\nTrong màn hình Cài đặt vừa mở, hãy bật \"Thông báo toàn màn hình\".",
+  "openSettings": "Mở Cài đặt",
+  "micPermissionNeeded": "Cần quyền micro",
+  "micPermissionForCall": "Hãy cấp quyền micro cho ứng dụng trong Cài đặt để nghe cuộc gọi.",
+  "groupCall": "Cuộc gọi nhóm",
+  "joinCallFailed": "Không tham gia được cuộc gọi",
+  "callOngoingWithCount": "Cuộc gọi đang diễn ra · {count} người",
+  "@callOngoingWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "speakerphone": "Loa ngoài",
+  "sendReaction": "Thả cảm xúc",
+  "raisedHandsList": "Danh sách giơ tay",
+  "addPeople": "Thêm người",
+  "qaTitle": "Hỏi – Đáp",
+  "cameraPermissionNeeded": "Cần cấp quyền camera trong Cài đặt",
+  "switchCamera": "Đổi camera",
+  "replaceSharerTitle": "Thay thế người đang chia sẻ?",
+  "replaceSharerBody": "Đang có người chia sẻ màn hình. Bắt đầu chia sẻ sẽ dừng phần trình bày của họ.",
+  "replace": "Thay thế",
+  "invitedToCall": "Đã mời {count} người vào cuộc gọi",
+  "@invitedToCall": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteFailed": "Mời thất bại",
+  "addPeopleToCall": "Thêm người vào cuộc gọi",
+  "inviteSearchHint": "Gõ tên hoặc @username để tìm người muốn mời.",
+  "reactionsLabel": "Cảm xúc",
+  "handsRaised": "Đang giơ tay",
+  "youAreSharingThisScreen": "Bạn đang chia sẻ màn hình này",
+  "question": "Câu hỏi",
+  "optionNumber": "Phương án {number}",
+  "@optionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "startPoll": "Bắt đầu bình chọn",
+  "singleChoice": "Một lựa chọn",
+  "multipleChoice": "Nhiều lựa chọn",
+  "closePollFailedShort": "Không đóng được bình chọn",
+  "closedLabel": "Đã đóng",
+  "submitVote": "Gửi phiếu",
+  "voteLocked": "Bạn đã bỏ phiếu — phiếu đã được chốt",
+  "upvoteFailed": "Không cập nhật được upvote",
+  "statusUpdateFailed": "Không cập nhật được trạng thái",
+  "qaWithCount": "Hỏi – Đáp ({count})",
+  "@qaWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noQuestions": "Chưa có câu hỏi nào",
+  "askQuestionHint": "Đặt câu hỏi...",
+  "handsRaisedCount": "Đang giơ tay ({count})",
+  "@handsRaisedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRaisedHands": "Chưa có ai giơ tay",
+  "listSourcesFailed": "Không liệt kê được nguồn: {error}",
+  "@listSourcesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noShareSources": "Không có nguồn nào để chia sẻ",
+  "chooseWhatToShare": "Chọn nội dung để chia sẻ",
+  "shareSourceHint": "Chọn một Màn hình để chia sẻ toàn bộ (đổi tab/ứng dụng vẫn thấy). Chọn một Cửa sổ chỉ chia sẻ đúng ứng dụng đó.",
+  "personalStickerTab": "Của tôi",
+  "personalStickerEmptyTitle": "Chưa có sticker nào",
+  "personalStickerEmptyHint": "Bấm + để tạo sticker từ ảnh của bạn",
+  "personalStickerCreate": "Tạo sticker",
+  "personalStickerCreateAction": "Tạo",
+  "personalStickerCropHint": "Kéo khung hoặc các góc để chọn phần ảnh làm sticker",
+  "personalStickerProcessing": "Đang tạo sticker…",
+  "personalStickerCreated": "Đã thêm vào Sticker của tôi",
+  "personalStickerAlreadyExists": "Sticker đã có trong bộ sưu tập",
+  "personalStickerSaveAsSticker": "Lưu thành sticker",
+  "personalStickerDelete": "Xoá khỏi Sticker của tôi",
+  "personalStickerDeleteConfirmTitle": "Xoá sticker này?",
+  "personalStickerDeleteConfirmBody": "Sticker sẽ biến mất khỏi bộ sưu tập của bạn. Các tin đã gửi vẫn hiển thị bình thường.",
+  "personalStickerDeleted": "Đã xoá sticker",
+  "personalStickerDeleteFailed": "Không xoá được sticker",
+  "personalStickerCreateFailed": "Không tạo được sticker",
+  "personalStickerSaveFailed": "Không lưu được sticker",
+  "personalStickerLoadFailed": "Không tải được Sticker của tôi",
+  "personalStickerCollectionFull": "Bộ sưu tập đã đủ {max} sticker, hãy xoá bớt để thêm mới",
+  "@personalStickerCollectionFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "personalStickerDailyLimit": "Bạn đã dùng hết {limit} lượt tạo sticker hôm nay, hãy thử lại vào ngày mai",
+  "@personalStickerDailyLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "personalStickerFileTooLarge": "Ảnh quá nặng để làm sticker",
+  "personalStickerUnsupportedFormat": "Định dạng này chưa dùng được để làm sticker. Hãy chọn ảnh JPG, PNG hoặc WebP.",
+  "personalStickerInvalidImage": "Ảnh bị lỗi nên không đọc được. Hãy thử ảnh khác.",
+  "personalStickerGifNotSupported": "Sticker chỉ dùng ảnh tĩnh nên chưa nhận ảnh GIF. Hãy chọn ảnh JPG, PNG hoặc WebP.",
+  "personalStickerAnimatedNotice": "Đây là ảnh động. Sticker chỉ lấy khung hình đầu tiên nên sẽ không chuyển động.",
+  "personalStickerImageTooLarge": "Ảnh quá lớn, hãy chọn ảnh nhỏ hơn",
+  "personalStickerBadAspectRatio": "Ảnh quá dài hoặc quá dẹt để làm sticker",
+  "personalStickerBusy": "Máy chủ đang bận xử lý ảnh, vui lòng thử lại sau ít phút",
+  "personalStickerNotPersonal": "Chỉ lưu được sticker cá nhân",
+  "personalStickerRemovedOnSend": "Sticker này đã bị xoá khỏi bộ sưu tập",
+  "personalStickerNotOwned": "Không thể gửi sticker cá nhân của người khác",
+  "privacyPolicy": "Chính sách quyền riêng tư",
+  "privacyPolicyOpenFailed": "Không mở được trang chính sách quyền riêng tư",
+  "formatUnderline": "Gạch chân",
+  "formatCode": "Code",
+  "formatFontSize": "Cỡ chữ",
+  "formatTextColor": "Màu chữ",
+  "formatClear": "Xoá định dạng",
+  "formatBulletList": "Danh sách gạch đầu dòng",
+  "formatNumberedList": "Danh sách đánh số",
+  "formatIndent": "Tăng thụt lề",
+  "formatOutdent": "Giảm thụt lề",
+  "formatUndo": "Hoàn tác",
+  "formatRedo": "Làm lại",
+  "formatExpandComposer": "Phóng to ô soạn",
+  "formatCollapseComposer": "Thu nhỏ ô soạn",
+  "formatSizeSmall": "Nhỏ",
+  "formatSizeNormal": "Thường",
+  "formatSizeLarge": "Lớn",
+  "formatSizeExtraLarge": "Rất lớn",
+  "formatColorDefault": "Mặc định",
+  "formatColorRed": "Đỏ",
+  "formatColorOrange": "Cam",
+  "formatColorYellow": "Vàng",
+  "formatColorGreen": "Xanh lá",
+  "formatColorBlue": "Xanh dương",
+  "formatColorPurple": "Tím",
+  "formatHintWithShortcut": "Nhấn {shortcut} để định dạng tin nhắn",
+  "@formatHintWithShortcut": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "formatTooLarge": "Tin nhắn có quá nhiều định dạng"
+}

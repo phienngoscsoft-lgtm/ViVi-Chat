@@ -1,0 +1,4 @@
+// Cấu hình nền của target "Share Extension" cho Release và Profile — xem
+// ShareExtension.debug.xcconfig.
+#include? "Pods/Target Support Files/Pods-Share Extension/Pods-Share Extension.release.xcconfig"
+#include "Generated.xcconfig"

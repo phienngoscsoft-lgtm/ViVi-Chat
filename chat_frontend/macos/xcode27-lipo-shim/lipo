@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# lipo của Xcode 27 từ chối `lipo <file> -verify_arch arm64 x86_64` ("requires exactly one
+# input file"), trong khi Flutter 3.41.9 gọi đúng kiểu đó khi build bản universal. Hậu quả:
+# `flutter build macos --release` đỏ ở bước release_unpack_macos dù binary có đủ kiến trúc.
+# Shim này đứng trước lipo thật trong PATH của build phase "Flutter Assemble" và kiểm từng
+# kiến trúc một.
+#
+# Xoá thư mục này cùng phần PATH trong build phase đó khi Flutter hoặc Xcode đã hết lỗi.
+
+set -euo pipefail
+
+REAL_LIPO="$(xcrun --find lipo)"
+
+if [ "$#" -ge 3 ] && [ "$2" = "-verify_arch" ]; then
+    binary_path="$1"
+    shift 2
+    for architecture in "$@"; do
+        "${REAL_LIPO}" "${binary_path}" -verify_arch "${architecture}"
+    done
+    exit 0
+fi
+
+exec "${REAL_LIPO}" "$@"

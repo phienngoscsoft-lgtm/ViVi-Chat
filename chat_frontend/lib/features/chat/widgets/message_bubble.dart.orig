@@ -1,0 +1,1795 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+import '../../../core/layout/responsive.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/safe_hover_region.dart';
+import '../../../data/models/avatar.dart';
+import '../../../data/models/message.dart';
+import '../../../data/models/room.dart';
+import '../text/inline_markdown_parser.dart';
+import 'avatar_with_presence.dart';
+import 'bubble_anchor.dart';
+import 'bubble_content_column.dart';
+import 'emoji_image.dart';
+import 'media_viewer.dart';
+import 'message_album_grid.dart';
+import 'message_bubble_contact.dart';
+import 'message_bubble_file.dart';
+import 'message_bubble_video.dart';
+import 'message_bubble_image.dart';
+import 'message_bubble_sticker.dart';
+import 'message_bubble_appointment.dart';
+import 'message_bubble_audio.dart';
+import 'message_bubble_location.dart';
+import 'message_bubble_call.dart';
+import 'link_preview_card.dart';
+import 'message_hover_actions.dart';
+import 'overlay_anchor.dart';
+import 'reaction_picker.dart';
+import 'share_arrow_icon.dart';
+import 'reaction_users_sheet.dart';
+import 'reactions_badge.dart';
+import 'selectable_message_text.dart';
+
+/// Bubble tin nhắn theo style Zalo PC:
+/// - Bubble peer: thẻ trắng + shadow nhẹ; bubble mình: thẻ xanh nhạt.
+/// - Bubble **ôm sát nội dung**, có **min-width** để cân với timestamp.
+/// - Timestamp 11px xám **bên trong** bubble, dưới text, căn trái.
+/// - Avatar peer chỉ hiện ở **đầu cụm**; các tin sau trong cụm chừa khoảng
+///   trống bằng avatar — visually thẳng hàng nhưng không lặp avatar.
+/// - "Đã gửi" hiển thị dưới bubble cuối cùng của mình (mock receipt).
+/// - Long-press / right-click → gọi `onLongPressAt` với **neo bubble** (rect
+///   global + ảnh chụp) để parent neo menu theo bubble: popup dọc trên
+///   desktop, lớp phủ lưới trên mobile (style Zalo).
+/// - Hover (web/desktop) → render hover toolbar (3 nút action + like) qua
+///   **root overlay**, vị trí được anchor theo bubble — không gây layout
+///   shift cho các tin nhắn khác trong list. Hover vào like → mở
+///   reaction picker cũng qua root overlay.
+class MessageBubble extends StatefulWidget {
+  const MessageBubble({
+    super.key,
+    required this.text,
+    required this.timestamp,
+    required this.isMe,
+    required this.isClusterHead,
+    required this.isClusterTail,
+    required this.isLastFromMe,
+    this.peerDisplayName = '',
+    this.peerSeed = '',
+    this.isRoom = false,
+    this.senderHeaderName,
+    this.senderRoleLabel,
+    this.senderSeed,
+    this.senderAvatar,
+    this.reactionEmojis = const [],
+    this.reactionCount = 0,
+    this.reactionUsers = const [],
+    this.isBookmarked = false,
+    this.isPinned = false,
+    this.isSelected = false,
+    this.selectionMode = false,
+    this.isRecalled = false,
+    this.isForwarded = false,
+    this.replyTo,
+    this.attachment,
+    this.albumCells,
+    this.sticker,
+    this.messageId,
+    this.contact,
+    this.location,
+    this.call,
+    this.onCallBack,
+    this.linkPreview,
+    this.isHighlighted = false,
+    this.myUserId = '',
+    this.onOpenChat,
+    this.contentType = 'text',
+    this.mySelectedEmoji,
+    this.onLongPressAt,
+    this.onTap,
+    this.onTapQuote,
+    this.onReply,
+    this.onForward,
+    this.onReactionSelect,
+    this.onOpenMedia,
+    this.mentionNames = const [],
+    this.readers = const [],
+    this.appointment,
+    this.onViewAppointment,
+    this.status = MessageStatus.sent,
+    this.onRetry,
+  });
+
+  final String text;
+  final DateTime timestamp;
+  final bool isMe;
+  final MessageStatus status;
+  final VoidCallback? onRetry;
+
+  /// Đầu cụm peer → hiển thị avatar; không thì chừa space.
+  final bool isClusterHead;
+
+  /// Cuối cụm → tăng padding dưới để tách cụm.
+  final bool isClusterTail;
+
+  /// Tin nhắn của mình mới nhất → render "Đã gửi" bên dưới (mock).
+  final bool isLastFromMe;
+  final List<RoomMember> readers;
+  final List<String> mentionNames;
+
+  final String peerDisplayName;
+  final String peerSeed;
+
+  /// Tin thuộc hội thoại nhóm. Bubble người khác trong nhóm dùng viền đậm hơn
+  /// DM để tách tin giữa nhiều người gửi xen kẽ.
+  final bool isRoom;
+
+  /// Feature 014 — Tên người gửi hiển thị phía trên bubble ở đầu cụm cho ROOM
+  /// (non-self). Null cho DM hoặc không phải đầu cụm.
+  final String? senderHeaderName;
+
+  /// Feature 029 — Nhãn vai trò ("Trưởng nhóm" / "Phó nhóm") đi kèm tên người
+  /// gửi. Null khi nhóm tắt cờ đánh dấu, khi người gửi là thành viên thường,
+  /// hoặc khi đây là hội thoại 1-1.
+  final String? senderRoleLabel;
+
+  /// Feature 014 — Seed riêng cho avatar sender ở đầu cụm ROOM (thường là
+  /// userId của sender). Null → fallback dùng peerSeed.
+  final String? senderSeed;
+
+  /// Feature 015 — Avatar của người gửi tin nhắn (top avatar trong cụm).
+  final Avatar? senderAvatar;
+
+  /// Danh sách emoji distinct đã thả; rỗng = không hiển thị badge.
+  final List<String> reactionEmojis;
+  final int reactionCount;
+
+  /// Ai đã thả emoji nào — caller tra sẵn tên/avatar. Dùng cho tooltip hover
+  /// và danh sách mở khi chạm badge. Rỗng → badge chỉ hiển thị số.
+  final List<ReactionUser> reactionUsers;
+
+  final bool isBookmarked;
+  final bool isPinned;
+
+  /// Bubble đang ở trạng thái "đã chọn" (chế độ chọn nhiều tin).
+  final bool isSelected;
+
+  /// Toàn màn đang ở chế độ chọn nhiều → tap = toggle select; bỏ qua context menu.
+  final bool selectionMode;
+
+  /// Emoji đang được chính người dùng phản ứng — truyền vào reaction picker
+  /// để highlight đúng emoji đang chọn.
+  final String? mySelectedEmoji;
+
+  /// Feature 003 — Tin đã thu hồi: bubble render placeholder "Tin nhắn đã thu
+  /// hồi" thay text; bỏ quote panel, bỏ forward label, bỏ reactions footer.
+  final bool isRecalled;
+
+  /// Feature 003 — Tin được tạo qua forward: render nhãn "Đã chuyển tiếp"
+  /// phía trên text bubble.
+  final bool isForwarded;
+
+  /// Feature 003 — Reply ref đã được server trả về cùng message. Non-null →
+  /// render quote panel phía trên text. Nếu `replyTo.isRecalled`, panel hiển
+  /// thị placeholder "Tin nhắn đã thu hồi" thay vì snippet.
+  final ReplyToRef? replyTo;
+
+  /// Feature 008 — Attachment đính kèm (ảnh/video). Non-null → bubble render
+  /// preview (image inline cho `contentType=image`, placeholder play cho
+  /// `video`). Tap → mở [MediaViewer] fullscreen.
+  final Attachment? attachment;
+
+  /// Nhiều ảnh gửi liền nhau được gộp thành một **album** (xem
+  /// [MessageAlbumGrid]): bubble giữ nguyên phần khung ngoài (avatar, tên
+  /// người gửi, giờ, trạng thái gửi) nhưng thân là lưới ảnh. Mỗi ô trong lưới
+  /// vẫn là một tin nhắn riêng và tự xử lý chạm / menu của nó, nên các callback
+  /// mức bubble (`onReply`, `onForward`, `onLongPressAt`…) không dùng ở đây.
+  final List<AlbumImageCell>? albumCells;
+
+  /// Feature 011 — Sticker đính kèm. Non-null + `contentType=sticker` → bubble
+  /// render `MessageBubbleSticker` (cap 160, không khung). Null khi tin
+  /// sticker mà sticker đã bị admin hard-delete → render fallback placeholder.
+  final Sticker? sticker;
+
+  /// Id tin nhắn — dùng làm khóa cho hiệu ứng xuất hiện của sticker (chỉ nảy
+  /// một lần mỗi tin). Null cho tin không cần hiệu ứng.
+  final String? messageId;
+
+  /// Feature 012 — Contact card snapshot. Non-null + `contentType=contact` →
+  /// bubble render `MessageBubbleContact`.
+  final ContactRef? contact;
+
+  /// Feature Vị trí — snapshot toạ độ. Non-null + `contentType=location` →
+  /// bubble render `MessageBubbleLocation`.
+  final LocationRef? location;
+
+  /// Feature 017 — Lịch sử cuộc gọi. Non-null + `contentType=call` →
+  /// bubble render `MessageBubbleCall`.
+  final CallRef? call;
+
+  /// Feature 017 — chạm bubble call để gọi lại.
+  final VoidCallback? onCallBack;
+
+  /// Feature 017 — Rich link preview cho tin text có URL. Non-null →
+  /// render [LinkPreviewCard] thay vì plain text. Null khi tin không có
+  /// URL hoặc fetcher chưa chạy/lỗi (FE fallback plain text + auto-link).
+  final LinkPreview? linkPreview;
+
+  /// Feature 015 — Lịch nhắc hẹn
+  final Appointment? appointment;
+
+  /// Feature 015 — Mở hộp thoại chi tiết nhắc hẹn (nơi có sửa / huỷ hẹn)
+  final VoidCallback? onViewAppointment;
+
+  /// Khi ChatScreen nhảy tới tin này (kết quả tìm kiếm — feature 018, hoặc
+  /// thanh ghim — feature 025) thì bật cờ trong ~2s: **cả hàng** của tin được
+  /// phủ dải vàng nhạt để mắt bắt được vị trí ngay.
+  final bool isHighlighted;
+
+  /// Feature 012 — User hiện tại (caller). Truyền vào `MessageBubbleContact`
+  /// để defense-in-depth: tap "Mở chat" trên card chính mình → snackbar.
+  final String myUserId;
+
+  /// Feature 012 — Callback khi user tap "Mở chat" trên contact card.
+  /// Parent (chat_screen) push `/chat/<userId>`.
+  final ValueChanged<String>? onOpenChat;
+
+  /// "text" | "image" | "video" | "file" | "sticker" | "contact" — switch
+  /// widget render trong bubble.
+  final String contentType;
+
+  /// Tap vào quote panel → callback parent cuộn về tin gốc (nếu còn trong scope).
+  final void Function(String parentMessageId)? onTapQuote;
+
+  /// Mở context menu — truyền **neo bubble** (rect global + ảnh chụp), KHÔNG
+  /// phải vị trí cursor. Menu neo theo bubble: căn left nếu peer, căn right
+  /// nếu me; trên mobile lớp phủ vẽ lại bubble từ ảnh chụp.
+  final void Function(BubbleAnchor anchor)? onLongPressAt;
+
+  /// Tap bubble — dùng cho selection mode.
+  final VoidCallback? onTap;
+
+  /// Hover-toolbar callbacks (web/desktop). Mobile dùng context menu để
+  /// truy cập cùng action; các callback này có thể null.
+  final VoidCallback? onReply;
+  final VoidCallback? onForward;
+  final ValueChanged<String>? onReactionSelect;
+
+  final VoidCallback? onOpenMedia;
+
+  @override
+  State<MessageBubble> createState() => _MessageBubbleState();
+}
+
+class _MessageBubbleState extends State<MessageBubble> {
+  /// Key đặt trực tiếp lên Container của bubble (cái thẻ ôm sát text) để
+  /// `findRenderObject()` trả về đúng RenderBox của bubble — không lẫn với
+  /// Align/Expanded bao quanh.
+  final GlobalKey _bubbleKey = GlobalKey();
+
+  /// Key của like button — đặt trong overlay khi toolbar shown — dùng để
+  /// neo picker chính xác lên trên nút.
+  final GlobalKey _likeKey = GlobalKey();
+
+  /// Key của phần nội dung (không tính dòng giờ) — nút thả nhanh neo theo đây
+  /// khi tin không có khung bubble (ảnh/video/sticker).
+  final GlobalKey _contentKey = GlobalKey();
+
+  /// Tin không có khung → neo nút thả nhanh vào đáy nội dung thay vì đáy thẻ.
+  /// Gán trong `build`, đọc lại trong overlay builder.
+  bool _anchorLikeToContent = false;
+
+  // ─── Hover state (4 vùng độc lập) ────────────────────────────────────────
+  // Chia ra để cho phép cursor đi qua các khe trống giữa bubble / toolbar /
+  // like / picker mà overlay không vụt biến mất. Toolbar visible khi BẤT KỲ
+  // vùng nào đang hover; picker visible khi cursor trên like hoặc trên picker.
+  bool _onBubble = false;
+  bool _onActions = false;
+  bool _onLike = false;
+  bool _onPicker = false;
+
+  OverlayEntry? _toolbarEntry;
+  OverlayEntry? _pickerEntry;
+
+  /// ScrollPosition của list đang chứa bubble, chỉ giữ khi có overlay đang mở.
+  ScrollPosition? _syncedScrollPosition;
+
+  /// Đã hẹn cập nhật vị trí overlay ở cuối frame — gộp nhiều lần notify của
+  /// một nhịp cuộn thành một lần dựng lại.
+  bool _repositionScheduled = false;
+  Timer? _hideToolbarTimer;
+  Timer? _hidePickerTimer;
+  Timer? _showToolbarTimer;
+
+  static const _hideDelay = Duration(milliseconds: 220);
+
+  /// Trễ trước khi hiện toolbar hover. Chỉ đủ dài để rê chuột lướt qua nhiều
+  /// bubble không làm toolbar nhấp nháy liên tục — dài hơn thì người dùng
+  /// cảm giác giao diện phản hồi chậm.
+  static const _showDelay = Duration(milliseconds: 120);
+
+  /// Khe ngang giữa bubble và hàng 3 nút action.
+  static const double _toolbarGap = 12;
+
+  /// Hàng 3 nút nhấc lên khỏi mép dưới bubble bấy nhiêu pixel. Neo sát đáy
+  /// tuyệt đối trông như nút bị tụt ra khỏi thẻ; nhấc nhẹ để nút nằm ngang
+  /// dòng giờ mà vẫn thuộc về thẻ.
+  static const double _toolbarBottomLift = 10;
+
+  /// Tin không khung (card nhắc hẹn / danh thiếp / vị trí, ảnh, sticker) nhấc
+  /// cao hơn: các thẻ này không có dòng giờ ở đáy để nút bám ngang, lại thường
+  /// cao nên nút đặt sát mép dưới trông như rơi ra khỏi thẻ.
+  static const double _toolbarBottomLiftNoFrame = 26;
+
+  /// Tỉ lệ phần like button **nằm trong** bubble theo chiều dọc. 0.7 = phần lớn
+  /// nút nằm trong bubble, chỉ ló một góc nhỏ xuống dưới — nút dán nửa-nửa ở
+  /// đúng góc bubble trông như bị rơi ra khỏi thẻ.
+  static const double _likeOverlapY = 0.7;
+
+  /// Tương tự theo chiều ngang, tính từ mép phải bubble. Vượt 1.0 nghĩa là nút
+  /// nằm trọn trong bubble và còn thụt vào thêm — ở đây thụt vào ~6px, ngang
+  /// với lề phải của nội dung.
+  static const double _likeOverlapX = 1.25;
+
+  /// Phần cụm reaction tràn xuống **dưới** mép bubble (kiểu Zalo: badge nằm
+  /// vắt qua mép, nửa trong nửa ngoài). Cũng chính là khoảng phải cộng thêm
+  /// vào padding đáy để phần tràn không đè lên tin nhắn kế tiếp.
+  static const double _reactionsOverflow = kReactionsBarHeight / 2;
+
+  /// Khoảng cách từ cụm reaction tới mép phải bubble.
+  static const double _reactionsInset = 6;
+
+  /// Cỡ trái tim trong nút thả nhanh — bằng icon 👍 của nút thả nhanh trong cụm
+  /// reaction, nên hai nút cùng "nặng" như nhau khi đứng ở cùng vị trí.
+  static const double _heartIconSize = 14;
+
+  static const double _avatarSize = 28;
+  static const double _avatarGutter = 8;
+  static const double _maxBubbleWidth = 520;
+  static const double _minBubbleWidth = 72;
+
+  /// Sàn bề rộng cho khung trích dẫn. Trích dẫn bám theo bề rộng nội dung nên
+  /// một câu trả lời cực ngắn ("ok") sẽ ép nó co lại chỉ còn dấu "…".
+  static const double _minQuoteWidth = 160;
+
+  /// Bo góc bubble theo phong cách Zalo: tròn đều 4 góc, không tail.
+  static const double _bubbleRadius = 12;
+
+  /// Cụm ảnh (album) không nhận cảm xúc ở tầng cụm — mỗi ô lưới tự lo phần
+  /// đó — nhưng vẫn cần hàng nút trả lời / chuyển tiếp, nên toolbar không
+  /// phụ thuộc vào [MessageBubble.onReactionSelect].
+  bool get _canShow =>
+      !widget.selectionMode &&
+      widget.status == MessageStatus.sent &&
+      widget.onReply != null;
+
+  bool get _canReact => widget.onReactionSelect != null;
+
+  bool get _toolbarVisible =>
+      _canShow && (_onBubble || _onActions || _onLike || _onPicker);
+
+  bool get _pickerVisible => _canShow && _canReact && (_onLike || _onPicker);
+
+  Rect? _bubbleRect() =>
+      finiteGlobalRectOf(_bubbleKey.currentContext?.findRenderObject());
+
+  /// Vùng để dán nút thả nhanh: đáy **nội dung** với tin không khung (ảnh),
+  /// đáy thẻ với bubble thường. Fallback về rect thẻ nếu chưa layout xong.
+  Rect _likeAnchorRect(Rect bubbleRect) {
+    if (!_anchorLikeToContent) return bubbleRect;
+    return finiteGlobalRectOf(_contentKey.currentContext?.findRenderObject()) ??
+        bubbleRect;
+  }
+
+  /// Rect + ảnh chụp bubble để lớp phủ tương tác vẽ lại bubble nổi trên nền mờ.
+  ///
+  /// `toImageSync` trả ảnh ngay trong frame hiện tại (không await) nên gọi
+  /// được thẳng trong handler long-press mà không nhấp nháy. Ảnh chụp ở
+  /// devicePixelRatio để nét trên màn hình HiDPI.
+  BubbleAnchor? _captureBubbleAnchor({Offset? pointer}) =>
+      captureBubbleAnchor(context, _bubbleKey, pointer: pointer);
+
+  /// Mở menu tin nhắn tại vị trí con trỏ / ngón tay. Dùng chung cho long-press,
+  /// chuột phải trên bubble và chuột phải rơi vào vùng bôi đen chữ.
+  void _openMessageMenuAt(Offset pointer) {
+    final openMenu = widget.onLongPressAt;
+    if (openMenu == null) return;
+    final anchor = _captureBubbleAnchor(pointer: pointer);
+    if (anchor != null) openMenu(anchor);
+  }
+
+  /// Single entry-point cho mọi thay đổi cờ hover — đảm bảo show/hide của
+  /// toolbar & picker luôn synced với state, không bị race giữa các vùng hover.
+  ///
+  /// Hàm này chèn/xoá OverlayEntry nên **chỉ được gọi từ [SafeHoverRegion]**,
+  /// không gắn trực tiếp vào `MouseRegion.onEnter/onExit`: đổi cây widget ngay
+  /// trong pha device-update của `MouseTracker` là đường dẫn tới assertion
+  /// `mouse_tracker.dart:199` (xem tài liệu của [SafeHoverRegion]).
+  void _setHover(VoidCallback mutate) {
+    if (!mounted) return;
+    mutate();
+    _hideToolbarTimer?.cancel();
+    _hidePickerTimer?.cancel();
+    _showToolbarTimer?.cancel(); // Hủy mọi timer cũ tránh trùng lặp
+
+    if (_toolbarVisible) {
+      if (_toolbarEntry != null) {
+        // Nếu đã hiển thị rồi thì cập nhật ngay lập tức (không trễ)
+        _showToolbar();
+      } else {
+        // Trì hoãn ngắn trước khi hiện thanh công cụ khi di chuột vào tin nhắn
+        _showToolbarTimer = Timer(_showDelay, () {
+          if (mounted && _toolbarVisible) {
+            _showToolbar();
+          }
+        });
+      }
+    } else if (_toolbarEntry != null) {
+      _hideToolbarTimer = Timer(_hideDelay, _hideToolbarNow);
+    }
+
+    if (_pickerVisible) {
+      _showPicker();
+    } else if (_pickerEntry != null) {
+      _hidePickerTimer = Timer(_hideDelay, _hidePickerNow);
+    }
+  }
+
+  void _showToolbar() {
+    if (!mounted || !_canShow) return;
+    if (_toolbarEntry != null) {
+      _toolbarEntry!.markNeedsBuild();
+      return;
+    }
+    // maybeOf: `Overlay.of` NÉM khi không tìm thấy overlay. Đây là code chạy từ
+    // callback hover, mà một ngoại lệ trên đường đó làm chết toàn bộ xử lý
+    // chuột (xem [SafeHoverRegion]) — thà không hiện toolbar còn hơn.
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null || overlay.context.findRenderObject() == null) return;
+
+    _toolbarEntry = OverlayEntry(
+      builder: (ctx) {
+        // Đo lại overlay + bubble ở **mỗi** lần build: list cuộn thì bubble
+        // trôi, toạ độ chốt lúc insert sẽ để overlay đứng lại giữa màn hình.
+        final overlayRect = finiteGlobalRectOf(
+          overlay.context.findRenderObject(),
+        );
+        final rect = _bubbleRect();
+        if (overlayRect == null || rect == null) return const SizedBox.shrink();
+        final overlayOrigin = overlayRect.topLeft;
+        final overlaySize = overlayRect.size;
+        final local = rect.shift(-overlayOrigin);
+        // Hàng 3 nút bám thẻ (neo mép dưới), riêng nút thả nhanh bám nội dung
+        // để dán được lên góc ảnh.
+        final likeLocal = _likeAnchorRect(rect).shift(-overlayOrigin);
+        final isMe = widget.isMe;
+
+        // Neo hàng nút vào đáy bubble: mắt luôn tìm nút ở ngang dòng giờ,
+        // không phải rà theo chiều cao thẻ — tin dài mấy chục dòng thì canh
+        // giữa đẩy nút lên tận đâu.
+        final bottomLift = _anchorLikeToContent
+            ? _toolbarBottomLiftNoFrame
+            : _toolbarBottomLift;
+        final actionTop = local.bottom - HoverActionRow.height - bottomLift;
+        final likeTop = likeLocal.bottom - HoverLikeButton.size * _likeOverlapY;
+        final likeInset = HoverLikeButton.size * _likeOverlapX;
+
+        return SizedBox.expand(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // ── Hàng 3 nút action ──
+              // Nhường chỗ khi picker đang mở: picker neo trên nút 👍 ở mép
+              // dưới bubble và rộng ~232px, nên với bubble một dòng nó phủ
+              // đúng dải giữa thẻ — chỗ hàng nút này đứng — thành hai cụm
+              // icon lồng vào nhau. Bám `_pickerEntry` chứ không phải
+              // `_pickerVisible` để lúc cursor rời nút 👍 sang picker (cờ
+              // hover tắt/bật lệch nhau một frame) hàng nút không loé lên.
+              if (_pickerEntry == null)
+                Positioned(
+                  left: isMe ? null : local.right + _toolbarGap,
+                  right: isMe
+                      ? overlaySize.width - local.left + _toolbarGap
+                      : null,
+                  top: actionTop,
+                  child: SafeHoverRegion(
+                    onHoverChanged: (hovered) =>
+                        _setHover(() => _onActions = hovered),
+                    child: HoverActionRow(
+                      onReply: () {
+                        _dismissAll();
+                        widget.onReply?.call();
+                      },
+                      onForward: widget.onForward == null
+                          ? null
+                          : () {
+                              _dismissAll();
+                              widget.onForward!.call();
+                            },
+                      onMore: () {
+                        _dismissAll();
+                        final anchor = _captureBubbleAnchor();
+                        if (anchor != null) widget.onLongPressAt?.call(anchor);
+                      },
+                    ),
+                  ),
+                ),
+              // ── Like dán góc dưới-phải bubble ──
+              // Luôn ở mép PHẢI, kể cả tin của mình: đó cũng là chỗ cụm
+              // reaction xuất hiện sau khi thả, nên nút không "nhảy" từ trái
+              // sang phải khi tin có reaction đầu tiên.
+              // Tin đã có reaction thì nút 👍 thường trực trong cụm reaction
+              // đã đảm nhiệm vai trò này — render thêm ở đây sẽ chồng lên nó.
+              if (widget.reactionEmojis.isEmpty && _canReact)
+                Positioned(
+                  left: likeLocal.right - likeInset,
+                  top: likeTop,
+                  child: SafeHoverRegion(
+                    onHoverChanged: (hovered) =>
+                        _setHover(() => _onLike = hovered),
+                    child: KeyedSubtree(
+                      key: _likeKey,
+                      child: HoverLikeButton(
+                        onTap: () {
+                          _dismissAll();
+                          widget.onReactionSelect?.call('👍');
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    overlay.insert(_toolbarEntry!);
+    _attachScrollSync();
+  }
+
+  void _showPicker() {
+    if (!mounted || !_canShow) return;
+    if (_pickerEntry != null) {
+      _pickerEntry!.markNeedsBuild();
+      return;
+    }
+    // Picker neo theo like button — like nằm trong toolbar overlay nên có
+    // thể vừa được insert chưa kịp layout. Defer 1 frame để chắc chắn
+    // `_likeKey.currentContext` có RenderBox với size.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_pickerVisible || _pickerEntry != null) return;
+      _insertPickerEntry();
+    });
+  }
+
+  /// Chỗ đặt picker, tính từ nút 👍 đang hiện. Null khi nút chưa layout xong
+  /// hoặc overlay biến mất — caller bỏ qua frame đó.
+  ({double left, double bottom, double maxWidth})? _pickerGeometry(
+    OverlayState overlay,
+  ) {
+    final overlayRect = finiteGlobalRectOf(overlay.context.findRenderObject());
+    final likeRect = finiteGlobalRectOf(
+      _likeKey.currentContext?.findRenderObject(),
+    );
+    if (overlayRect == null || likeRect == null) return null;
+
+    final likeLocal = likeRect.shift(-overlayRect.topLeft);
+    final overlaySize = overlayRect.size;
+
+    // 6 emoji × 36 + padding ≈ 232. Picker tự intrinsic, hằng số này chỉ
+    // dùng để clamp vị trí khi like sát mép viewport.
+    const pickerWidthEstimate = 232.0;
+    const edgePad = 8.0;
+    const pickerGap = 8.0;
+
+    final rawLeft = widget.isMe
+        ? likeLocal.right - pickerWidthEstimate
+        : likeLocal.left;
+    final maxLeft = overlaySize.width - pickerWidthEstimate - edgePad;
+    return (
+      left: rawLeft.clamp(edgePad, maxLeft < edgePad ? edgePad : maxLeft),
+      // Anchor mép dưới picker cách top của like 1 khe nhỏ — dùng `bottom` để
+      // Flutter tự tính chiều cao theo intrinsic picker, không phụ thuộc hằng
+      // số tiềm tàng sai khi đổi font scale.
+      bottom: overlaySize.height - likeLocal.top + pickerGap,
+      maxWidth: overlaySize.width - 2 * edgePad,
+    );
+  }
+
+  void _insertPickerEntry() {
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null || _pickerGeometry(overlay) == null) return;
+
+    _pickerEntry = OverlayEntry(
+      builder: (ctx) {
+        // Tính lại mỗi build — nút 👍 trôi theo bubble khi list cuộn.
+        final geometry = _pickerGeometry(overlay);
+        if (geometry == null) return const SizedBox.shrink();
+        return Positioned(
+          left: geometry.left,
+          bottom: geometry.bottom,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: geometry.maxWidth),
+            child: SafeHoverRegion(
+              onHoverChanged: (hovered) => _setHover(() => _onPicker = hovered),
+              child: ReactionPicker(
+                selectedEmoji: widget.mySelectedEmoji,
+                onSelect: (emoji) {
+                  _dismissAll();
+                  widget.onReactionSelect?.call(emoji);
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    overlay.insert(_pickerEntry!);
+    // Toolbar phải vẽ lại để giấu hàng 3 nút — nó không tự biết picker vừa mở.
+    _toolbarEntry?.markNeedsBuild();
+  }
+
+  /// Bám vị trí cuộn của list đang chứa bubble: mỗi nhịp cuộn, overlay phải vẽ
+  /// lại để đi theo thẻ. Thiếu bước này thì hàng 3 nút và nút 👍 đứng nguyên
+  /// toạ độ cũ trong lúc tin nhắn trôi qua — nút dính sang tin khác.
+  void _attachScrollSync() {
+    final position = Scrollable.maybeOf(context)?.position;
+    if (identical(position, _syncedScrollPosition)) return;
+    _detachScrollSync();
+    position?.addListener(_repositionOverlays);
+    _syncedScrollPosition = position;
+  }
+
+  void _detachScrollSync() {
+    _syncedScrollPosition?.removeListener(_repositionOverlays);
+    _syncedScrollPosition = null;
+  }
+
+  void _repositionOverlays() {
+    if (_toolbarEntry == null && _pickerEntry == null) return;
+    if (_repositionScheduled) return;
+    _repositionScheduled = true;
+    // Phải đợi hết frame rồi mới đánh dấu dựng lại: builder đọc toạ độ bubble
+    // qua `localToGlobal`, mà trong pha build của frame đang chạy render object
+    // vẫn giữ vị trí CŨ (layout chưa tới lượt). Đo sau layout thì overlay bám
+    // đúng chỗ — trong lúc cuộn nó chậm một nhịp, dừng tay là khớp.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _repositionScheduled = false;
+      _toolbarEntry?.markNeedsBuild();
+      _pickerEntry?.markNeedsBuild();
+    });
+    // Frame kế tiếp không tự đến khi cuộn bằng con lăn (mỗi nấc là một frame
+    // rời rạc) — yêu cầu tường minh, nếu không markNeedsBuild nằm chờ vô hạn.
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
+  void _hideToolbarNow() {
+    _toolbarEntry?.remove();
+    _toolbarEntry = null;
+    if (_pickerEntry == null) _detachScrollSync();
+  }
+
+  void _hidePickerNow() {
+    _pickerEntry?.remove();
+    _pickerEntry = null;
+    // Picker đóng → hàng 3 nút được trả lại chỗ.
+    _toolbarEntry?.markNeedsBuild();
+    if (_toolbarEntry == null) _detachScrollSync();
+  }
+
+  /// Dùng khi user vừa chọn 1 action / emoji — ẩn ngay tất cả, không chờ
+  /// timer, để UX phản hồi tức thì.
+  void _dismissAll() {
+    _showToolbarTimer?.cancel();
+    _hideToolbarTimer?.cancel();
+    _hidePickerTimer?.cancel();
+    _onBubble = false;
+    _onActions = false;
+    _onLike = false;
+    _onPicker = false;
+    _hidePickerNow();
+    _hideToolbarNow();
+  }
+
+  @override
+  void didUpdateWidget(covariant MessageBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_canShow) {
+      _dismissAll();
+      return;
+    }
+    if (oldWidget.mySelectedEmoji != widget.mySelectedEmoji) {
+      _pickerEntry?.markNeedsBuild();
+    }
+  }
+
+  @override
+  void dispose() {
+    _showToolbarTimer?.cancel();
+    _hideToolbarTimer?.cancel();
+    _hidePickerTimer?.cancel();
+    _detachScrollSync();
+    _pickerEntry?.remove();
+    _toolbarEntry?.remove();
+    _pickerEntry = null;
+    _toolbarEntry = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Feature 005/007 — Tin chỉ chứa emoji (1 hoặc nhiều, KHÔNG có chữ/số)
+    // → render to + bỏ khung bubble, giống Zalo. Detect "emoji-only" qua
+    // regex Unicode: text trim không chứa Letter/Number → coi như không có
+    // chữ/số tiếng nào. Loại trừ recall/reply/forward — các trạng thái này
+    // cần khung bubble để hiện label/quote/placeholder.
+    final trimmed = widget.text.trim();
+    // Feature 008/009 — Tin có attachment. Ảnh/video render preview lớn → bỏ
+    // khung bubble; file generic vẫn nằm trong bubble (card có icon + size).
+    final hasAttachment = widget.attachment != null && !widget.isRecalled;
+    // Ảnh/tệp kèm lời nhắn (caption). Có caption thì ảnh/video phải nằm TRONG
+    // khung bubble — chữ trần dán dưới ảnh không có nền trông như rơi ra ngoài
+    // tin.
+    final hasCaption = hasAttachment && trimmed.isNotEmpty;
+    final isMediaAttachment =
+        hasAttachment &&
+        !hasCaption &&
+        (widget.contentType == 'image' || widget.contentType == 'video');
+    // Album ảnh: lưới tự bo góc nên cũng thuộc nhóm "không khung" như ảnh đơn.
+    final isAlbum = widget.albumCells?.isNotEmpty ?? false;
+    // Feature 011 — Tin sticker: render `MessageBubbleSticker` (cap 120), không
+    // khung bubble. Áp dụng cả khi sticker đã bị hard-delete (placeholder
+    // vẫn ko cần khung — UX đồng nhất).
+    final isStickerMessage =
+        widget.contentType == 'sticker' && !widget.isRecalled;
+    final isAppointmentMessage =
+        widget.contentType == 'appointment' && !widget.isRecalled;
+    final isContactCard =
+        widget.contact != null &&
+        widget.contentType == 'contact' &&
+        !widget.isRecalled;
+    final isLocationCard =
+        widget.location != null &&
+        widget.contentType == 'location' &&
+        !widget.isRecalled;
+    final isEmojiOnly =
+        !hasAttachment &&
+        !isStickerMessage &&
+        !isAppointmentMessage &&
+        !widget.isRecalled &&
+        widget.replyTo == null &&
+        !widget.isForwarded &&
+        trimmed.isNotEmpty &&
+        !RegExp(r'\p{L}|\p{N}', unicode: true).hasMatch(trimmed);
+    // Single emoji thuộc preset 6 emoji → render bằng Fluent UI Emoji 3D image
+    // (đẹp nhất). Các emoji khác (vd 🐢) hoặc chuỗi nhiều emoji → render Text
+    // to với fontFamilyFallback emoji color.
+    final useFluentImage = isEmojiOnly && kReactionEmojis.contains(trimmed);
+    // Cosmetic: emoji-only, media attachment (ảnh/video), sticker đều bỏ khung.
+    final noBubble =
+        isEmojiOnly ||
+        isMediaAttachment ||
+        isAlbum ||
+        isStickerMessage ||
+        isAppointmentMessage ||
+        isContactCard ||
+        isLocationCard;
+
+    // Nhắc hẹn là sự kiện chung của cuộc trò chuyện (ai cũng thấy cùng một
+    // lịch hẹn) nên đặt giữa khung chat thay vì dán về phía người gửi — bỏ
+    // luôn avatar để thẻ nằm đúng tâm.
+    final isCenterAligned = isAppointmentMessage;
+
+    final isSending = widget.status == MessageStatus.sending;
+    final isFailed = widget.status == MessageStatus.failed;
+
+    // Kiểu Zalo: nhiều tin liên tiếp cùng người gửi chỉ hiện giờ ở tin **cuối
+    // cụm** — các tin trước đó bỏ giờ để cụm gọn, đỡ nhiễu.
+    final showTimestamp = widget.isClusterTail;
+    // Icon ghim / đánh dấu là trạng thái riêng của từng tin nên vẫn hiện dù
+    // tin đó không phải cuối cụm.
+    final showMetaRow = showTimestamp || widget.isPinned || widget.isBookmarked;
+
+    // Tên người gửi (ROOM, non-self, đầu cụm) nằm **trong** khung bubble cùng
+    // nội dung + giờ. Tin không có khung (ảnh/sticker/emoji) vẫn phải đặt tên
+    // bên ngoài vì không có gì để ôm.
+    final showSenderNameInside =
+        !noBubble &&
+        !widget.isMe &&
+        widget.isClusterHead &&
+        (widget.senderHeaderName?.isNotEmpty ?? false);
+
+    // Cụm reaction dán ở mép dưới-phải bubble. Nút 👍 thả nhanh ẩn khi đang
+    // chọn nhiều tin: lúc đó badge chỉ còn vai trò hiển thị.
+    final hasReactions = widget.reactionEmojis.isNotEmpty;
+    final canQuickLike =
+        !widget.selectionMode && widget.onReactionSelect != null;
+    _anchorLikeToContent = noBubble;
+
+    /// Cụm reaction kiểu Zalo: badge emoji + nút 👍 thả nhanh. Dán vào mép
+    /// dưới-phải bubble, hoặc lên chính góc ảnh với tin không có khung.
+    /// Chỉ gọi ở đúng MỘT nhánh — hai bản sao sẽ trùng `_likeKey`.
+    Widget buildReactionsBar() => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ReactionsBadge(
+          emojis: widget.reactionEmojis,
+          totalCount: widget.reactionCount,
+          users: widget.reactionUsers,
+          // Đang chọn nhiều tin thì mọi thao tác trên bubble đều là chọn/bỏ
+          // chọn — mở danh sách lúc đó sẽ chặn mất thao tác đó.
+          onTap: widget.selectionMode
+              ? (widget.onTap ?? () {})
+              : () => showReactionUsers(context, widget.reactionUsers),
+        ),
+        if (canQuickLike) ...[
+          const SizedBox(width: 4),
+          // Vùng hover + _likeKey để picker 6 emoji trên desktop neo được vào
+          // đúng nút này (xem _insertPickerEntry).
+          SafeHoverRegion(
+            onHoverChanged: (hovered) => _setHover(() => _onLike = hovered),
+            child: KeyedSubtree(
+              key: _likeKey,
+              child: ReactionQuickLikeButton(
+                selectedEmoji: widget.mySelectedEmoji,
+                onTap: () {
+                  _dismissAll();
+                  // Đang thả emoji nào thì chạm lại chính nó → toggle ở tầng
+                  // state hiểu là gỡ. Chưa thả gì → thả nhanh 👍.
+                  widget.onReactionSelect!(widget.mySelectedEmoji ?? '👍');
+                },
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    // Bubble phải rộng tối thiểu bằng cụm reaction, nếu không tin ngắn ("ok")
+    // sẽ khiến cụm rộng hơn thẻ và bị Stack cắt mất phần bên trái.
+    final reactionsMinWidth = !hasReactions
+        ? 0.0
+        : reactionsClusterWidth(
+                distinctEmojiCount: widget.reactionEmojis.length,
+                withQuickLike: canQuickLike,
+              ) +
+              _reactionsInset;
+
+    // RepaintBoundary bọc bubble để `toImageSync` chụp được đúng thẻ bubble
+    // khi mở lớp phủ tương tác. Key đặt trên boundary (không phải Container)
+    // vì `_captureBubbleAnchor` cần render object là RenderRepaintBoundary;
+    // boundary có cùng size/vị trí với child nên `_bubbleRect` không đổi.
+    final rawBubble = RepaintBoundary(
+      key: _bubbleKey,
+      child: Container(
+        constraints: BoxConstraints(
+          // Min-width chỉ để nội dung ngắn không hẹp hơn dòng giờ; tin không
+          // hiện giờ được phép ôm sát chữ. Tin có reaction phải rộng ít nhất
+          // bằng cụm reaction dán ở đáy.
+          minWidth: noBubble
+              ? reactionsMinWidth
+              : (showTimestamp ? _minBubbleWidth : 0.0).clamp(
+                  reactionsMinWidth,
+                  double.infinity,
+                ),
+          maxWidth: _maxBubbleWidth,
+        ),
+        // Giờ được coi là một dòng nội dung nên padding đáy bằng padding đỉnh
+        // — không rút ngắn riêng cho dòng giờ như trước.
+        padding: noBubble
+            ? const EdgeInsets.fromLTRB(4, 2, 4, 4)
+            : const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: BoxDecoration(
+          color: noBubble
+              ? Colors.transparent
+              : (widget.isMe ? AppColors.bubbleMe : AppColors.bubblePeer),
+          // Zalo bo tròn đều 4 góc, không có đuôi (tail).
+          borderRadius: BorderRadius.circular(noBubble ? 6 : _bubbleRadius),
+          border: widget.isSelected
+              ? Border.all(color: AppColors.brandBlue, width: 2)
+              : widget.isPinned
+              ? Border.all(color: AppColors.brandBlue.withValues(alpha: 0.4))
+              : noBubble
+              ? null
+              // Zalo dùng viền mảnh thay cho shadow để tách bubble khỏi nền.
+              : Border.all(
+                  color: widget.isMe
+                      ? AppColors.bubbleMeBorder
+                      : widget.isRoom
+                      ? AppColors.bubbleRoomPeerBorder
+                      : AppColors.bubblePeerBorder,
+                ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Nội dung chính tách riêng khỏi dòng giờ: cụm reaction và nút thả
+            // nhanh neo theo **đáy nội dung**. Tin ảnh không có khung nên nếu
+            // neo theo đáy container, cụm rơi xuống dưới dòng giờ và trông như
+            // rời hẳn khỏi ảnh thay vì dán lên góc ảnh.
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Padding(
+                  // Chừa chỗ cho nửa dưới của cụm reaction vắt ra khỏi mép
+                  // ảnh — giống cách bubble text chừa ở Stack ngoài. Phần vắt
+                  // phải nằm trong bounds của Stack, nếu không nửa dưới nút 👍
+                  // mất hit test.
+                  padding: EdgeInsets.only(
+                    bottom: noBubble && hasReactions ? _reactionsOverflow : 0,
+                  ),
+                  child: KeyedSubtree(
+                    key: _contentKey,
+                    // Kiểu Zalo: khung trích dẫn rộng đúng bằng nội dung tin —
+                    // xem [BubbleContentColumn]. Sàn tối thiểu chỉ cần khi tin
+                    // có trích dẫn.
+                    child: BubbleContentColumn(
+                      minStretchWidth: widget.replyTo == null
+                          ? 0
+                          : _minQuoteWidth,
+                      children: [
+                        // ROOM — tên người gửi là dòng đầu trong khung, gói chung với
+                        // nội dung và giờ (kiểu Zalo nhóm).
+                        if (showSenderNameInside) ...[
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  widget.senderHeaderName!,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textSecondary,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ),
+                              if (widget.senderRoleLabel != null) ...[
+                                const SizedBox(width: 6),
+                                _SenderRoleBadge(
+                                  label: widget.senderRoleLabel!,
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                        ],
+                        // Feature 003 — Forward label (nếu có, và tin chưa recall).
+                        if (widget.isForwarded && !widget.isRecalled) ...[
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(
+                                Icons.shortcut,
+                                size: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                              SizedBox(width: 2),
+                              Text(
+                                'Đã chuyển tiếp',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontStyle: FontStyle.italic,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        // Feature 003 — Reply quote panel (nếu có, và tin chưa recall).
+                        if (widget.replyTo != null && !widget.isRecalled) ...[
+                          StretchToContentWidth(
+                            child: _ReplyQuotePanel(
+                              ref: widget.replyTo!,
+                              mentionNames: widget.mentionNames,
+                              onTap: widget.onTapQuote,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
+                        // Body: placeholder khi recalled, text/attachment/emoji khi không.
+                        if (widget.isRecalled)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: const [
+                              Icon(
+                                Icons.undo,
+                                size: 14,
+                                color: AppColors.textSecondary,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Tin nhắn đã thu hồi',
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontStyle: FontStyle.italic,
+                                  color: AppColors.textSecondary,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          )
+                        else if (isAlbum)
+                          // Nhiều ảnh gửi liền nhau → một khối lưới thay vì
+                          // từng bong bóng rời (kiểu Zalo).
+                          MessageAlbumGrid(cells: widget.albumCells!)
+                        else if (isStickerMessage)
+                          // Feature 011 — Sticker bubble không khung. `sticker` có thể null
+                          // nếu admin hard-delete → render fallback placeholder.
+                          MessageBubbleSticker(
+                            sticker: widget.sticker,
+                            animationKey: widget.messageId,
+                          )
+                        else if (hasAttachment && widget.contentType == 'image')
+                          // Feature 008 — Bubble image inline. Tap → MediaViewer fullscreen.
+                          // `onOpenMedia` (nếu có) cho phép parent mở viewer ở chế độ
+                          // gallery (swipe giữa nhiều ảnh trong cuộc trò chuyện).
+                          MessageBubbleImage(
+                            attachment: widget.attachment!,
+                            heroTag: 'img_${widget.attachment!.url}',
+                            onTap: widget.onOpenMedia,
+                          )
+                        else if (widget.contact != null &&
+                            widget.contentType == 'contact')
+                          // Feature 012 — Bubble contact card. Tap "Mở chat" → callback parent.
+                          MessageBubbleContact(
+                            contact: widget.contact!,
+                            isMine: widget.isMe,
+                            myUserId: widget.myUserId,
+                            onOpenChat: widget.onOpenChat,
+                          )
+                        else if (widget.appointment != null &&
+                            widget.contentType == 'appointment')
+                          // Feature 015 — Bubble nhắc hẹn card.
+                          MessageBubbleAppointment(
+                            appointment: widget.appointment!,
+                            onViewDetail: widget.onViewAppointment,
+                          )
+                        else if (widget.location != null &&
+                            widget.contentType == 'location')
+                          // Feature Vị trí — bubble location card, chạm mở Maps ngoài.
+                          MessageBubbleLocation(location: widget.location!)
+                        else if (widget.call != null &&
+                            widget.contentType == 'call')
+                          // Feature 017 — bubble lịch sử cuộc gọi, chạm để gọi lại.
+                          MessageBubbleCall(
+                            call: widget.call!,
+                            text: widget.text,
+                            isMine: widget.isMe,
+                            onCallBack: widget.onCallBack,
+                          )
+                        else if (hasAttachment && widget.contentType == 'file')
+                          // Feature 009/019 — Bubble file card. Tap: PDF → xem nhanh in-app
+                          // (DocumentViewer); định dạng khác → tải về / mở app ngoài.
+                          MessageBubbleFile(
+                            attachment: widget.attachment!,
+                            isMine: widget.isMe,
+                          )
+                        else if (hasAttachment && widget.contentType == 'audio')
+                          // Feature — Trình phát tin nhắn thoại.
+                          MessageBubbleAudio(
+                            attachment: widget.attachment!,
+                            isMine: widget.isMe,
+                          )
+                        else if (hasAttachment && widget.contentType == 'video')
+                          // Feature 008 — Poster = khung hình đầu của video + nút play.
+                          // Tap → mở VideoViewer fullscreen hoặc Gallery.
+                          MessageBubbleVideo(
+                            attachment: widget.attachment!,
+                            onOpen: widget.onOpenMedia,
+                          )
+                        else if (widget.linkPreview != null &&
+                            widget.contentType == 'text' &&
+                            !widget.isRecalled)
+                          // Feature 017 — Tin text có URL + đã fetch OG metadata thành công.
+                          // Render rich card thay vì plain text. Khi fetcher chưa chạy
+                          // (linkPreview=null) → rơi xuống nhánh plain text với auto-link.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 280),
+                            child: LinkPreviewCard(
+                              preview: widget.linkPreview!,
+                              isMe: widget.isMe,
+                            ),
+                          )
+                        else if (useFluentImage)
+                          // Single emoji preset → Fluent UI Emoji 3D (đẹp nhất).
+                          EmojiImage(emoji: trimmed, size: 52)
+                        else if (isEmojiOnly)
+                          // Chuỗi nhiều emoji hoặc emoji ngoài preset → Text to với
+                          // fontFamilyFallback emoji color (Apple/Segoe/Noto) để tránh
+                          // fallback Material outline trên Flutter Web CanvasKit.
+                          Text(
+                            trimmed,
+                            style: const TextStyle(
+                              fontSize: 36,
+                              height: 1.2,
+                              fontFamilyFallback: [
+                                'Apple Color Emoji',
+                                'Segoe UI Emoji',
+                                'Noto Color Emoji',
+                                'Twemoji Mozilla',
+                              ],
+                            ),
+                          )
+                        else
+                          // Feature 006 — Inline markdown: *bold*, _italic_, ~strike~,
+                          // `code`, auto-link. Parser pure trả List<InlineSpan>.
+                          SelectableMessageText(
+                            onSecondaryTapAt: widget.onLongPressAt == null
+                                ? null
+                                : _openMessageMenuAt,
+                            child: Text.rich(
+                              TextSpan(
+                                children: parseInlineMarkdown(
+                                  widget.text,
+                                  base: const TextStyle(
+                                    fontSize: 14.5,
+                                    color: AppColors.textPrimary,
+                                    height: 1.35,
+                                  ),
+                                  mentionNames: widget.mentionNames,
+                                ),
+                              ),
+                            ),
+                          ),
+                        // Caption của tin đính kèm: nằm ngay dưới ảnh/video/thẻ
+                        // tệp, trong cùng khung bubble (xem [hasCaption]).
+                        if (hasCaption) ...[
+                          const SizedBox(height: 6),
+                          SelectableMessageText(
+                            onSecondaryTapAt: widget.onLongPressAt == null
+                                ? null
+                                : _openMessageMenuAt,
+                            child: Text.rich(
+                              key: const ValueKey('attachment_caption'),
+                              TextSpan(
+                                children: parseInlineMarkdown(
+                                  widget.text,
+                                  base: const TextStyle(
+                                    fontSize: 14.5,
+                                    color: AppColors.textPrimary,
+                                    height: 1.35,
+                                  ),
+                                  mentionNames: widget.mentionNames,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                // Tin không khung (ảnh/video/sticker): cụm vắt qua mép dưới
+                // của chính ảnh — neo theo đáy thẻ sẽ rơi xuống dưới dòng giờ,
+                // nhìn như một cục rời khỏi ảnh; nằm hẳn trong ảnh lại che mất
+                // nội dung và khác hẳn vị trí nút 👍 lúc chưa thả.
+                if (noBubble && hasReactions)
+                  Positioned(
+                    right: _reactionsInset,
+                    bottom: 0,
+                    child: buildReactionsBar(),
+                  ),
+              ],
+            ),
+            if (showMetaRow) ...[
+              const SizedBox(height: 6),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.isPinned) ...[
+                    const Icon(
+                      Icons.push_pin,
+                      size: 11,
+                      color: AppColors.brandBlue,
+                    ),
+                    const SizedBox(width: 2),
+                  ],
+                  if (widget.isBookmarked) ...[
+                    const Icon(Icons.star, size: 11, color: Color(0xFFF5B100)),
+                    const SizedBox(width: 2),
+                  ],
+                  if (showTimestamp)
+                    Text(
+                      _formatHHmm(widget.timestamp),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                        height: 1.0,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    final bubble = isSending
+        ? Opacity(opacity: 0.6, child: rawBubble)
+        : rawBubble;
+
+    Widget? buildReadReceipt() {
+      if (widget.status == MessageStatus.sending) {
+        return const Padding(
+          padding: EdgeInsets.only(top: 3, right: 4),
+          child: Text(
+            'Đang gửi...',
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        );
+      }
+
+      if (widget.status == MessageStatus.failed) {
+        return const Padding(
+          padding: EdgeInsets.only(top: 3, right: 4),
+          child: Text(
+            'Gửi lỗi',
+            style: TextStyle(
+              fontSize: 11,
+              color: Colors.red,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        );
+      }
+
+      if (widget.isMe && widget.isLastFromMe && widget.readers.isEmpty) {
+        return const Padding(
+          padding: EdgeInsets.only(top: 3, right: 4),
+          child: Text(
+            'Đã gửi',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+        );
+      }
+
+      if (widget.readers.isEmpty) return null;
+
+      final maxAvatars = 3;
+      final displayReaders = widget.readers.take(maxAvatars).toList();
+      final extraCount = widget.readers.length - maxAvatars;
+
+      return Padding(
+        padding: const EdgeInsets.only(top: 4, right: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!widget.isMe) const SizedBox(width: 4),
+            SizedBox(
+              height: 16,
+              width: (displayReaders.length - 1) * 10.0 + 14.0,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (int i = 0; i < displayReaders.length; i++)
+                    Positioned(
+                      left: i * 10.0,
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1),
+                        ),
+                        child: ClipOval(
+                          child: AvatarWithPresence(
+                            displayName: displayReaders[i].displayName,
+                            seed: displayReaders[i].userId,
+                            avatar: displayReaders[i].avatar,
+                            size: 14,
+                            isOnline: false,
+                            isVerified: false,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (extraCount > 0) ...[
+              const SizedBox(width: 4),
+              Text(
+                '+$extraCount',
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    final readReceipt = buildReadReceipt();
+
+    // Tin có khung: cụm dán vào mép dưới thẻ (dựng ở Stack phía dưới). Tin
+    // không khung: cụm đã nằm sẵn trên ảnh, không dựng lại ở đây. Tin chưa ai
+    // thả giữ bubble sạch.
+    final reactionsBar = (noBubble || !hasReactions)
+        ? null
+        : buildReactionsBar();
+
+    final isMobileLayout = !isWideLayout(context);
+    final isAttachment =
+        widget.contentType != 'text' || widget.linkPreview != null;
+    final showHeartButton =
+        isMobileLayout &&
+        !widget.isRecalled &&
+        widget.contentType != 'system' &&
+        widget.reactionEmojis.isEmpty &&
+        // Cụm ảnh không nhận cảm xúc ở tầng cụm: nút ❤️ ở đây sẽ không biết
+        // nhắm vào ảnh nào.
+        _canReact &&
+        isAttachment;
+
+    Widget bubbleWidget = bubble;
+    if (isFailed) {
+      bubbleWidget = Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onTap: widget.onRetry,
+            child: const MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Tooltip(
+                message: 'Gửi lỗi. Nhấn để gửi lại.',
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(Icons.error, color: Colors.red, size: 20),
+                ),
+              ),
+            ),
+          ),
+          Flexible(child: bubble),
+        ],
+      );
+    } else if (showHeartButton) {
+      bubbleWidget = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          bubble,
+          Positioned(
+            bottom: -6,
+            right: -2,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () {
+                  if (widget.onReactionSelect != null) {
+                    widget.onReactionSelect!('❤️');
+                  }
+                },
+                child: Container(
+                  width: kReactionsBarHeight,
+                  height: kReactionsBarHeight,
+                  decoration: const BoxDecoration(
+                    color: AppColors.paneBg,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0x26000000),
+                        blurRadius: 3,
+                        offset: Offset(0, 1),
+                      ),
+                    ],
+                    border: Border.fromBorderSide(
+                      BorderSide(color: AppColors.divider, width: 1),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  // Nét viền đơn sắc, KHÔNG tô đỏ: nút này là "mời thả tim", chưa
+                  // phải biểu cảm đã thả. Tô màu sẽ đọc nhầm thành mình đã thả
+                  // rồi. Cùng ngôn ngữ với nút 👍 nét viền trong cụm reaction —
+                  // khi thả xong, tim mới hiện màu trong badge.
+                  child: const Icon(
+                    Icons.favorite_border_rounded,
+                    size: _heartIconSize,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (reactionsBar != null) {
+      // Chừa chỗ cho phần tràn bằng padding **bên trong** Stack thay vì đẩy
+      // cụm ra ngoài bằng offset âm: con nằm ngoài bounds của Stack không
+      // nhận được hit test, nút 👍 sẽ mất nửa dưới không bấm được.
+      //
+      // `Clip.none` là lưới an toàn cho trường hợp min-width ước lượng vẫn hụt
+      // (số lượt 3 chữ số, font scale lớn): thà cụm thò ra ngoài mép còn hơn
+      // bị cắt cụt mất emoji.
+      bubbleWidget = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: _reactionsOverflow),
+            child: bubbleWidget,
+          ),
+          Positioned(right: _reactionsInset, bottom: 0, child: reactionsBar),
+        ],
+      );
+    }
+
+    final bubbleStack = Column(
+      crossAxisAlignment: isCenterAligned
+          ? CrossAxisAlignment.center
+          : widget.isMe
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [bubbleWidget, ?readReceipt],
+    );
+
+    // Gesture wrapper: long-press / secondary-tap → trả về rect global của
+    // bubble Container (thẻ thực sự, không phải vùng Align bao quanh).
+    final gesturable = MouseRegion(
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : MouseCursor.defer,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        // Truyền kèm vị trí ngón tay / con trỏ: menu desktop đặt một góc của
+        // mình ngay tại đó thay vì neo theo bubble.
+        onLongPressStart: widget.onLongPressAt == null
+            ? null
+            : (details) => _openMessageMenuAt(details.globalPosition),
+        onSecondaryTapDown: widget.onLongPressAt == null
+            ? null
+            : (details) => _openMessageMenuAt(details.globalPosition),
+        child: bubbleStack,
+      ),
+    );
+
+    final showShareButton =
+        isMobileLayout &&
+        !widget.selectionMode &&
+        !widget.isRecalled &&
+        widget.contentType != 'system' &&
+        // Lịch sử cuộc gọi là dấu vết của một sự kiện đã xảy ra giữa hai người,
+        // không phải nội dung để gửi cho người khác — nút chia sẻ ở đây chỉ làm
+        // rối hàng tin.
+        widget.contentType != 'call' &&
+        isAttachment &&
+        widget.onForward != null;
+
+    Widget mainBubbleContent = gesturable;
+    if (showShareButton) {
+      mainBubbleContent = Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (widget.isMe) ...[
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: widget.onForward,
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: const Color(0xFFEBECF0),
+                      width: 1,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: const ShareArrowIcon(
+                    size: 16,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Flexible(child: gesturable),
+          if (!widget.isMe) ...[
+            const SizedBox(width: 8),
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: widget.onForward,
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: const Color(0xFFEBECF0),
+                      width: 1,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: const ShareArrowIcon(
+                    size: 16,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    // Dải highlight phủ trọn hàng (avatar + bubble + read receipt), không chỉ
+    // riêng bubble: khi nhảy tới một tin từ tìm kiếm hay thanh ghim, mắt cần
+    // một vùng đủ rộng để bắt được vị trí, nhất là với tin ngắn. Fade vào/ra
+    // để dải không "nháy" cụt lủn khi hết 2s.
+    final row = AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOut,
+      color: widget.isHighlighted
+          ? AppColors.jumpHighlightBand
+          : widget.isSelected
+          ? AppColors.brandBlueSoft.withValues(alpha: 0.5)
+          : Colors.transparent,
+      padding: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        top: widget.isClusterHead ? 8 : 2,
+        bottom: widget.isClusterTail ? 6 : 2,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (widget.selectionMode) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 8),
+              child: Icon(
+                widget.isSelected
+                    ? Icons.check_circle
+                    : Icons.radio_button_unchecked,
+                size: 20,
+                color: widget.isSelected
+                    ? AppColors.brandBlue
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ],
+          if (!widget.isMe && !isCenterAligned) ...[
+            SizedBox(
+              width: _avatarSize,
+              child: widget.isClusterHead
+                  ? AvatarWithPresence(
+                      // Feature 014 — ROOM: dùng senderHeaderName/senderSeed
+                      // cho avatar đầu cụm (mỗi tin có thể từ người khác);
+                      // fallback DM peer.
+                      displayName:
+                          widget.senderHeaderName ?? widget.peerDisplayName,
+                      seed: widget.senderSeed ?? widget.peerSeed,
+                      avatar: widget.senderAvatar,
+                      size: _avatarSize,
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            const SizedBox(width: _avatarGutter),
+          ],
+          Expanded(
+            child: Align(
+              alignment: isCenterAligned
+                  ? Alignment.center
+                  : widget.isMe
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: Column(
+                crossAxisAlignment: isCenterAligned
+                    ? CrossAxisAlignment.center
+                    : widget.isMe
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  // Feature 014 — Header tên sender phía trên bubble cho ROOM
+                  // ở đầu cụm + non-self. Chỉ còn dùng cho tin **không có
+                  // khung** (ảnh/sticker/emoji); tin có khung đã gói tên vào
+                  // trong bubble (xem `showSenderNameInside`).
+                  if (!showSenderNameInside &&
+                      !widget.isMe &&
+                      widget.isClusterHead &&
+                      widget.senderHeaderName != null &&
+                      widget.senderHeaderName!.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: 12,
+                        bottom: 2,
+                        top: 0,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.senderHeaderName!,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          if (widget.senderRoleLabel != null) ...[
+                            const SizedBox(width: 6),
+                            _SenderRoleBadge(label: widget.senderRoleLabel!),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                  mainBubbleContent,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // Chế độ chọn nhiều: cả HÀNG là vùng chạm để tick — người dùng không phải
+    // nhắm đúng bubble, chạm khoảng trống cạnh tin cũng chọn được.
+    // `IgnorePointer` tắt mọi cử chỉ bên trong (mở ảnh/video/file, bỏ phiếu,
+    // thả reaction, mở link…) vì các widget con đó tự bắt tap và sẽ nuốt mất
+    // cú chạm trước khi nó rơi xuống đây.
+    if (widget.selectionMode && widget.onTap != null) {
+      return MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: IgnorePointer(child: row),
+        ),
+      );
+    }
+
+    // Hover detector bọc **cả hàng** (avatar + bubble + khoảng trống hai bên),
+    // không riêng bubble: rê chuột tới ngang tầm một tin là hiện ngay hàng nút,
+    // không phải nhắm trúng thẻ — hành vi quen thuộc kiểu Zalo. Vùng hover
+    // không tham gia layout (toolbar render qua OverlayEntry root overlay) và
+    // vẫn neo theo rect của bubble nên vị trí nút không đổi. Mobile không có
+    // pointer hover → callback không bao giờ chạy.
+    return SafeHoverRegion(
+      enabled: _canShow,
+      onHoverChanged: (hovered) => _setHover(() => _onBubble = hovered),
+      child: row,
+    );
+  }
+}
+
+String _formatHHmm(DateTime ts) {
+  final hh = ts.hour.toString().padLeft(2, '0');
+  final mm = ts.minute.toString().padLeft(2, '0');
+  return '$hh:$mm';
+}
+
+/// Quote panel hiển thị **trong** bubble reply, phía trên text. Style: border
+/// trái màu brand, nền nhạt, 2 dòng (senderName đậm + snippet hoặc placeholder
+/// nếu tin gốc đã thu hồi). Tap → callback cuộn về tin gốc.
+class _ReplyQuotePanel extends StatelessWidget {
+  const _ReplyQuotePanel({
+    required this.ref,
+    this.onTap,
+    this.mentionNames = const [],
+  });
+
+  final ReplyToRef ref;
+  final void Function(String parentMessageId)? onTap;
+  final List<String> mentionNames;
+
+  @override
+  Widget build(BuildContext context) {
+    final senderName = ref.senderName ?? '';
+    final isRecalled = ref.isRecalled;
+    final snippet = isRecalled ? 'Tin nhắn đã thu hồi' : (ref.snippet ?? '');
+
+    return InkWell(
+      onTap: onTap == null ? null : () => onTap!(ref.messageId),
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
+        decoration: const BoxDecoration(
+          color: Color(0x14000000),
+          border: Border(
+            left: BorderSide(color: AppColors.brandBlue, width: 3),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (senderName.isNotEmpty) ...[
+              Text(
+                senderName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.brandBlue,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 3),
+            ],
+            Text.rich(
+              TextSpan(
+                children: parseInlineMarkdown(
+                  snippet,
+                  base: TextStyle(
+                    fontSize: 12.5,
+                    fontStyle: isRecalled ? FontStyle.italic : FontStyle.normal,
+                    color: AppColors.textSecondary,
+                    height: 1.3,
+                  ),
+                  mentionNames: mentionNames,
+                ),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Feature 029 — Nhãn nhỏ phân biệt tin của trưởng/phó nhóm giữa nhóm đông.
+class _SenderRoleBadge extends StatelessWidget {
+  const _SenderRoleBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: AppColors.brandBlue.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.brandBlue,
+          height: 1.2,
+        ),
+      ),
+    );
+  }
+}

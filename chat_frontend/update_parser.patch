@@ -1,0 +1,56 @@
+--- lib/features/chat/text/inline_markdown_parser.dart
++++ lib/features/chat/text/inline_markdown_parser.dart
+@@ -3,6 +3,7 @@
+ import '../../../core/theme/app_colors.dart';
+ import 'mention_matcher.dart';
++import '../../../data/models/room.dart' show RoomMember;
+ 
+ const _nfcToNfdMap = {
+   'á': 'a\u0301', 'à': 'a\u0300', 'ả': 'a\u0309', 'ã': 'a\u0303', 'ạ': 'a\u0323',
+@@ -43,6 +44,7 @@
+   String raw, {
+   required TextStyle base,
+   List<String> mentionNames = const [],
++  List<RoomMember> roomMembers = const [],
+ }) {
+   if (raw.isEmpty) return const [];
+   
+@@ -73,6 +75,7 @@
+     r"|_(?!\s)([^_\n]*[^\s_]|[^\s_])_"
+     r"|~(?!\s)([^~\n]*[^\s~]|[^\s~])~"
+     r'|(https?://[^\s]+)'
++    r'|<@([a-zA-Z0-9_-]+)>'
+     '|$mentionPattern',
+     caseSensitive: false,
+   );
+@@ -89,7 +92,8 @@
+     final italic = m.group(3);
+     final strike = m.group(4);
+     final link = m.group(5);
+-    final mention = m.group(6);
++    final idMention = m.group(6);
++    final mention = m.group(7);
+     if (code != null) {
+       spans.add(
+         TextSpan(
+@@ -137,6 +141,19 @@
+           ),
+         ),
+       );
++    } else if (idMention != null) {
++      final member = roomMembers.where((m) => m.userId == idMention).firstOrNull;
++      final displayName = member?.displayName ?? 'Người dùng';
++      spans.add(
++        TextSpan(
++          text: '@$displayName',
++          style: base.merge(
++            const TextStyle(
++              color: AppColors.brandBlue,
++              fontWeight: FontWeight.w600,
++            ),
++          ),
++        ),
++      );
+     } else if (mention != null) {
+       spans.add(
+         TextSpan(

@@ -1,0 +1,75 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Logs & temp
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Env
+.env
+.env.local
+.env.*.local
+.env.prod
+
+# Secrets — Firebase service account (nạp qua FIREBASE_CREDENTIALS, KHÔNG commit)
+firebase-service-account.json
+**/firebase-service-account.json
+# Tên file mặc định khi tải key từ Firebase Console: <project>-firebase-adminsdk-*.json
+*firebase-adminsdk*.json
+**/*firebase-adminsdk*.json
+
+# Bản quyền on-premise — KHÔNG commit khoá ký hay license đã ký.
+# Private key lọt vào repo = bất kỳ ai clone được cũng tự ký được license vĩnh viễn.
+# Chỉ `chat-backend/src/main/resources/license_public.key` (khoá công khai) được commit.
+license_private.key
+**/license_private.key
+license.key
+**/license.key
+
+# APNs Auth Key của Apple (AuthKey_XXXXXXXXXX.p8) — khoá riêng để gửi push tới iPhone.
+# Chỉ nằm trên máy người giữ khoá; server nhận nó qua biến APNS_KEY_BASE64 trong .env.
+*.p8
+
+# Bộ cài on-premise sinh bởi scripts/package-on-premise.sh (chứa license + image .tar)
+/deploy_package/
+
+# Build
+/dist/
+/build/
+node_modules/
+
+# Centrifugo runtime
+centrifugo/centrifugo
+centrifugo/centrifugo.log
+centrifugo/history.db*
+
+# Trạng thái của scripts/check-uptime.sh (đếm số lần hỏng liên tiếp)
+.uptime-state
+
+# Claude Code runtime
+.claude/scheduled_tasks.lock
+
+# Test & scratch
+chat_frontend/scratch/
+chat_frontend/test_output.txt
+
+
+
+# Bộ cài on-premise đóng gói ra dist/ (file .run rất lớn, không commit)
+/dist/
+
+# Secret phiên thử stack prod trên máy dev
+.env.local-test
+
+# Bản sao lưu license cũ khi gia hạn (license.key.old.<ngày>) — vẫn là license đã ký.
+license.key.old.*

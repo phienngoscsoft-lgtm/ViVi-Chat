@@ -1,0 +1,324 @@
+<title>Báo cáo đo hiệu năng — Hệ thống Chat</title>
+<style>
+  :root {
+    --bg: #F6F8FA; --surface: #FFFFFF; --surface-2: #EEF2F7;
+    --border: #E2E8F0; --border-strong: #CBD5E1;
+    --ink: #14202E; --muted: #566373;
+    --accent: #2457D6; --accent-soft: rgba(36,87,214,.08);
+    --good: #16824A; --good-bg: rgba(22,130,74,.10);
+    --warn: #9A6410; --warn-bg: rgba(183,121,31,.12);
+    --crit: #C0392B;
+    --font-sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --shadow: 0 1px 2px rgba(20,32,46,.04), 0 4px 16px rgba(20,32,46,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0C1117; --surface: #141B24; --surface-2: #1A222D;
+      --border: #253141; --border-strong: #33404F;
+      --ink: #E7EDF4; --muted: #8A97A7;
+      --accent: #6D9BF0; --accent-soft: rgba(109,155,240,.12);
+      --good: #4FBE82; --good-bg: rgba(79,190,130,.13);
+      --warn: #E0A93C; --warn-bg: rgba(224,169,60,.13);
+      --crit: #E8695E;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #F6F8FA; --surface: #FFFFFF; --surface-2: #EEF2F7;
+    --border: #E2E8F0; --border-strong: #CBD5E1;
+    --ink: #14202E; --muted: #566373;
+    --accent: #2457D6; --accent-soft: rgba(36,87,214,.08);
+    --good: #16824A; --good-bg: rgba(22,130,74,.10);
+    --warn: #9A6410; --warn-bg: rgba(183,121,31,.12); --crit: #C0392B;
+    --shadow: 0 1px 2px rgba(20,32,46,.04), 0 4px 16px rgba(20,32,46,.05);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0C1117; --surface: #141B24; --surface-2: #1A222D;
+    --border: #253141; --border-strong: #33404F;
+    --ink: #E7EDF4; --muted: #8A97A7;
+    --accent: #6D9BF0; --accent-soft: rgba(109,155,240,.12);
+    --good: #4FBE82; --good-bg: rgba(79,190,130,.13);
+    --warn: #E0A93C; --warn-bg: rgba(224,169,60,.13); --crit: #E8695E;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-sans); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; font-size: 16px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px 24px 80px; }
+
+  .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 40px); line-height: 1.12; font-weight: 680;
+    letter-spacing: -.02em; text-wrap: balance; margin: 0 0 12px;
+  }
+  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; margin: 0 0 24px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 20px;
+    border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted);
+  }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  section { margin-top: 52px; }
+  h2 {
+    font-size: 13px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 20px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 10px;
+  }
+  h2 .n { color: var(--accent); font-family: var(--font-mono); font-size: 12px; }
+  h3 { font-size: 17px; font-weight: 640; margin: 0 0 6px; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; }
+  p:last-child { margin-bottom: 0; }
+
+  .verdict {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 26px 28px; box-shadow: var(--shadow);
+    display: flex; gap: 22px; align-items: flex-start;
+  }
+  .verdict .tick {
+    flex: none; width: 46px; height: 46px; border-radius: 12px;
+    background: var(--good-bg); color: var(--good);
+    display: grid; place-items: center; font-size: 24px; font-weight: 700;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650;
+    letter-spacing: .04em; padding: 3px 10px; border-radius: 999px; text-transform: uppercase;
+  }
+  .badge.good { background: var(--good-bg); color: var(--good); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 18px; box-shadow: var(--shadow);
+  }
+  .kpi .num {
+    font-family: var(--font-mono); font-size: 26px; font-weight: 600; letter-spacing: -.02em;
+    color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .kpi .num .u { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .kpi .lbl { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.35; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--surface); }
+  thead th {
+    text-align: left; font-size: 11.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--muted); padding: 13px 16px; background: var(--surface-2); white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .row-name { font-weight: 550; }
+  .dim { color: var(--muted); font-size: 13px; }
+  .pill { font-size: 11.5px; font-weight: 640; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+
+  .steps { display: grid; gap: 12px; }
+  .step {
+    display: grid; grid-template-columns: 34px 1fr; gap: 16px; align-items: start;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+  }
+  .step .k {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); border-radius: 8px; width: 34px; height: 34px; display: grid; place-items: center;
+  }
+
+  .watch { display: grid; gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--warn);
+    border-radius: 12px; padding: 22px 24px; box-shadow: var(--shadow);
+  }
+  .card .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .card p { color: var(--muted); }
+  .card .fix { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 14.5px; }
+  .card .fix b { color: var(--ink); }
+
+  ul.rec { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ul.rec li {
+    display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px;
+  }
+  ul.rec .pri { font-family: var(--font-mono); font-size: 12px; font-weight: 650; color: var(--accent); }
+
+  .note {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 24px; font-size: 14.5px; color: var(--muted);
+  }
+  .note b { color: var(--ink); }
+  .note ul { margin: 10px 0 0; padding-left: 20px; }
+  .note li { margin: 5px 0; }
+
+  footer {
+    margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between;
+  }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .verdict { flex-direction: column; gap: 14px; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Báo cáo đo hiệu năng · Nội bộ</p>
+    <h1>Khả năng chịu tải của hệ thống Chat ở quy mô hàng triệu tin nhắn</h1>
+    <p class="lede">Kết quả kiểm thử đường đọc lịch sử tin nhắn trên cơ sở dữ liệu chứa 2,05 triệu bản ghi, bao gồm truy vấn đơn lẻ và tải đồng thời nhiều người dùng.</p>
+    <div class="meta">
+      <span>Ngày: <b>10/07/2026</b></span>
+      <span>Phạm vi: <b>Đọc lịch sử tin nhắn</b></span>
+      <span>Dữ liệu: <b>2.050.000 tin nhắn</b></span>
+      <span>Môi trường: <b>Máy phát triển · PostgreSQL 15</b></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="verdict">
+      <div class="tick">✓</div>
+      <div>
+        <span class="badge good">Đạt — Sẵn sàng cho quy mô hiện tại</span>
+        <h3 style="margin:12px 0 8px">Kết luận tổng quan</h3>
+        <p style="color:var(--muted)">Hệ thống xử lý <b style="color:var(--ink)">tốt</b> khối dữ liệu 2,05 triệu tin nhắn. Thao tác đọc lịch sử hoàn tất trong <b style="color:var(--ink)">1–2 mili-giây</b>, kể cả khi cuộn sâu về quá khứ. Ở mức tải đồng thời, hệ thống phục vụ ổn định <b style="color:var(--ink)">~1.600 lượt đọc mỗi giây mà không phát sinh lỗi</b> — tương đương vài nghìn người dùng hoạt động cùng lúc. Năng lực này <b style="color:var(--ink)">dư sức</b> cho nhu cầu hiện tại và tăng trưởng trong tương lai gần. Có hai điểm cần theo dõi khi mở rộng tới quy mô hàng chục nghìn người online đồng thời (chi tiết ở cuối).</p>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="num">2,05<span class="u"> triệu</span></div><div class="lbl">Tin nhắn trong bộ dữ liệu thử nghiệm</div></div>
+      <div class="kpi"><div class="num">1–2<span class="u"> ms</span></div><div class="lbl">Thời gian đọc lịch sử một hội thoại</div></div>
+      <div class="kpi"><div class="num">~1.600<span class="u"> /giây</span></div><div class="lbl">Lượt đọc tối đa, không phát sinh lỗi</div></div>
+      <div class="kpi"><div class="num">3–5<span class="u"> nghìn</span></div><div class="lbl">Người online đồng thời (chạy mượt)</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">01</span> Phương pháp kiểm thử</h2>
+    <div class="steps">
+      <div class="step"><div class="k">1</div><div>
+        <h3>Tạo dữ liệu quy mô lớn</h3>
+        <p class="dim">Bơm 2,05 triệu tin nhắn phân bố thực tế: một số hội thoại rất lớn (400.000 tin) xen lẫn nhiều hội thoại nhỏ, trải đều theo thời gian trong cả năm.</p>
+      </div></div>
+      <div class="step"><div class="k">2</div><div>
+        <h3>Đo tốc độ truy vấn</h3>
+        <p class="dim">Phân tích thời gian thực thi của từng loại truy vấn thật mà ứng dụng sử dụng: xem trang đầu, cuộn về quá khứ, tìm kiếm, tra cứu tin nhắn.</p>
+      </div></div>
+      <div class="step"><div class="k">3</div><div>
+        <h3>Kiểm thử tải đồng thời</h3>
+        <p class="dim">Mô phỏng số lượng người dùng tăng dần (1 → 200) cùng lúc mở và cuộn một hội thoại 400.000 tin, đo thông lượng và độ trễ.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span> Tốc độ truy vấn đơn lẻ</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Thao tác</th><th class="num">Thời gian</th><th style="text-align:center">Đánh giá</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="row-name">Xem trang đầu lịch sử<div class="dim">tin mới nhất khi mở hội thoại</div></td><td class="num">1,0 ms</td><td style="text-align:center"><span class="pill good">Rất nhanh</span></td></tr>
+          <tr><td class="row-name">Cuộn sâu về quá khứ<div class="dim">bỏ qua ~100.000 tin gần nhất</div></td><td class="num">2,5 ms</td><td style="text-align:center"><span class="pill good">Rất nhanh</span></td></tr>
+          <tr><td class="row-name">Tra cứu một tin theo mã<div class="dim">ví dụ khi mở tin được trả lời</div></td><td class="num">0,06 ms</td><td style="text-align:center"><span class="pill good">Rất nhanh</span></td></tr>
+          <tr><td class="row-name">Tìm kiếm trong một hội thoại<div class="dim">tìm từ khoá trong hội thoại cụ thể</div></td><td class="num">9,7 ms</td><td style="text-align:center"><span class="pill good">Nhanh</span></td></tr>
+          <tr><td class="row-name">Tìm kiếm toàn hệ thống<div class="dim">tìm trên toàn bộ tin nhắn</div></td><td class="num">24–476 ms</td><td style="text-align:center"><span class="pill warn">Cần giới hạn</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim" style="margin-top:12px">Đọc lịch sử nhanh và <b style="color:var(--ink)">ổn định</b> dù dữ liệu lớn: cuộn về quá khứ xa gần như không chậm hơn xem trang đầu. Chỉ tìm kiếm trên <em>toàn bộ</em> tin nhắn mới tốn thời gian đáng kể (tỉ lệ với số tin trùng khớp).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span> Tải đồng thời nhiều người dùng</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Số người đồng thời</th>
+          <th class="num">Lượt/giây</th>
+          <th class="num">Trung bình</th>
+          <th class="num">95% dưới</th>
+          <th class="num">99% dưới</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="row-name">1 người</td><td class="num">301</td><td class="num">3,1 ms</td><td class="num">4,1 ms</td><td class="num">6,7 ms</td></tr>
+          <tr><td class="row-name">10 người</td><td class="num">1.581</td><td class="num">5,9 ms</td><td class="num">9,2 ms</td><td class="num">11,9 ms</td></tr>
+          <tr><td class="row-name">50 người</td><td class="num">1.628</td><td class="num">29,2 ms</td><td class="num">50,0 ms</td><td class="num">61,8 ms</td></tr>
+          <tr><td class="row-name">100 người</td><td class="num">1.623</td><td class="num">59,6 ms</td><td class="num">105,7 ms</td><td class="num">123,0 ms</td></tr>
+          <tr><td class="row-name">200 người</td><td class="num">1.588</td><td class="num">122,9 ms</td><td class="num">185,2 ms</td><td class="num">252,4 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim" style="margin-top:12px">Thông lượng đạt trần <b style="color:var(--ink)">~1.600 lượt/giây</b> và giữ ổn định. Khi có thêm người, hệ thống không báo lỗi mà chỉ tăng nhẹ thời gian chờ — suy giảm "mềm", an toàn. Ngay ở 200 người đồng thời liên tục, 99% yêu cầu vẫn hoàn tất dưới ~0,25 giây.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span> Ước lượng năng lực phục vụ</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Kịch bản</th><th class="num">Số người</th><th>Trải nghiệm</th></tr></thead>
+        <tbody>
+          <tr><td class="row-name">Online & thao tác cùng lúc</td><td class="num">3.000 – 5.000</td><td class="dim">Mượt, độ trễ thấp</td></tr>
+          <tr><td class="row-name">Online cùng lúc — kịch trần</td><td class="num">~10.000</td><td class="dim">Bắt đầu tăng độ trễ</td></tr>
+          <tr><td class="row-name">Tổng tài khoản đăng ký</td><td class="num">50.000 – 100.000+</td><td class="dim">Vì không phải ai cũng online cùng lúc</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="dim" style="margin-top:12px">Ước lượng dựa trên giả định mỗi người đang hoạt động tạo khoảng 1 yêu cầu mỗi 7 giây. Đây là con số tham chiếu để hình dung quy mô, không phải cam kết chính xác.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span> Hai điểm cần theo dõi khi mở rộng</h2>
+    <div class="watch">
+      <div class="card">
+        <div class="head"><h3>Giới hạn kết nối tới cơ sở dữ liệu</h3><span class="badge warn">Theo dõi</span></div>
+        <p>Backend hiện dùng 10 "kênh" kết nối tới database (giống 10 quầy phục vụ). Đây là lý do thông lượng chạm trần ~1.600 lượt/giây — không phải database chậm, mà là số kênh có hạn. Đây là <b>giới hạn khi rất đông</b>, chưa phải vấn đề ở quy mô hiện tại.</p>
+        <div class="fix"><b>Hướng xử lý:</b> nâng số kết nối (10 → 20) để tăng gấp đôi năng lực, hoặc tối ưu để mỗi yêu cầu chiếm kết nối ngắn hơn. Chỉ cần làm khi tiến tới hàng chục nghìn người online.</div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Tìm kiếm trên toàn bộ tin nhắn</h3><span class="badge warn">Theo dõi</span></div>
+        <p>Đọc theo hội thoại rất nhanh, nhưng tìm một từ trên <em>toàn bộ</em> kho tin nhắn tốn nhiều thời gian hơn (24–476 ms) và tăng theo số tin trùng khớp. Tìm trong phạm vi một hội thoại thì nhanh trở lại (~10 ms).</p>
+        <div class="fix"><b>Hướng xử lý:</b> luôn giới hạn tìm kiếm trong một hội thoại hoặc một khoảng thời gian; chặn từ khoá dưới 3 ký tự. Nếu sau này cần tìm kiếm toàn cục quy mô lớn, cân nhắc công cụ tìm kiếm chuyên dụng.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span> Khuyến nghị</h2>
+    <ul class="rec">
+      <li><span class="pri">Ngay</span><span>Không cần thay đổi gì — hệ thống đáp ứng tốt nhu cầu hiện tại. Giữ nguyên và theo dõi.</span></li>
+      <li><span class="pri">Sớm</span><span>Bổ sung giới hạn phạm vi cho tính năng tìm kiếm (theo hội thoại / thời gian, chặn từ khoá quá ngắn) — chi phí thấp, phòng ngừa chủ động.</span></li>
+      <li><span class="pri">Khi cần</span><span>Khi lượng người online tăng mạnh: nâng số kết nối database và tối ưu các truy vấn phụ trong luồng đọc lịch sử.</span></li>
+      <li><span class="pri">Kế tiếp</span><span>Đo bổ sung phần <b>gửi tin nhắn</b> và <b>realtime (Centrifugo)</b> — đây là nơi dễ nghẽn trước tiên khi đông người, chưa nằm trong đợt đo này.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">07</span> Phạm vi & giới hạn của phép đo</h2>
+    <div class="note">
+      Kết quả trên cần được hiểu đúng trong bối cảnh sau:
+      <ul>
+        <li>Đo trên <b>máy phát triển</b>; máy chủ production thực tế thường mạnh hơn, con số có thể cao hơn.</li>
+        <li>Chỉ đo <b>đọc lịch sử tin nhắn</b>. Chưa đo luồng <b>gửi tin nhắn</b> và <b>realtime</b> (báo tin mới cho nhiều người) — nút thắt khi đông người có thể nằm ở đó.</li>
+        <li>Ước lượng số người dùng dựa trên giả định hành vi trung bình, mang tính tham chiếu.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>Báo cáo đo hiệu năng · Hệ thống Chat</span>
+    <span>Bộ script tái lập: <code>chat-backend/scripts/perf/</code></span>
+  </footer>
+
+</div>

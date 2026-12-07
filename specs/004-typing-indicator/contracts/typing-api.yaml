@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: Chat — Typing Indicator API
+  version: 0.4.0
+  description: |
+    Endpoint REST + shape payload Centrifugo cho feature 004 Typing Indicator.
+
+    Hợp đồng phụ thuộc:
+    - JWT app (`Authorization: Bearer <jwt>`) — cùng JWT dùng cho các endpoint chat khác (xem feature 001).
+    - Centrifugo namespace `typing` — config trong `centrifugo-config/config.json`.
+
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+
+tags:
+  - name: typing
+    description: Phát/Nhận tín hiệu "đang soạn tin" cho DM 1-1.
+
+paths:
+  /api/chat/dm/{peerId}/typing:
+    post:
+      tags: [typing]
+      operationId: sendTyping
+      summary: Phát tín hiệu "tôi đang soạn tin" tới peer trong DM 1-1
+      description: |
+        Server xác thực caller, validate peer, rate-limit theo cặp (caller, peer)
+        và publish event lên kênh Centrifugo `typing:dm:{minId}_{maxId}` nếu chưa bị
+        rate-limit. Trả 204 ở mọi trường hợp thành công auth + peer hợp lệ — bất kể
+        publish thực sự xảy ra hay bị drop bởi rate-limit (xem research.md R8).
+
+        Client thường gọi endpoint này từ `onChanged` của TextField với client-side
+        debounce 2 giây.
+      parameters:
+        - name: peerId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+          description: Id user đối phương trong DM.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: |
+            Đã nhận (kể cả khi bị rate-limit drop — không có body).
+        '400':
+          description: peerId == caller (không thể gửi typing cho chính mình).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                self:
+                  value:
+                    error: BAD_REQUEST
+                    message: "Cannot send typing to self"
+        '401':
+          description: Thiếu hoặc sai token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                missing:
+                  value:
+                    error: UNAUTHORIZED
+                    message: "Missing or invalid token"
+        '404':
+          description: peerId không tồn tại.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              examples:
+                peer:
+                  value:
+                    error: NOT_FOUND
+                    message: "Peer not found"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT app sinh ra từ /api/auth/login.
+
+  schemas:
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Mã lỗi định danh (xem common/ApiError trong backend).
+          enum: [BAD_REQUEST, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, VALIDATION_FAILED, INTERNAL]
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+          description: Chi tiết tuỳ ngữ cảnh.
+
+    TypingEventPayload:
+      type: object
+      description: |
+        Shape JSON phát qua Centrifugo kênh `typing:dm:{minId}_{maxId}`.
+        KHÔNG phải request/response của HTTP — đây là payload realtime.
+        Trùng pattern với `message` / `reaction` / `message.recalled` / `pin` event
+        đã có (phân loại qua field `type`).
+      required: [type, userId, ts]
+      properties:
+        type:
+          type: string
+          enum: [typing]
+          description: Luôn là `"typing"`. Client fan-out theo field này.
+        userId:
+          type: string
+          description: |
+            Id user đang gõ. Server set từ caller JWT, KHÔNG cho client tự gửi.
+            Client nhận phải filter `userId != myId` trước khi update notifier
+            (chống self-typing trên multi-tab).
+        ts:
+          type: integer
+          format: int64
+          description: |
+            Epoch millis lúc server publish. Client có thể bỏ qua hoặc dùng
+            để tie-break event ra-of-order (edge case mạng chậm).
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Centrifugo channel contract (không phải HTTP) — mô tả tham khảo
+# ─────────────────────────────────────────────────────────────────────────────
+x-centrifugo:
+  namespace: typing
+  channel-pattern: "typing:dm:{minId}_{maxId}"
+  channel-key-rule: "Sắp xếp 2 userId theo compareTo, ghép '_' giữa min và max."
+  payload-schema: "#/components/schemas/TypingEventPayload"
+  publisher: backend (CentrifugoClient.publish)
+  subscriber: frontend (CentrifugoService.subscribeDm hoặc subscribeTyping)
+  namespace-config:
+    allow_subscribe_for_client: true
+    allow_publish_for_client: false
+    presence: false
+    join_leave: false
+    history_size: 0
+    history_ttl: "0s"
+    force_recovery: false

@@ -1,0 +1,384 @@
+openapi: 3.0.3
+info:
+  title: My Documents Storage API — dung lượng, lưu tạm và dọn dẹp
+  version: "1.0.0"
+  description: |
+    Feature 031 (My Documents đợt 2). Nối tiếp contract của đợt 1
+    (`specs/030-my-documents/contracts/my-documents-api.yaml`) — mọi endpoint ở
+    đây cũng suy kho từ JWT, không nhận userId từ client.
+
+    Ba nhóm năng lực:
+      * Đo dung lượng đã dùng và phân rã theo loại nội dung.
+      * Liệt kê / xoá hàng loạt nội dung chiếm chỗ (màn dọn dẹp).
+      * Giữ dài hạn một mục đang ở diện lưu tạm.
+
+    Hạn mức, ngưỡng cảnh báo và thời hạn lưu tạm do **server** quyết định và trả
+    về trong phản hồi — client không hard-code (FR-008).
+
+    Quy ước lỗi chung: xem `docs-app-chat/api.md` mục "Quy ước lỗi".
+
+servers:
+  - url: http://localhost:8080
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/me/documents/storage:
+    get:
+      summary: Dung lượng kho đã dùng
+      description: |
+        Trả mức đã dùng, hạn mức và phân rã theo loại nội dung (FR-001 → FR-006).
+        Chỉ nội dung diện dài hạn được tính; mỗi tệp tính đúng một lần kể cả khi
+        được lưu nhiều lần (FR-002, FR-003).
+
+        Kho được tạo tự động nếu người gọi chưa có (đồng bộ với đợt 1).
+      operationId: getMyDocumentsStorage
+      responses:
+        "200":
+          description: Trạng thái dung lượng của kho
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StorageUsageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /api/me/documents/items:
+    get:
+      summary: Danh sách nội dung chiếm dung lượng (màn dọn dẹp)
+      description: |
+        Liệt kê nội dung có tệp trong kho, mặc định sắp theo kích thước giảm dần
+        (FR-018). Lọc được theo loại và theo diện lưu trữ (FR-019).
+
+        Phân trang bằng con trỏ mờ (`nextCursor`), cùng quy ước với các endpoint
+        kho lưu trữ theo hội thoại của đợt 1.
+      operationId: listMyDocumentsItems
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [size_desc, newest]
+            default: size_desc
+        - name: kind
+          in: query
+          required: false
+          description: Lọc theo loại nội dung. Bỏ trống là lấy tất cả.
+          schema:
+            type: string
+            enum: [image, video, file, audio]
+        - name: storageClass
+          in: query
+          required: false
+          description: |
+            Lọc theo diện lưu trữ. `TEMPORARY` là cách mở nhóm "sắp hết hạn".
+          schema:
+            type: string
+            enum: [PERMANENT, TEMPORARY]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+        - name: cursor
+          in: query
+          required: false
+          description: Con trỏ lấy từ `nextCursor` của trang trước.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Một trang mục dọn dẹp
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CleanupItemPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /api/me/documents/items/delete:
+    post:
+      summary: Xoá hàng loạt nội dung khỏi kho
+      description: |
+        Xoá **thật** các mục được chọn: mục biến mất khỏi mọi tab của kho và dung
+        lượng được giải phóng ngay (FR-022, FR-023, FR-025).
+
+        Tệp trên nơi lưu trữ chỉ bị xoá khi không còn bất kỳ tin nhắn nào — trong
+        hay ngoài kho — tham chiếu tới nó (FR-024). Nội dung ở hội thoại khác dùng
+        chung tệp vẫn nguyên vẹn (FR-015).
+
+        Idempotent: id không tồn tại hoặc đã xoá trước đó bị bỏ qua, không gây lỗi.
+
+        Phát sự kiện realtime `documents.items_removed` trên kênh kho để thiết bị
+        khác của cùng người dùng cập nhật trong ~3s (FR-026).
+      operationId: deleteMyDocumentsItems
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteItemsRequest"
+      responses:
+        "200":
+          description: Kết quả xoá kèm dung lượng sau khi xoá
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteItemsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          description: Có id không thuộc kho của người gọi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /api/me/documents/items/{messageId}/keep:
+    post:
+      summary: Giữ dài hạn một mục đang lưu tạm
+      description: |
+        Chuyển mục từ diện lưu tạm sang dài hạn và bỏ mốc hết hạn (FR-013).
+        Chỉ thành công khi kho còn đủ chỗ trống cho kích thước của mục.
+
+        Mục đã ở diện dài hạn thì trả 200 với trạng thái hiện tại (idempotent).
+      operationId: keepMyDocumentsItem
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mục đã ở diện dài hạn
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KeepItemResponse"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          description: Mục không thuộc kho của người gọi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Mục không tồn tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: |
+            Kho không còn đủ chỗ cho mục này — mã lỗi `QUOTA_EXCEEDED`. Đây là
+            lỗi **duy nhất** liên quan hạn mức trong toàn bộ contract: đường lưu
+            nội dung không bao giờ bị từ chối vì dung lượng (FR-010).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthenticated:
+      description: Thiếu hoặc sai token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+    BadRequest:
+      description: Tham số không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+
+  schemas:
+    StorageUsageResponse:
+      type: object
+      required: [usedBytes, quotaBytes, warnPercent, state, breakdown, temporary]
+      properties:
+        usedBytes:
+          type: integer
+          format: int64
+          description: Tổng dung lượng nội dung diện dài hạn, distinct theo tệp.
+          example: 73400320
+        quotaBytes:
+          type: integer
+          format: int64
+          description: Hạn mức đang áp dụng, do cấu hình server quyết định.
+          example: 5368709120
+        warnPercent:
+          type: integer
+          description: Ngưỡng phần trăm bắt đầu cảnh báo gần đầy.
+          example: 80
+        state:
+          type: string
+          enum: [OK, NEAR_FULL, OVER_QUOTA]
+          description: |
+            Trạng thái suy sẵn cho client để không phải lặp lại phép so sánh
+            ngưỡng ở bốn nền tảng.
+        breakdown:
+          type: array
+          description: Phân rã theo loại; tổng `bytes` bằng đúng `usedBytes`.
+          items:
+            $ref: "#/components/schemas/StorageBreakdownEntry"
+        temporary:
+          $ref: "#/components/schemas/TemporarySummary"
+
+    StorageBreakdownEntry:
+      type: object
+      required: [kind, bytes, count]
+      properties:
+        kind:
+          type: string
+          enum: [image, video, file, audio]
+        bytes:
+          type: integer
+          format: int64
+        count:
+          type: integer
+
+    TemporarySummary:
+      type: object
+      description: |
+        Tóm tắt nội dung lưu tạm. Không tính vào `usedBytes` (FR-003) nhưng cần
+        cho cảnh báo "sắp mất nội dung".
+      required: [count, bytes]
+      properties:
+        count:
+          type: integer
+        bytes:
+          type: integer
+          format: int64
+        nextExpiryAt:
+          type: integer
+          format: int64
+          nullable: true
+          description: Epoch millis của mục sắp hết hạn sớm nhất; null nếu không có.
+
+    CleanupItemPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CleanupItem"
+        nextCursor:
+          type: string
+          nullable: true
+
+    CleanupItem:
+      type: object
+      required: [messageId, kind, sizeBytes, storageClass, createdAt]
+      properties:
+        messageId:
+          type: string
+        kind:
+          type: string
+          enum: [image, video, file, audio]
+        name:
+          type: string
+          nullable: true
+          description: Tên tệp hiển thị, null với nội dung không có tên.
+        sizeBytes:
+          type: integer
+          format: int64
+        storageClass:
+          type: string
+          enum: [PERMANENT, TEMPORARY]
+        expiresAt:
+          type: integer
+          format: int64
+          nullable: true
+          description: Epoch millis; chỉ có giá trị khi `storageClass=TEMPORARY`.
+        createdAt:
+          type: integer
+          format: int64
+          description: Thời điểm đưa vào kho (epoch millis).
+        thumbnailUrl:
+          type: string
+          nullable: true
+          description: Link xem trước có hạn, cho ảnh và video (FR-020).
+        sourceMessageId:
+          type: string
+          nullable: true
+          description: |
+            Tin nhắn gốc nếu mục được lưu từ hội thoại khác (FR-021). Null với
+            nội dung gửi thẳng vào kho.
+        sourceConversationId:
+          type: string
+          nullable: true
+          description: |
+            Hội thoại chứa tin gốc. Null khi nguồn không còn khả dụng — client
+            dùng để ẩn hoặc vô hiệu hành động "về tin nhắn gốc".
+
+    DeleteItemsRequest:
+      type: object
+      required: [messageIds]
+      properties:
+        messageIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+
+    DeleteItemsResponse:
+      type: object
+      required: [deletedCount, freedBytes, usedBytes]
+      properties:
+        deletedCount:
+          type: integer
+        freedBytes:
+          type: integer
+          format: int64
+          description: Chênh lệch dung lượng thật sự giải phóng.
+        usedBytes:
+          type: integer
+          format: int64
+          description: Mức đã dùng sau khi xoá — client cập nhật không cần gọi lại.
+
+    KeepItemResponse:
+      type: object
+      required: [messageId, storageClass, usedBytes]
+      properties:
+        messageId:
+          type: string
+        storageClass:
+          type: string
+          enum: [PERMANENT]
+        usedBytes:
+          type: integer
+          format: int64
+
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: QUOTA_EXCEEDED
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

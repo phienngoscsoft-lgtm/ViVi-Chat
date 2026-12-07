@@ -1,0 +1,21 @@
+name: app_icon_badge
+description: "Đặt số tin chưa đọc lên icon app trên Android (launcher) và iOS."
+publish_to: 'none'
+version: 0.0.1
+
+environment:
+  sdk: ^3.11.5
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.novachat.app.app_icon_badge
+        pluginClass: AppIconBadgePlugin
+      ios:
+        pluginClass: AppIconBadgePlugin

@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: Contact Card API — feature 012
+  version: 1.0.0
+  description: |
+    Mở rộng `POST /api/chat/dm/{peerId}/messages` để chấp nhận thêm field
+    optional `contact`. Mutually exclusive với text/attachment/stickerId.
+    Tin contact lưu snapshot info publicly-visible của 1 user (userId/
+    username/displayName/avatarUrl), KHÔNG share email/phone/PII.
+    Không có endpoint mới — feature 012 chỉ mở rộng contract hiện hữu.
+
+servers:
+  - url: http://localhost:8080
+    description: Dev local
+
+paths:
+  /api/chat/dm/{peerId}/messages:
+    post:
+      operationId: sendDmMessage
+      summary: Gửi tin nhắn DM (mở rộng cho contact)
+      description: |
+        Endpoint hiện hữu (từ 002/008/009/011), nay nhận thêm field optional
+        `contact`. Validation rule (mutually exclusive — chính xác 1 nhóm
+        non-null):
+        - `text` không rỗng (tin text)
+        - `attachment` không null (image/video/file — derive content-type theo mime)
+        - `stickerId` không rỗng (tin sticker)
+        - `contact` không null (tin contact card)
+        Vi phạm → 400 với error code phù hợp.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: peerId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '200':
+          description: Tin đã được persist + publish
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePayload'
+        '400':
+          description: |
+            - `EMPTY_MESSAGE`: tất cả field gửi đều null/blank
+            - `CONFLICTING_FIELDS`: ≥2 trong text/attachment/stickerId/contact cùng non-null
+            - `INVALID_CONTACT`: `contact.userId` không tồn tại trong DB users
+            - `INVALID_STICKER`: `stickerId` không tồn tại/pack disable (từ 011)
+            - `INVALID_ATTACHMENT_URL`: URL không thuộc storage public-base-url (từ 008)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: JWT thiếu/hết hạn
+        '404':
+          description: Peer không tồn tại
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ContactRef:
+      type: object
+      required: [userId, username, displayName]
+      properties:
+        userId:
+          type: string
+          description: ID user được snapshot (FK soft tới users, không validate trùng tên hiện tại)
+        username:
+          type: string
+          description: Snapshot @username tại send-time
+        displayName:
+          type: string
+          description: Snapshot display name tại send-time
+        avatarUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Snapshot avatar URL (nullable nếu user chưa có)
+
+    AttachmentRef:
+      type: object
+      required: [url, mime, size]
+      properties:
+        url: { type: string, format: uri }
+        mime: { type: string }
+        size: { type: integer }
+        name: { type: string, nullable: true }
+        width: { type: integer, nullable: true }
+        height: { type: integer, nullable: true }
+        durationMs: { type: integer, nullable: true }
+
+    StickerRef:
+      type: object
+      required: [id, url, mime, width, height]
+      properties:
+        id: { type: string }
+        url: { type: string, format: uri }
+        mime: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+
+    SendMessageRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Nội dung text. Mutually exclusive với attachment/stickerId/contact.
+        clientMessageId:
+          type: string
+        replyToMessageId:
+          type: string
+          nullable: true
+        attachment:
+          $ref: '#/components/schemas/AttachmentRef'
+        stickerId:
+          type: string
+          nullable: true
+        contact:
+          allOf:
+            - $ref: '#/components/schemas/ContactRef'
+          nullable: true
+          description: |
+            Snapshot info user khác để gửi danh thiếp. Server validate
+            `userId` tồn tại; các field khác tin client.
+
+    MessagePayload:
+      type: object
+      required: [id, type, from, to, contentType, createdAt]
+      properties:
+        id: { type: string }
+        type: { type: string, example: message }
+        from: { type: string }
+        to: { type: string }
+        contentType:
+          type: string
+          enum: [text, image, video, file, sticker, contact]
+        text: { type: string, nullable: true }
+        attachment:
+          allOf:
+            - $ref: '#/components/schemas/AttachmentRef'
+          nullable: true
+        sticker:
+          allOf:
+            - $ref: '#/components/schemas/StickerRef'
+          nullable: true
+        contact:
+          allOf:
+            - $ref: '#/components/schemas/ContactRef'
+          nullable: true
+          description: |
+            Snapshot info user trong card. Đọc từ 4 cột messages.contact_*.
+            Null khi tin không phải contact hoặc tin recalled.
+        createdAt:
+          type: integer
+          format: int64
+        clientMessageId: { type: string, nullable: true }
+        replyTo:
+          type: object
+          nullable: true
+        reactions:
+          type: array
+          items: { type: object }
+        recalled: { type: boolean }
+        forwarded: { type: boolean }
+        bookmarked: { type: boolean }
+
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties: true

@@ -1,0 +1,201 @@
+package com.example.chat.auth;
+
+import com.example.chat.avatar.AvatarProperties;
+import com.example.chat.common.ApiException;
+import com.example.chat.license.LicenseSeatGuard;
+import com.example.chat.user.SessionRevocationReason;
+import com.example.chat.user.User;
+import com.example.chat.user.UserDto;
+import com.example.chat.user.UserRepository;
+import com.example.chat.user.UsernameTakenException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class AuthService {
+
+    /** Mã lỗi client dùng để hiện thông báo riêng cho tài khoản bị khoá. */
+    public static final String ACCOUNT_DEACTIVATED_CODE = "ACCOUNT_DEACTIVATED";
+
+    private static final String USERNAME_TAKEN_MESSAGE = "Username already exists";
+    private static final String INVALID_REFRESH_TOKEN_MESSAGE = "Invalid or expired refresh token";
+
+    private final UserRepository userRepo;
+    private final PasswordHasher hasher;
+    private final AppJwtService jwt;
+    private final AvatarProperties avatarProps;
+    private final RefreshTokenRepository refreshTokenRepo;
+    private final LicenseSeatGuard licenseSeatGuard;
+    private final SessionRevoker sessionRevoker;
+
+    public AuthService(UserRepository userRepo,
+                       PasswordHasher hasher,
+                       AppJwtService jwt,
+                       AvatarProperties avatarProps,
+                       RefreshTokenRepository refreshTokenRepo,
+                       LicenseSeatGuard licenseSeatGuard,
+                       SessionRevoker sessionRevoker) {
+        this.userRepo = userRepo;
+        this.hasher = hasher;
+        this.jwt = jwt;
+        this.avatarProps = avatarProps;
+        this.refreshTokenRepo = refreshTokenRepo;
+        this.licenseSeatGuard = licenseSeatGuard;
+        this.sessionRevoker = sessionRevoker;
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse register(AuthDtos.RegisterRequest req) {
+        if (userRepo.existsByUsername(req.username())) {
+            throw ApiException.conflict(USERNAME_TAKEN_MESSAGE);
+        }
+        licenseSeatGuard.ensureSeatAvailable();
+        var displayName = (req.displayName() == null || req.displayName().isBlank())
+                ? req.username() : req.displayName();
+        User user;
+        try {
+            user = userRepo.save(req.username(), hasher.hash(req.password()), displayName);
+        } catch (UsernameTakenException raceLost) {
+            // Lượt đăng ký song song cùng tên (khác hoa thường) vừa thắng sau bước kiểm tra trên.
+            throw ApiException.conflict(USERNAME_TAKEN_MESSAGE);
+        }
+        return tokenFor(user);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req) {
+        User user = userRepo.findByUsername(req.username()).orElse(null);
+        if (user == null) {
+            hasher.spendMatchTime(req.password());
+            throw ApiException.unauthorized("Invalid credentials");
+        }
+        if (!hasher.matches(req.password(), user.passwordHash())) {
+            throw ApiException.unauthorized("Invalid credentials");
+        }
+        // Kiểm tra SAU khi mật khẩu đã đúng: người đã chứng minh sở hữu tài khoản
+        // thì nói rõ lý do bị chặn là đúng, và cũng không lộ thông tin cho người lạ
+        // dò tài khoản.
+        requireActiveAccount(user);
+        return tokenFor(user);
+    }
+
+    /**
+     * Xoay vòng refresh token trong cùng phiên: mã phiên giữ nguyên nên access token mới
+     * vẫn bị kiểm như cũ, và việc gia hạn không chiếm thêm suất thiết bị nào.
+     */
+    @Transactional
+    public AuthDtos.AuthResponse refresh(AuthDtos.RefreshRequest req) {
+        var session = refreshTokenRepo.findByToken(req.refreshToken())
+                .orElseThrow(AuthService::invalidRefreshToken);
+
+        if (session.getExpiresAt().isBefore(Instant.now())) {
+            refreshTokenRepo.delete(session);
+            throw invalidRefreshToken();
+        }
+        if (session.isRevoked()) {
+            throw invalidRefreshToken();
+        }
+
+        var user = userRepo.findById(session.getUserId())
+                .orElseThrow(() -> ApiException.unauthorized("User not found"));
+
+        // Chốt chặn thứ hai cho tài khoản bị khoá: lúc khoá đã xoá refresh token,
+        // nhưng thiết bị nào vừa kịp lấy token mới trước đó cũng phải dừng ở đây.
+        requireActiveAccount(user);
+
+        String newRefreshToken = newRefreshToken();
+        if (!refreshTokenRepo.rotate(req.refreshToken(), newRefreshToken, refreshTokenExpiry())) {
+            // Một lượt refresh song song (hoặc lượt đá phiên) vừa đi trước.
+            throw invalidRefreshToken();
+        }
+        return authResponse(user, session.getSessionId(), newRefreshToken);
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        refreshTokenRepo.deleteByToken(refreshToken);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse changePassword(String userId, AuthDtos.ChangePasswordRequest req) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> ApiException.notFound("User not found"));
+        if (!hasher.matches(req.oldPassword(), user.passwordHash())) {
+            throw ApiException.badRequest("INVALID_PASSWORD", "Mật khẩu hiện tại không chính xác");
+        }
+        // Chính chủ vừa đặt mật khẩu nên cờ "buộc đổi" (nếu có) được gỡ ở đây, và
+        // token phát lại bên dưới cũng không còn mang claim chặn.
+        userRepo.updatePassword(userId, hasher.hash(req.newPassword()), false);
+        // Đổi mật khẩu là cắt đứt mọi phiên mở bằng mật khẩu cũ — kể cả trên thiết bị
+        // người dùng không còn cầm. Phải chạy TRƯỚC tokenFor: mốc thu hồi cắt xuống
+        // giây nên token phát sau đó sống, phát trước đó thì chết.
+        sessionRevoker.revokeAllSessions(userId, SessionRevocationReason.PASSWORD_CHANGED);
+        return tokenFor(userRepo.findById(userId).orElseThrow());
+    }
+
+    /**
+     * @throws ApiException 403 {@code ACCOUNT_DEACTIVATED} khi tài khoản đã bị admin khoá.
+     *         Access token đã phát cũng không dùng được nữa —
+     *         {@link AccountStatusEnforcementFilter} chặn chúng ở mọi request khác.
+     */
+    private void requireActiveAccount(User user) {
+        if (!user.isActive()) {
+            throw ApiException.forbidden(ACCOUNT_DEACTIVATED_CODE,
+                    "Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
+        }
+    }
+
+    /** Mở một phiên đăng nhập mới (một thiết bị mới), đẩy phiên cũ nhất ra nếu đã đủ suất. */
+    private AuthDtos.AuthResponse tokenFor(User user) {
+        refreshTokenRepo.lockSessionsOf(user.id());
+        evictOldestSessionsBeyondLimit(user.id());
+
+        String sessionId = UUID.randomUUID().toString();
+        String refreshToken = newRefreshToken();
+        refreshTokenRepo.saveNewSession(sessionId, refreshToken, user.id(), refreshTokenExpiry());
+        return authResponse(user, sessionId, refreshToken);
+    }
+
+    /**
+     * Chừa đúng một suất cho phiên sắp mở. Phiên bị đẩy chết ngay — filter tra mã phiên
+     * ở mỗi request, không đợi access token của nó hết hạn.
+     */
+    private void evictOldestSessionsBeyondLimit(String userId) {
+        List<RefreshTokenEntity> activeSessions = refreshTokenRepo.findActiveSessionsOf(userId);
+        int excess = activeSessions.size() - jwt.maxDevices() + 1;
+        if (excess <= 0) return;
+        List<String> evictedSessionIds = activeSessions.stream()
+                .limit(excess)
+                .map(RefreshTokenEntity::getSessionId)
+                .toList();
+        sessionRevoker.revokeSessions(userId, evictedSessionIds, SessionRevocationReason.DEVICE_LIMIT_REACHED);
+    }
+
+    private AuthDtos.AuthResponse authResponse(User user, String sessionId, String refreshToken) {
+        var token = jwt.issue(user.id(), user.username(), user.mustChangePassword(), sessionId);
+        return new AuthDtos.AuthResponse(
+                token,
+                jwt.ttlSeconds(),
+                refreshToken,
+                jwt.refreshTokenTtlSeconds(),
+                UserDto.from(user, avatarProps.publicBaseUrl())
+        );
+    }
+
+    private static ApiException invalidRefreshToken() {
+        return ApiException.unauthorized(INVALID_REFRESH_TOKEN_MESSAGE);
+    }
+
+    private static String newRefreshToken() {
+        return UUID.randomUUID().toString().replace("-", "");
+    }
+
+    private Instant refreshTokenExpiry() {
+        return Instant.now().plus(jwt.refreshTokenTtlSeconds(), ChronoUnit.SECONDS);
+    }
+}

@@ -1,0 +1,5 @@
+// Cấu hình nền của target "Share Extension". Kéo Generated.xcconfig vào để phần mở rộng
+// mang đúng số phiên bản của app (FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER) — App Store
+// đòi phần mở rộng và app chứa nó trùng phiên bản.
+#include? "Pods/Target Support Files/Pods-Share Extension/Pods-Share Extension.debug.xcconfig"
+#include "Generated.xcconfig"

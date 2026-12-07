@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Secure Attachment API (feature 016)
+  version: 1.0.0
+  description: >
+    Contract cho luồng upload / cấp link tải có kiểm soát quyền.
+    Mọi endpoint yêu cầu header `Authorization: Bearer <app JWT>` (AuthFilter chung /api/**).
+    Lỗi trả về theo envelope chung `common/ApiError` — xem docs-app-chat/api.md.
+
+paths:
+  /api/attachments:
+    post:
+      summary: Upload multipart (giữ tương thích, nay ghi bảng attachments)
+      description: >
+        Verify magic-byte + size ngay lúc upload (như hiện tại). Tạo row attachments
+        status=PENDING, verified=true. Response THAY ĐỔI so với 008: `id` nay là id
+        bản ghi DB (dùng để gắn vào message và refresh link); `url` là presigned GET ngắn hạn.
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttachmentPayload" }
+        "400": { description: EMPTY_FILE / INVALID_MIME / FILE_TOO_LARGE }
+        "429": { description: RATE_LIMITED (20/60s/user) }
+
+  /api/attachments/presign:
+    post:
+      summary: Xin presigned PUT URL (giữ tương thích, nay ghi bảng attachments)
+      description: >
+        Validate mime ∈ allowlist + size khai báo ≤ limit theo kind (như hiện tại).
+        Tạo row attachments status=PENDING, verified=false với metadata KHAI BÁO.
+        Nội dung thật được kiểm chứng lúc gắn vào message (verifyAndAttach).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mime, size, name]
+              properties:
+                mime: { type: string, example: application/pdf }
+                size: { type: integer, format: int64 }
+                name: { type: string, maxLength: 100 }
+                width: { type: integer, nullable: true }
+                height: { type: integer, nullable: true }
+                durationMs: { type: integer, format: int64, nullable: true }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  uploadUrl: { type: string, description: Presigned PUT, TTL 15 phút }
+                  attachment: { $ref: "#/components/schemas/AttachmentPayload" }
+        "400": { description: INVALID_MIME / FILE_TOO_LARGE / EMPTY_NAME }
+        "429": { description: RATE_LIMITED (20/60s/user) }
+
+  /api/attachments/{id}/url:
+    get:
+      summary: "MỚI — Refresh link tải cho một attachment (FR-004/FR-016)"
+      description: >
+        Cấp presigned GET mới. Điều kiện (FR-002/FR-005/FR-006): người gọi là thành viên
+        hiện tại của conversation chứa ít nhất một message SỐNG (không recall/hard-delete,
+        không hide-for-me) tham chiếu attachment này. Từ chối → log cảnh báo (userId +
+        attachmentId, KHÔNG log URL đã ký).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: { type: string, description: Presigned GET, TTL theo config }
+                  expiresAt: { type: string, format: date-time }
+        "403": { description: FORBIDDEN — không phải thành viên / message đã recall/xoá }
+        "404": { description: NOT_FOUND — attachment không tồn tại hoặc DELETED }
+        "429": { description: RATE_LIMITED (120/60s/user) }
+
+  # ---- Thay đổi contract trên endpoint sẵn có (mô tả delta, không định nghĩa lại) ----
+  /api/chat/dm/{peerId}/messages:
+    post:
+      summary: "DELTA — gửi tin nhắn đính kèm chuyển sang attachmentId"
+      description: >
+        Field `attachment` trong request đổi từ {url + metadata client khai} sang
+        `{ attachmentId: uuid }`. Server thực hiện verifyAndAttach: attachment phải
+        tồn tại, thuộc uploader = người gửi, chưa DELETED; nếu verified=false →
+        HEAD size + Tika 16KB đầu; fail → 400 INVALID_MIME / FILE_TOO_LARGE và object
+        bị xoá; OK → status=ATTACHED cùng transaction. Áp dụng tương tự cho
+        POST /api/chat/rooms/{roomId}/messages.
+
+components:
+  schemas:
+    AttachmentPayload:
+      type: object
+      description: >
+        Shape attachment trong MỌI response chứa message (history DM/room, realtime
+        event, pin, bookmark, forward, media/files gallery, search) — dựng tại
+        MessagePayload.of(). `url` LUÔN là presigned GET tươi; client dùng `id` làm
+        cache key và gọi /api/attachments/{id}/url khi hết hạn.
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string, description: Presigned GET ngắn hạn }
+        urlExpiresAt: { type: string, format: date-time }
+        mime: { type: string }
+        size: { type: integer, format: int64 }
+        name: { type: string }
+        width: { type: integer, nullable: true }
+        height: { type: integer, nullable: true }
+        durationMs: { type: integer, format: int64, nullable: true }

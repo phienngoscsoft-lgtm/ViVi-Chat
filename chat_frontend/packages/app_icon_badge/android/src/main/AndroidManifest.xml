@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 11+ giấu các gói khác khỏi app. Không khai ở đây thì không tìm
+         thấy receiver nào của launcher để gửi broadcast tới, và lời gọi âm thầm
+         không có tác dụng. Chỉ khai đúng điểm tiếp xúc mà LauncherBadge dùng,
+         không xin thấy toàn bộ launcher. -->
+    <queries>
+        <!-- Giao thức broadcast dùng chung của Samsung, LG, Sony... -->
+        <intent>
+            <action android:name="android.intent.action.BADGE_COUNT_UPDATE" />
+        </intent>
+    </queries>
+</manifest>

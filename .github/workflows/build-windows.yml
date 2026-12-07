@@ -1,0 +1,209 @@
+name: Build Windows Application
+
+on:
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+    inputs:
+      api_base_url:
+        description: 'API Base URL for the Windows build'
+        required: false
+        default: 'https://chat.sync.greentomatoes.online'
+      centrifugo_ws_url:
+        description: 'Centrifugo WS URL for the Windows build'
+        required: false
+        default: 'wss://chat.sync.greentomatoes.online/connection/websocket'
+  # Cố ý KHÔNG build tự động khi push: runner Windows tính gấp đôi phút, mỗi lần
+  # đẩy code đốt ~10 phút cho một installer thường không ai dùng tới. Cần bản
+  # Windows thì vào tab Actions → "Build Windows Application" → Run workflow.
+
+# Bấm chạy liên tiếp trên cùng một nhánh thì huỷ lượt cũ — xếp hàng vài lượt
+# build lỗi thời trên runner Windows là lãng phí thấy rõ.
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Package Windows Release
+    runs-on: windows-latest
+
+    # Cần quyền ghi để tạo GitHub Release chứa installer (xem bước 9).
+    permissions:
+      contents: write
+
+    steps:
+      # 1. Checkout codebase
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Install and cache Flutter SDK
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # Ghim đúng phiên bản dev đang dùng. Để 'stable' trôi tự do thì CI kéo
+          # về Flutter mới nhất, và CFE mới siết luật type-promotion khiến
+          # livekit_client 2.8.1 / pdfrx_engine 0.4.5 không còn biên dịch được.
+          flutter-version: '3.41.9'
+          channel: 'stable'
+          cache: true
+
+      # 3. Enable Windows support
+      - name: Enable Windows Desktop support
+        run: flutter config --enable-windows-desktop
+
+      # 4. Fetch dependencies
+      - name: Get packages
+        working-directory: chat_frontend
+        run: flutter pub get
+
+      # 4b. Tải sẵn thư viện native (libwebrtc + pdfium) trước khi build. Cả hai
+      # package tự tải binary từ GitHub Releases giữa lúc build, không retry và
+      # nuốt lý do lỗi — chi tiết trong chính script.
+      - name: Chuẩn bị native deps (libwebrtc + pdfium)
+        shell: pwsh
+        run: >
+          ${{ github.workspace }}/.github/scripts/windows-prepare-native-deps.ps1
+          -FlutterProjectDir ${{ github.workspace }}/chat_frontend
+
+      # 5. Build Release build (.exe + libraries)
+      - name: Build Windows Application
+        working-directory: chat_frontend
+        run: flutter build windows --release --dart-define=API_BASE_URL="${{ github.event.inputs.api_base_url || vars.API_BASE_URL || 'https://chat.sync.greentomatoes.online' }}" --dart-define=CENTRIFUGO_WS_URL="${{ github.event.inputs.centrifugo_ws_url || vars.CENTRIFUGO_WS_URL || 'wss://chat.sync.greentomatoes.online/connection/websocket' }}"
+
+      # 5a. Khi build đỏ vì "Building native assets failed", flutter chỉ nói
+      # "See the logs for more details" mà không in log nào. Lý do thật nằm trong
+      # stderr.txt của từng hook — in ra đây để không phải build lại mới biết.
+      - name: In log hook native assets (khi build lỗi)
+        if: failure()
+        working-directory: chat_frontend
+        shell: pwsh
+        run: |
+          $logs = Get-ChildItem .dart_tool\hooks_runner -Recurse -Filter std*.txt -ErrorAction SilentlyContinue
+          if (-not $logs) { Write-Host "Không có log hook nào"; exit 0 }
+          foreach ($log in $logs) {
+            if ($log.Length -eq 0) { continue }
+            Write-Host "===== $($log.FullName) ====="
+            Get-Content $log.FullName
+          }
+
+      # 5b. Đóng gói Visual C++ runtime cạnh exe (app-local deployment).
+      #
+      #     Máy người dùng chạy Windows nhưng có MSVCP140.dll cũ (vd 14.22 của
+      #     VS 2019) sẽ CRASH 0xc0000005 ngay sau khi dựng giao diện: app build
+      #     bằng toolset mới hơn nhiều nên gọi vào hàm mà bản cũ trong SYSTEM32
+      #     không có. Triệu chứng là màn hình trắng rồi tắt sau vài giây, và
+      #     KHÔNG để lại dòng nào trong nhật ký của app.
+      #
+      #     Windows ưu tiên DLL nằm cùng thư mục exe hơn SYSTEM32, nên chép các
+      #     DLL này vào bản đóng gói là đủ — không cần người dùng tự cài
+      #     Redistributable, và giữ được kiểu cài per-user không đòi quyền admin.
+      - name: Bundle Visual C++ runtime
+        working-directory: chat_frontend
+        shell: pwsh
+        run: |
+          $releaseDir = "build\windows\x64\runner\Release"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          if (-not $vsPath) { throw "Không tìm thấy Visual Studio qua vswhere" }
+
+          # Cấu trúc: VC\Redist\MSVC\<version>\x64\Microsoft.VC<toolset>.CRT\
+          # Lấy bản mới nhất để khớp với toolset vừa dùng để build.
+          $crtDir = Get-ChildItem -Path (Join-Path $vsPath 'VC\Redist\MSVC') `
+                      -Recurse -Directory -Filter 'Microsoft.VC*.CRT' -ErrorAction SilentlyContinue |
+                    Where-Object { $_.FullName -match '\\x64\\' } |
+                    Sort-Object FullName -Descending |
+                    Select-Object -First 1
+          if (-not $crtDir) { throw "Không tìm thấy thư mục redist CRT trong $vsPath" }
+
+          Write-Host "Chép CRT từ: $($crtDir.FullName)"
+          Copy-Item -Path (Join-Path $crtDir.FullName '*.dll') -Destination $releaseDir -Force
+
+          # Thiếu một trong hai file này là app chết ngay khi khởi động → dừng
+          # build tại đây còn hơn phát hành một bản cài hỏng.
+          foreach ($required in @('MSVCP140.dll', 'VCRUNTIME140.dll')) {
+            $target = Join-Path $releaseDir $required
+            if (-not (Test-Path $target)) { throw "Thiếu $required trong bản đóng gói" }
+            Write-Host "$required -> $((Get-Item $target).VersionInfo.FileVersion)"
+          }
+
+      # 6. Cài Inno Setup (không có sẵn trên windows-latest) để tạo trình cài đặt.
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      # 7. Đóng gói thư mục Release thành trình cài đặt NovaChat-Setup-<ver>.exe.
+      #    ISCC đọc installer/sync.iss → xuất ra installer/dist/.
+      - name: Build Windows Installer
+        working-directory: chat_frontend
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Path
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) { $iscc = "$env:ProgramFiles\Inno Setup 6\ISCC.exe" }
+          & $iscc installer\sync.iss
+
+      # 8. Phát hành installer dưới dạng GitHub Release — ĐÂY là nơi lấy file
+      #    gửi cho khách.
+      #
+      #    Không dùng artifact làm kênh chính vì repo private: artifact ăn vào
+      #    hạn mức lưu trữ 500 MB của gói Free, hết hạn mức là bước upload fail
+      #    dù build đã xanh, và GitHub chỉ tính lại dung lượng mỗi 6–12 giờ nên
+      #    xoá bớt cũng không thông ngay. Release asset không tính vào hạn mức
+      #    đó và cho link tải cố định, không hết hạn.
+      #
+      #    Tên file kèm số run vì `installer/sync.iss` hard-code AppVersion
+      #    1.0.0 — không có hậu tố này thì mọi bản build đều trùng tên.
+      #
+      #    CHỈ trên main: bấm chạy được trên mọi nhánh, nhưng release là kênh
+      #    phát hành cho khách — mỗi lần build một nhánh đang làm dở mà đẻ ra
+      #    một release công khai thì danh sách release thành bãi rác và không
+      #    còn phân biệt được đâu là bản gửi đi được.
+      #    Bản build từ nhánh lấy ở artifact của bước 9.
+      - name: Publish installer to GitHub Release
+        if: github.ref == 'refs/heads/main'
+        working-directory: chat_frontend
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Lệnh gh trả mã lỗi khác 0 là chuyện bình thường ở đây (release chưa
+          # tồn tại) → tự kiểm tra $LASTEXITCODE thay vì để bước fail ngay.
+          $ErrorActionPreference = 'Continue'
+
+          $exe = Get-ChildItem installer\dist\NovaChat-Setup-*.exe | Select-Object -First 1
+          if (-not $exe) { throw "Không tìm thấy installer trong installer\dist" }
+
+          $tag = "windows-build-${{ github.run_number }}"
+          # Đổi tên (không nhân bản) để bước artifact bên dưới không bắt được
+          # hai file cùng khớp NovaChat-Setup-*.exe.
+          $name = "$($exe.BaseName)-build${{ github.run_number }}$($exe.Extension)"
+          Rename-Item $exe.FullName -NewName $name
+          $asset = Join-Path $exe.DirectoryName $name
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag `
+              --target ${{ github.sha }} `
+              --prerelease `
+              --title "NovaChat Windows build #${{ github.run_number }}" `
+              --notes "Bản build Windows tự động từ commit ${{ github.sha }}."
+            if ($LASTEXITCODE -ne 0) { throw "Tạo release $tag thất bại" }
+          }
+
+          gh release upload $tag $asset --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Tải installer lên release $tag thất bại" }
+
+          Write-Host "Installer: $(gh release view $tag --json url --jq .url)"
+
+      # 9. Trên main, artifact chỉ là bản tiện tay để tải ngay từ trang run: hết
+      #    hạn mức lưu trữ thì bỏ qua, không kéo cả job xuống fail vì file thật
+      #    đã nằm ở release phía trên. Trên nhánh khác thì ngược lại — không có
+      #    release nên đây là cách DUY NHẤT lấy installer, upload hỏng mà job
+      #    vẫn xanh thì người đẩy code tưởng có bản build để thử nhưng không có.
+      - name: Upload Windows Installer (artifact, best-effort)
+        uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.ref == 'refs/heads/main' }}
+        with:
+          name: NovaChat-Windows-Installer
+          path: chat_frontend/installer/dist/NovaChat-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0 # .exe đã nén sẵn, nén lại chỉ tốn thời gian

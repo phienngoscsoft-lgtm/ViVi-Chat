@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trùng AppColors.brandBlue (lib/core/theme/app_colors.dart). -->
+    <color name="splash_background">#0077C3</color>
+</resources>

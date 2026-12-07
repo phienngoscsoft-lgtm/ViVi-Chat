@@ -1,0 +1,163 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Quyền kết nối Internet (Bắt buộc cho bản build Release) -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Quyền sử dụng Camera (Chụp ảnh/quay video gửi đi) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Quyền ghi âm giọng nói (Tin nhắn thoại) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Quyền đọc bộ nhớ (Chọn ảnh/file gửi đi) -->
+    <!-- Dành cho Android 12 trở xuống -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- WRITE + requestLegacyExternalStorage (thẻ application): "Lưu về máy" ghi
+         thẳng vào thư mục Tải xuống. Android 11+ không cần quyền; Android 10 trở
+         xuống phải có cả hai. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+    <!-- Feature 034 từng xin "Truy cập tất cả tệp" để màn chọn tệp trong app liệt kê
+         mọi tài liệu trên Android 11+. Google Play chỉ cấp quyền này cho app quản lý
+         tệp / diệt virus / sao lưu, nên từ khi phát hành qua Play (11/2026) Android 11+
+         dùng trình chọn tệp của hệ thống. tools:node="remove" để không plugin nào kéo
+         quyền này trở lại qua manifest merge. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+
+    <!-- Dành cho Android 13 trở lên (API 33+) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- Android 14+ (API 34): người dùng chọn "Chỉ một số ảnh". Thiếu khai báo
+         này hệ thống chạy chế độ tương thích: quyền chỉ tạm trong phiên và app
+         không biết mình đang bị giới hạn để mời chọn thêm. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+
+    <!-- Quyền hiển thị thông báo (Bắt buộc trên Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <!-- Gửi vị trí hiện tại (geolocator). Thiếu khai báo này plugin ném
+         PermissionDefinitionsNotFoundException, không hiện hộp thoại xin quyền.
+         Khai cả COARSE vì Android 12+ cho người dùng chọn "vị trí gần đúng". -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Feature 017 — Gọi thoại/video (LiveKit/WebRTC) -->
+    <!-- Điều khiển audio session: chuyển loa trong/loa ngoài trong cuộc gọi -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Định tuyến âm thanh sang tai nghe Bluetooth khi đang gọi (API 31+) -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Feature 018 — Màn hình cuộc gọi đến full-screen khi máy khóa (Android 14+
+         user có thể thu hồi; khi đó degrade thành heads-up notification) -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- Feature 017 — Foreground service giữ cuộc gọi sống khi khoá màn hình
+         (flutter_foreground_task). CHỈ type `microphone`: cuộc gọi thoại KHÔNG
+         có quyền CAMERA, mà plugin dùng FOREGROUND_SERVICE_TYPE_MANIFEST nên FGS
+         luôn claim đúng type khai ở đây cho MỌI cuộc gọi. Nếu thêm `camera`,
+         cuộc gọi thoại sẽ ném SecurityException khi startForeground → crash.
+         Camera của cuộc gọi video tạm dừng khi vào nền và được republish qua
+         `onAppResumed()` khi quay lại foreground — không cần FGS type camera. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application
+        android:label="NovaChat"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:requestLegacyExternalStorage="true"
+        android:usesCleartextTraffic="true">
+        <!-- Feature 018 — KHÔNG đặt android:taskAffinity="" ở đây: khi bấm "Nghe"
+             trên UI cuộc gọi native, flutter_callkit_incoming mở app bằng launch
+             intent kèm REORDER_TO_FRONT|CLEAR_TOP|SINGLE_TOP nhưng KHÔNG có
+             NEW_TASK. Affinity rỗng khiến intent đó không khớp task đang chạy của
+             app → Android dựng MainActivity trong một task riêng và để nó ở trạng
+             thái không hiển thị: cuộc gọi kết nối (nghe được) nhưng màn hình gọi
+             không bao giờ hiện, người dùng phải tự mở app. Với affinity mặc định,
+             intent khớp đúng task hiện có và đưa task đó lên foreground, dùng lại
+             instance sẵn có nhờ singleTop.
+
+             KHÔNG khai showWhenLocked/turnScreenOn tĩnh ở đây: app sẽ hiện đè màn
+             khoá mỗi lần bật lại màn hình dù máy chưa mở khoá, mở trình chọn tệp /
+             Cài đặt là bị đá về màn khoá (Oppo ColorOS). MainActivity.kt bật động
+             chỉ khi có cuộc gọi — xem CallLockScreenService. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Nhận chia sẻ từ hệ thống. KHÔNG gắn các intent-filter này lại vào
+             MainActivity: share sheet mở activity đích trong task của app nguồn,
+             sinh thêm một MainActivity + FlutterEngine thứ hai chạy song song.
+             Activity trong suốt này chỉ chuyển tiếp intent về task của app rồi
+             đóng — xem ShareReceiverActivity.kt. -->
+        <activity
+            android:name=".ShareReceiverActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+        <!-- Kênh thông báo mặc định cho Firebase Cloud Messaging -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="chat_messages_channel_v4" />
+
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+        <!-- Feature 017 — Foreground service của flutter_foreground_task giữ cuộc
+             gọi sống khi khoá màn hình. KHÔNG đổi tên service. Type CHỈ
+             `microphone` (dùng chung cho cả gọi thoại lẫn video) — xem lý do ở
+             khối uses-permission phía trên: thêm `camera` làm gọi thoại crash. -->
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="microphone"
+            android:exported="false" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

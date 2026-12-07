@@ -1,0 +1,59 @@
+# Lớp phủ CHỈ để thử stack production trên máy dev — không bao giờ dùng cho khách.
+#
+#   docker compose -p app-chat-localtest \
+#     -f docker-compose.prod.yml -f docker-compose.local-test.yml \
+#     --env-file .env.local-test up -d
+#
+# Ba khác biệt so với bản prod:
+#   1. Không SSL — nginx chạy HTTP cổng 80 (nginx.local-test.conf).
+#   2. Mọi service nội bộ KHÔNG mở cổng ra host, để không đụng stack dev đang chạy
+#      (dev đã chiếm 5432/6379/8000/9000/7880-7882). Chỉ nginx cổng 80 ra ngoài.
+#   3. URL công khai trỏ http://localhost thay vì domain khách.
+services:
+  postgres:
+    ports: !override []
+
+  redis:
+    ports: !override []
+
+  minio:
+    ports: !override []
+
+  centrifugo:
+    ports: !override []
+    environment:
+      # centrifugo-config/config.json cho phép "http://localhost:*" — pattern đó đòi
+      # PHẢI có port, trong khi trình duyệt mở qua cổng 80 gửi Origin trần
+      # "http://localhost". Không thêm dòng này thì Centrifugo trả 403 và app báo
+      # "Kênh tin nhắn tức thời — Không đạt" dù mọi thứ khác đều xanh.
+      # Biến môi trường ghi đè giá trị trong file config.
+      - CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=http://localhost
+
+  backend:
+    ports: !override []
+    # `--env-file` của lệnh compose chỉ dùng để nội suy ${...} trong file YAML; nó KHÔNG
+    # thay `env_file:` của service. Không ghi đè dòng này thì backend nạp `.env` dev của
+    # repo (user `chat`) trong khi Postgres được tạo bằng credential của .env.local-test
+    # → HikariPool quay vòng "password authentication failed" mà không nói rõ vì sao.
+    env_file: !override
+      - .env.local-test
+    environment:
+      # Presigned URL ký theo Host: phải khớp địa chỉ trình duyệt thật sự gọi tới.
+      - APP_STORAGE_PUBLIC_BASE_URL=http://localhost/chat-attachments
+      - APP_AVATAR_PUBLIC_BASE_URL=http://localhost/avatars
+
+  sticker-seed:
+    environment:
+      - APP_STORAGE_PUBLIC_BASE_URL=http://localhost/chat-attachments
+
+  livekit:
+    # Media UDP không đi qua nginx nên gọi video KHÔNG dùng được ở chế độ này.
+    # Muốn thử gọi: dừng stack dev (`make down`) rồi bỏ dòng override này.
+    ports: !override []
+
+  nginx:
+    ports: !override
+      - "80:80"
+    volumes: !override
+      - ./nginx.local-test.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend-dist:/usr/share/nginx/html:ro

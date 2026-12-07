@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: Call API — 017-livekit-call
+  description: >
+    REST control-plane cho cuộc gọi thoại/video. Mọi endpoint (trừ webhook) yêu cầu
+    Bearer JWT app token; lỗi trả theo envelope ApiError chung
+    (docs-app-chat/api.md — Quy ước lỗi).
+  version: 1.0.0
+paths:
+  /api/calls:
+    post:
+      summary: Bắt đầu cuộc gọi trong một conversation (FR-001, FR-002, FR-008)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [conversationId, mediaType]
+              properties:
+                conversationId: { type: string, example: "c_01J8..." }
+                mediaType: { type: string, enum: [audio, video] }
+      responses:
+        "200":
+          description: >
+            Cuộc gọi tạo mới (RINGING) — trả JoinInfo để người gọi vào room chờ.
+            Nếu conversation đã có cuộc gọi đang sống (nhóm), trả JoinInfo của cuộc
+            gọi hiện có (join thay vì tạo — edge case gọi trùng).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JoinInfo" }
+        "403": { description: "NOT_A_MEMBER — không thuộc conversation (FR-017)" }
+        "409":
+          description: >
+            CALLER_BUSY — người gọi đang trong cuộc gọi khác (FR-008);
+            hoặc CALLEE_BUSY — gọi 1-1 khi người kia đang bận (outcome=busy được ghi).
+        "422": { description: "CALL_FULL — cuộc gọi nhóm hiện có đã đủ 8 người (FR-016)" }
+
+  /api/calls/{callId}/accept:
+    post:
+      summary: Chấp nhận lời mời / tham gia cuộc gọi đang diễn ra (FR-003, FR-014)
+      parameters:
+        - { name: callId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: JoinInfo — token LiveKit TTL ~120s, grant đúng room này.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JoinInfo" }
+        "403": { description: "NOT_A_MEMBER (FR-017)" }
+        "409": { description: "CALLER_BUSY — đang bận cuộc khác (FR-008)" }
+        "410": { description: "CALL_ENDED — cuộc gọi đã kết thúc/hết hạn chuông" }
+        "422": { description: "CALL_FULL — đã đủ 8 người (FR-016)" }
+
+  /api/calls/{callId}/decline:
+    post:
+      summary: Từ chối lời mời (FR-003)
+      parameters:
+        - { name: callId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: "Đã ghi nhận; 1-1 → call ENDED(declined); publish call.ring.stop" }
+        "410": { description: "CALL_ENDED" }
+
+  /api/calls/{callId}/cancel:
+    post:
+      summary: Người gọi hủy khi đang đổ chuông (FR-004)
+      parameters:
+        - { name: callId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: "Call ENDED(cancelled); overlay bên kia đóng ngay" }
+        "403": { description: "NOT_INITIATOR — chỉ người gọi được cancel" }
+        "410": { description: "CALL_ENDED" }
+
+  /api/calls/{callId}/leave:
+    post:
+      summary: Chủ động rời cuộc gọi (FR-006) — fallback khi webhook chậm
+      parameters:
+        - { name: callId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: "Đã rời; nếu là người cuối → call ENDED(completed)" }
+
+  /api/calls/active:
+    get:
+      summary: Cuộc gọi đang sống của một conversation (banner FR-013) hoặc của chính mình
+      parameters:
+        - { name: conversationId, in: query, required: false, schema: { type: string } }
+      responses:
+        "200":
+          description: Cuộc gọi RINGING/ACTIVE hoặc null.
+          content:
+            application/json:
+              schema:
+                nullable: true
+                $ref: "#/components/schemas/Call"
+
+  /api/livekit/webhook:
+    post:
+      summary: Nhận sự kiện LiveKit (participant_joined/left, room_finished)
+      description: >
+        Xác thực bằng JWT trong header Authorization do LiveKit ký bằng API
+        key/secret (không dùng app token). Xử lý idempotent — sự kiện trùng không
+        tạo tin nhắn hệ thống thứ hai.
+      responses:
+        "200": { description: OK }
+        "401": { description: "Chữ ký webhook không hợp lệ" }
+
+components:
+  schemas:
+    Call:
+      type: object
+      properties:
+        id: { type: string, example: "call_01J8..." }
+        conversationId: { type: string }
+        initiatorId: { type: string }
+        mediaType: { type: string, enum: [audio, video] }
+        status: { type: string, enum: [ringing, active, ended] }
+        outcome:
+          type: string
+          nullable: true
+          enum: [completed, missed, declined, cancelled, busy, disconnected]
+        participantCount: { type: integer, example: 3 }
+        ringStartedAt: { type: string, format: date-time }
+        answeredAt: { type: string, format: date-time, nullable: true }
+    JoinInfo:
+      type: object
+      description: Thông tin để client kết nối LiveKit — token TTL ngắn (~120s).
+      properties:
+        call: { $ref: "#/components/schemas/Call" }
+        livekitUrl: { type: string, example: "wss://chat.sync.greentomatoes.online/livekit" }
+        livekitToken: { type: string, description: "JWT HS256, grant roomJoin đúng 1 room call-<id>" }

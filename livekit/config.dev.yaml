@@ -1,0 +1,38 @@
+# Cấu hình LiveKit — DEV LOCAL (feature 017).
+# Secret KHÔNG nằm ở đây: cặp key/secret nạp qua env LIVEKIT_KEYS trong
+# docker-compose.dev.yml (cùng nguyên tắc SEC-05 như Centrifugo).
+# FR-020: không cấu hình egress/ingress/recording — server không lưu nội dung media.
+
+port: 7880
+
+rtc:
+  # Port đơn thay vì dải 50000+ (research R6) — đủ cho ≤8 người, ít cửa firewall.
+  tcp_port: 7881
+  udp_port: 7882
+  # Dev local: client cùng máy/LAN, không cần STUN dò IP public.
+  use_external_ip: false
+  # QUAN TRỌNG (Docker Desktop): không khai node_ip thì LiveKit quảng bá IP
+  # container (172.x) — trình duyệt trên host không với tới → join được nhưng
+  # không có tiếng/hình. 127.0.0.1 đủ cho test 2 trình duyệt cùng máy.
+  # Test bằng iPhone/thiết bị khác trong LAN: đổi thành IP LAN của máy Mac
+  # (vd 192.168.1.x) và restart container.
+  node_ip: 127.0.0.1
+
+turn:
+  enabled: false # dev local không có NAT giữa client và server
+
+room:
+  # Room tự hủy nhanh khi trống — backend là nguồn sự thật vòng đời cuộc gọi.
+  empty_timeout: 60
+  # Chặn tầng cuối; giới hạn nghiệp vụ 8 người enforce ở backend khi cấp token.
+  max_participants: 8
+
+webhook:
+  # Ký webhook bằng key này — PHẢI trùng tên key trong LIVEKIT_KEYS.
+  api_key: app-chat-key
+  urls:
+    # Backend dev chạy trên host (make backend), LiveKit chạy trong Docker.
+    - http://host.docker.internal:8080/api/livekit/webhook
+
+logging:
+  level: info

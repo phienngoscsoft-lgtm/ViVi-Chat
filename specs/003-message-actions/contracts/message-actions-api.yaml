@@ -1,0 +1,495 @@
+openapi: 3.0.3
+info:
+  title: app-chat Message Actions API
+  version: "1.0.0"
+  description: |
+    Endpoint mới cho feature 003-message-actions: Reply (qua mở rộng sendDm), Recall, Forward
+    multi-recipient, Bookmark persist, Delete-for-me (Hide) persist.
+
+    Tất cả endpoint:
+    - Yêu cầu `Authorization: Bearer <JWT>` (trừ khi nêu khác).
+    - Trả `ApiError` envelope theo `chat-backend/.../common/ApiError` cho mọi 4xx/5xx.
+    - Realtime side-effect qua kênh `chat:dm:<dmKey>`.
+
+servers:
+  - url: http://localhost:8080
+    description: Dev local
+  - url: /
+    description: Same-origin (prod)
+
+tags:
+  - name: Reply
+    description: Reply via send endpoint (mở rộng `/api/chat/dm/{peerId}/messages`).
+  - name: Recall
+    description: Thu hồi tin đã gửi.
+  - name: Forward
+    description: Chuyển tiếp tin tới nhiều người nhận.
+  - name: Bookmark
+    description: Đánh dấu tin nhắn cá nhân (Tin nhắn quan trọng).
+  - name: Hide
+    description: Xoá ở phía tôi (delete-for-me, persist).
+
+paths:
+
+  # ─────────────────────── Reply (mở rộng send) ───────────────────────
+  /api/chat/dm/{peerId}/messages:
+    post:
+      tags: [Reply]
+      summary: Gửi tin DM (tuỳ chọn kèm reply ref) — endpoint đã tồn tại được mở rộng
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: peerId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+            examples:
+              plain:
+                summary: Tin thường (không reply)
+                value:
+                  text: "hello"
+                  clientMessageId: "c_2"
+              reply:
+                summary: Reply tin X
+                value:
+                  text: "đồng ý"
+                  clientMessageId: "c_3"
+                  replyToMessageId: "m_42"
+      responses:
+        "200":
+          description: OK — tin đã được tạo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagePayload"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: peerId không tồn tại hoặc reply target nằm ngoài DM
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "409":
+          description: |
+            Reply tới tin đã thu hồi (REPLY_TO_RECALLED), hoặc retry với cùng clientMessageId
+            khác conflict.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+  # ─────────────────────── Recall ───────────────────────
+  /api/chat/messages/{messageId}/recall:
+    post:
+      tags: [Recall]
+      summary: Thu hồi tin nhắn (sender only, không giới hạn thời gian — theo Zalo)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: |
+            OK. Idempotent — gọi lại trên tin đã recall trả về cùng `recalledAt`. Backend
+            đã cascade xoá reactions + auto-unpin (publish event riêng).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecallResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Caller không phải sender → RECALL_FORBIDDEN
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "404":
+          description: messageId không tồn tại hoặc không thuộc DM của caller
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+  # ─────────────────────── Forward ───────────────────────
+  /api/chat/messages/forward:
+    post:
+      tags: [Forward]
+      summary: Chuyển tiếp 1..20 tin tới 1..10 recipient (atomic batch, idempotent)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForwardRequest"
+            examples:
+              single:
+                summary: Forward 1 tin tới 1 recipient
+                value:
+                  messageIds: ["m_42"]
+                  recipientUserIds: ["u_carol"]
+                  clientBatchId: "fwd-2026-05-17-001"
+              multi:
+                summary: Forward 3 tin tới 2 recipient (6 tin mới được tạo)
+                value:
+                  messageIds: ["m_42", "m_43", "m_44"]
+                  recipientUserIds: ["u_carol", "u_dave"]
+                  clientBatchId: "fwd-2026-05-17-002"
+      responses:
+        "200":
+          description: |
+            OK. Idempotent — retry cùng clientBatchId trả response cũ.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForwardResponse"
+        "400":
+          description: |
+            Validation fail: BATCH_TOO_LARGE / SELF_FORWARD_NOT_ALLOWED / RECIPIENT_NOT_FOUND.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: ≥ 1 messageId không tồn tại hoặc không thuộc DM của caller
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "409":
+          description: ≥ 1 tin đã bị recall → MESSAGE_RECALLED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+  # ─────────────────────── Bookmark ───────────────────────
+  /api/chat/messages/{messageId}/bookmark:
+    put:
+      tags: [Bookmark]
+      summary: Đánh dấu hoặc bỏ đánh dấu một tin nhắn (cá nhân)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetBookmarkRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookmarkState"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: messageId không tồn tại hoặc không thuộc DM của caller
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "409":
+          description: BOOKMARK_LIMIT_REACHED (đã có ≥ 1000 bookmark)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+  /api/me/bookmarks:
+    get:
+      tags: [Bookmark]
+      summary: Liệt kê bookmark cá nhân (Tin nhắn quan trọng)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 30 }
+        - in: query
+          name: before
+          schema: { type: integer, description: "Timestamp ms làm cursor — chỉ lấy bookmark có bookmarkedAt < before." }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookmarkListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  # ─────────────────────── Hide (delete-for-me persist) ───────────────────────
+  /api/chat/messages/{messageId}/hide-for-me:
+    post:
+      tags: [Hide]
+      summary: Ẩn 1 tin ở phía caller (không ảnh hưởng peer, không undo)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Không trả body — idempotent
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: messageId không tồn tại hoặc không thuộc DM của caller
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+  /api/chat/messages/hide-for-me/batch:
+    post:
+      tags: [Hide]
+      summary: Ẩn nhiều tin ở phía caller (atomic batch ≤ 50)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HideBatchRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HideBatchResponse"
+        "400":
+          description: BATCH_TOO_LARGE (> 50)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: ≥ 1 messageId không thuộc DM của caller — toàn batch fail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiError" }
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: Validation lỗi
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+    Unauthorized:
+      description: Thiếu token hoặc token không hợp lệ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
+
+  schemas:
+
+    ApiError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Error code, vd VALIDATION_FAILED / UNAUTHORIZED / RECALL_FORBIDDEN / MESSAGE_RECALLED / BOOKMARK_LIMIT_REACHED / BATCH_TOO_LARGE / SELF_FORWARD_NOT_ALLOWED / RECIPIENT_NOT_FOUND / REPLY_TO_RECALLED
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    SendMessageRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        clientMessageId:
+          type: string
+          maxLength: 64
+        replyToMessageId:
+          type: string
+          maxLength: 40
+          description: |
+            ID tin gốc đang được quote. Phải thuộc cùng DM với caller. Nếu tin gốc đã bị recall
+            → 409 REPLY_TO_RECALLED.
+
+    MessagePayload:
+      type: object
+      required: [id, from, ts, isRecalled, isForwarded]
+      properties:
+        id: { type: string }
+        from: { type: string, description: "userId người gửi" }
+        text:
+          type: string
+          nullable: true
+          description: NULL khi `isRecalled=true`
+        ts: { type: integer, format: int64 }
+        clientMessageId: { type: string, nullable: true }
+        reactions:
+          type: array
+          items: { $ref: "#/components/schemas/ReactionItem" }
+        isRecalled: { type: boolean }
+        isForwarded: { type: boolean }
+        replyTo:
+          $ref: "#/components/schemas/ReplyToRef"
+
+    ReplyToRef:
+      type: object
+      nullable: true
+      required: [messageId, isRecalled]
+      properties:
+        messageId: { type: string }
+        snippet:
+          type: string
+          nullable: true
+          description: NULL nếu tin gốc đã bị recall
+        senderName:
+          type: string
+          nullable: true
+        isRecalled:
+          type: boolean
+          description: Runtime evaluation — server tính bằng JOIN messages.recalled_at của tin gốc
+
+    ReactionItem:
+      type: object
+      required: [userId, emoji]
+      properties:
+        userId: { type: string }
+        emoji: { type: string }
+
+    RecallResponse:
+      type: object
+      required: [messageId, recalledAt]
+      properties:
+        messageId: { type: string }
+        recalledAt: { type: integer, format: int64 }
+
+    ForwardRequest:
+      type: object
+      required: [messageIds, recipientUserIds, clientBatchId]
+      properties:
+        messageIds:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { type: string }
+        recipientUserIds:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: { type: string }
+        clientBatchId:
+          type: string
+          minLength: 1
+          maxLength: 64
+
+    ForwardResponse:
+      type: object
+      required: [batchId, created]
+      properties:
+        batchId: { type: string }
+        created:
+          type: array
+          items: { $ref: "#/components/schemas/ForwardedMessageEntry" }
+
+    ForwardedMessageEntry:
+      type: object
+      required: [messageId, recipientUserId, conversationId]
+      properties:
+        messageId: { type: string }
+        recipientUserId: { type: string }
+        conversationId: { type: string }
+        forwardedFromMessageId: { type: string }
+
+    SetBookmarkRequest:
+      type: object
+      required: [bookmarked]
+      properties:
+        bookmarked: { type: boolean }
+
+    BookmarkState:
+      type: object
+      required: [messageId, bookmarked]
+      properties:
+        messageId: { type: string }
+        bookmarked: { type: boolean }
+        bookmarkedAt:
+          type: integer
+          format: int64
+          nullable: true
+
+    BookmarkListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/BookmarkEntry" }
+        nextBefore:
+          type: integer
+          format: int64
+          nullable: true
+        hasMore:
+          type: boolean
+
+    BookmarkEntry:
+      type: object
+      required: [message, originDm, bookmarkedAt]
+      properties:
+        message: { $ref: "#/components/schemas/MessagePayload" }
+        originDm:
+          type: object
+          required: [conversationId, peer]
+          properties:
+            conversationId: { type: string }
+            peer:
+              type: object
+              properties:
+                id: { type: string }
+                username: { type: string }
+                displayName: { type: string }
+        bookmarkedAt: { type: integer, format: int64 }
+
+    HideBatchRequest:
+      type: object
+      required: [messageIds]
+      properties:
+        messageIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { type: string }
+
+    HideBatchResponse:
+      type: object
+      required: [hiddenCount]
+      properties:
+        hiddenCount: { type: integer }

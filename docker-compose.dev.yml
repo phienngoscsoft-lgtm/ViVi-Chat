@@ -1,0 +1,115 @@
+# Stack phát triển: Centrifugo + Redis + Postgres (giai đoạn 2).
+
+services:
+  centrifugo:
+    image: centrifugo/centrifugo:v6
+    container_name: app_chat_centrifugo
+    command: centrifugo --config=/centrifugo/config.json --admin.enabled
+    # Secret không nằm trong config.json (SEC-05) — nạp qua env. Đây là giá trị
+    # DEV-LOCAL cố định (khớp CENTRIFUGO_LOCAL_HMAC/API_KEY trong Makefile), CỐ Ý
+    # không đọc secret prod từ .env. Prod set qua .env ở docker-compose.prod.yml.
+    environment:
+      - CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY=dev-only-centrifugo-hmac-please-change-min-32bytes
+      - CENTRIFUGO_HTTP_API_KEY=my-api-key-doi-thanh-cua-ban
+      - CENTRIFUGO_ADMIN_PASSWORD=admin123
+      - CENTRIFUGO_ADMIN_SECRET=dev-admin-secret
+    volumes:
+      - ./centrifugo-config/config.json:/centrifugo/config.json:ro
+    ports:
+      - "8000:8000"
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: app_chat_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    container_name: app_chat_postgres
+    # jit=off: `messages` chia theo tháng nên plan của GET /api/conversations gộp
+    # hơn 20 partition, cost ước tính vượt 500k — Postgres kết luận "query đắt" và
+    # gọi LLVM compile 542 hàm. Đo được 1489ms compile cho một query chạy 9ms, và
+    # cái giá đó lặp lại 5 lần đầu TRÊN MỖI connection mới (custom plan), đúng lúc
+    # app vừa mở và prefetch đang mở thêm connection. Chat là OLTP — query ngắn,
+    # chạy nhiều — nên JIT luôn lỗ ở đây.
+    command: >
+      postgres
+      -c jit=off
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-chat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chat}
+      POSTGRES_DB: ${POSTGRES_DB:-chat}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "chat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: app_chat_minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # Web console
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # Tạo sẵn bucket "chat-attachments" (Feature 008) và "avatars" (Feature 015)
+  # khi MinIO khởi động xong. Chạy 1 lần rồi exit — không restart.
+  minio-init:
+    image: minio/mc:latest
+    container_name: app_chat_minio_init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin};
+      mc mb --ignore-existing local/${MINIO_BUCKET:-chat-attachments};
+      mc anonymous set none local/${MINIO_BUCKET:-chat-attachments};
+      mc mb --ignore-existing local/${APP_AVATAR_BUCKET:-avatars};
+      mc anonymous set download local/${APP_AVATAR_BUCKET:-avatars};
+      "
+
+  # Feature 017 — LiveKit SFU cho gọi thoại/video. Secret DEV-LOCAL cố định
+  # (khớp mặc định trong application.yml), CỐ Ý không đọc từ .env — prod set
+  # qua .env ở docker-compose.prod.yml (cùng nguyên tắc với Centrifugo ở trên).
+  livekit:
+    image: livekit/livekit-server:v1.9
+    container_name: app_chat_livekit
+    command: --config /etc/livekit.yaml
+    environment:
+      - "LIVEKIT_KEYS=app-chat-key: dev-only-livekit-secret-please-change-min-32bytes"
+    volumes:
+      - ./livekit/config.dev.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"       # signal WebSocket (client kết nối trực tiếp ở dev)
+      - "7881:7881"       # media qua TCP (fallback khi UDP bị chặn)
+      - "7882:7882/udp"   # media UDP (port đơn, mux — research R6)
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  miniodata:

@@ -1,0 +1,86 @@
+--- lib/features/chat/widgets/message_composer.dart
++++ lib/features/chat/widgets/message_composer.dart
+@@ -193,6 +193,8 @@
+   int _selectedSuggestionIndex = 0;
+   final OverlayPortalController _suggestionsPortal = OverlayPortalController();
+   final LayerLink _suggestionsLink = LayerLink();
++  // Map storing explicitly selected mention names to their user IDs
++  final Map<String, String> _selectedMentions = {};
+   final LayerLink _composerLink = LayerLink();
+   // Chức năng ghi âm thoại (Voice Message)
+   /// Phần gõ sau lệnh `@GIF` khi composer đang ở chế độ tìm GIF; `null` là
+@@ -703,7 +705,7 @@
+     if (_gifQuery != null) return;
+     // Emoticon cuối câu (`hí hí :)`) chưa có khoảng trắng phía sau nên chưa
+     // được [EmoticonInputFormatter] chốt — đổi nốt trước khi gửi.
+-    final text = replaceStandaloneEmoticons(_ctrl.text.trim());
++    var text = replaceStandaloneEmoticons(_ctrl.text.trim());
+     if ((text.isEmpty && _draftFiles.isEmpty) || !widget.enabled) return;
+     // Chốt chặn cuối: emoji/mention chèn qua controller không đi qua
+     // inputFormatters nên vẫn có thể đẩy text vượt trần.
+@@ -711,10 +713,24 @@
+       AppToast.show(context, 'Tin nhắn tối đa $kMessageTextMaxLength ký tự');
+       return;
+     }
+-    // Suy ra @mention từ text CUỐI + danh sách thành viên thật (userId bền khi
+-    // đổi tên). Re-derive thay vì bám state để tránh lệch khi user sửa/xoá.
+-    final (mentionedUserIds, mentionsAll) = _resolveMentions(text);
++    
++    // Feature: Đổi tên không mất mention
++    final (mentionedUserIds, mentionsAll, processedText) = _resolveMentions(text);
++    text = processedText;
++    
+     _ctrl.clear();
++    _selectedMentions.clear();
++    
+     final filesToSend = List<ClipboardFile>.from(_draftFiles);
+     setState(() {
+@@ -726,17 +742,30 @@
+   }
+ 
+-  /// Quét [text] tìm mention khớp ranh giới từ với thành viên nhóm → trả
+-  /// (danh sách userId, cờ nhắc cả nhóm). Rỗng cho DM (không có roomMembers).
+-  (List<String>, bool) _resolveMentions(String text) {
++  /// Quét [text] tìm mention khớp ranh giới từ với thành viên nhóm, hoặc dựa vào 
++  /// danh sách đã chọn tay. Trả về (danh sách userId, cờ nhắc cả nhóm, text sau khi thay <@id>).
++  (List<String>, bool, String) _resolveMentions(String text) {
+     final members = widget.roomMembers;
+-    if (members == null || members.isEmpty) return (const [], false);
++    if (members == null || members.isEmpty) return (const [], false, text);
++    
+     final ids = <String>[];
++    var processedText = text;
++    
++    // 1. Quét các tên đã được chọn thủ công từ suggestion list (độ chính xác tuyệt đối)
++    _selectedMentions.forEach((name, userId) {
++      if (textMentionsName(text, name)) {
++        ids.add(userId);
++        processedText = processedText.replaceAll('@$name', '<@$userId>');
++      }
++    });
++
++    // 2. Quét dự phòng cho các tên được gõ bằng tay mà không chọn từ suggestion
+     for (final member in members) {
+-      if (textMentionsName(text, member.displayName)) {
++      if (textMentionsName(text, member.displayName) && !ids.contains(member.userId)) {
+         ids.add(member.userId);
++        processedText = processedText.replaceAll('@${member.displayName}', '<@${member.userId}>');
+       }
+     }
++    
+     final mentionsAll = textMentionsName(text, 'All');
+-    return (ids, mentionsAll);
++    return (ids, mentionsAll, processedText);
+   }
+ 
+@@ -931,6 +960,11 @@
+       final inserted = '${item.code} ';
+       final newText = '$beforeAt$inserted$afterCursor';
+ 
++      // Lưu lại ID của user vừa được chọn để chuẩn bị encode `<@id>` khi submit.
++      if (item.type == MentionSuggestionType.member) {
++        _selectedMentions[item.displayName] = item.id;
++      }
++
+       _ctrl.value = TextEditingValue(
+         text: newText,

@@ -1,0 +1,50 @@
+--- lib/features/chat/widgets/message_bubble.dart
++++ lib/features/chat/widgets/message_bubble.dart
+@@ -10,6 +10,7 @@
+ import 'package:share_plus/share_plus.dart';
+ import 'package:url_launcher/url_launcher.dart';
+ 
++import '../../../data/models/room.dart' show RoomMember;
+ import '../../../core/app_config.dart';
+ import '../../../core/constants/message_status.dart';
+ import '../../../core/layout/adaptive_layout.dart';
+@@ -52,6 +53,7 @@
+     this.isDeleted = false,
+     this.isRecalled = false,
+     this.mentionNames = const [],
++    this.roomMembers = const [],
+     this.attachments = const [],
+     this.status = MessageStatus.sent,
+     this.onRetry,
+@@ -82,6 +84,7 @@
+   final String text;
+   final DateTime timestamp;
+   final List<String> mentionNames;
++  final List<RoomMember> roomMembers;
+   final List<Attachment> attachments;
+ 
+   /// Dùng để định vị menu & reaction picker. Truyền xuống nếu parent không wrap
+@@ -1134,6 +1137,7 @@
+                                     height: 1.35,
+                                   ),
+                                   mentionNames: widget.mentionNames,
++                                  roomMembers: widget.roomMembers,
+                                 ),
+                               ),
+                             ),
+@@ -1157,6 +1161,7 @@
+                                     height: 1.35,
+                                   ),
+                                   mentionNames: widget.mentionNames,
++                                  roomMembers: widget.roomMembers,
+                                 ),
+                               ),
+                             ),
+@@ -1751,6 +1756,7 @@
+                     fontStyle: isRecalled ? FontStyle.italic : FontStyle.normal,
+                     color: AppColors.textSecondary,
+                   ),
++                  roomMembers: widget.roomMembers,
+                 ),
+               ),
+               maxLines: 2,

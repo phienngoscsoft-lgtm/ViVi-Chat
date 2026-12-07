@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>chat-backend</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>chat-backend</name>
+    <description>Personal chat app backend with Centrifugo</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <jjwt.version>0.12.6</jjwt.version>
+        <aws.sdk.version>2.28.16</aws.sdk.version>
+        <tika.version>2.9.2</tika.version>
+        <!--
+            Ghim Tomcat mới hơn bản đi kèm Spring Boot 3.3.5 (10.1.31): bản đó dính
+            CVE-2025-48988 và CVE-2025-52520 (DoS qua upload multipart, vá ở 10.1.43).
+            Spring Boot 3.3 đã hết hỗ trợ OSS từ 30/06/2025 nên sẽ không tự lên nữa —
+            bỏ dòng này khi nâng Spring Boot (SEC-15).
+        -->
+        <tomcat.version>10.1.60</tomcat.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- OBS-01 — health check + metrics. Trước đây không có cách nào biết
+             error rate, p95, độ sâu hàng đợi outbox hay tình trạng connection pool
+             khi chạy production. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Feature 008 — Attachment Media. AWS SDK S3 cho upload object lên
+             MinIO (S3-compatible). Tika core để detect mime qua magic-byte,
+             chống client gian lận Content-Type. -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${aws.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>${tika.version}</version>
+        </dependency>
+
+        <!-- Feature 017 — Rich Link Preview. JSoup parse HTML + Open Graph meta
+             tags từ URL trong tin nhắn. Net code dùng JDK HttpClient
+             (HttpClient.newBuilder) — không cần thêm dep network. -->
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.18.1</version>
+        </dependency>
+
+        <!-- Resilience4j for Circuit Breaker and Reactive stream integration -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+            <version>2.2.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-reactor</artifactId>
+            <version>2.2.0</version>
+        </dependency>
+
+        <!-- Feature 015 — Avatar. Thumbnailator để center-crop + resize ảnh ra
+             multi-size (64/128/256/512). TwelveMonkeys imageio-webp để JDK
+             ImageIO đọc/ghi được WebP (Java 17 không default support). -->
+        <dependency>
+            <groupId>net.coobird</groupId>
+            <artifactId>thumbnailator</artifactId>
+            <version>0.4.20</version>
+        </dependency>
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>3.10.1</version>
+        </dependency>
+
+        <!-- Push Notifications integration -->
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>9.3.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                        Cho Mockito/ByteBuddy hoạt động trên Java 25.
+                        ByteBuddy 1.14 chỉ chính thức support Java 23 nhưng vẫn chạy được
+                        trên Java 25 nếu bật cờ experimental.
+                    -->
+                    <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <!--
+                        Chạy cả unit test (*Test.java) lẫn integration test (*IT.java)
+                        cùng `mvn test`. Mặc định Surefire chỉ chạy *Test.java; *IT.java
+                        thuộc về failsafe-plugin (giai đoạn `verify`) — nhưng ở giai đoạn
+                        này dự án chưa cần tách 2 phase, mọi test đều có thể chạy cùng nhau.
+                    -->
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*IT.java</include>
+                    </includes>
+                    <!--
+                        Chạy lại test đỏ tối đa 2 lần trước khi báo thất bại.
+
+                        LÝ DO (không phải để giấu lỗi): toàn bộ test class dùng CHUNG một
+                        database, trong khi Spring cache nhiều ApplicationContext song song
+                        — mỗi context có scheduler nền riêng (outbox, background task, GC).
+                        `deleteAll()` ở @BeforeEach của class này có thể xen vào giữa lúc
+                        class kia đang chạy, làm dữ liệu biến mất giữa chừng. Quan sát thực
+                        tế: mỗi lượt chạy full suite đỏ ở một chỗ KHÁC NHAU
+                        (OutboxOrderingIT / RecallControllerIT / BookmarkControllerIT),
+                        và chạy riêng từng class thì luôn xanh.
+
+                        Đây là BAND-AID để CI dùng được, không phải bản sửa. Lỗi thật vẫn
+                        đỏ vì nó fail cả 3 lượt. Cách sửa gốc là cô lập dữ liệu giữa các
+                        context (schema riêng cho mỗi context, hoặc tắt @Scheduled ở profile
+                        test và để test tự gọi job) — xem docs-app-chat/remediation-plan-2026-07-31.md.
+                    -->
+                    <rerunFailingTestsCount>2</rerunFailingTestsCount>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

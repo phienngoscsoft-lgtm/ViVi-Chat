@@ -1,0 +1,353 @@
+server:
+  port: ${SERVER_PORT:8080}
+  # SEC-04: chỉ tin X-Forwarded-For khi request đến từ proxy nội bộ tin cậy.
+  # NATIVE bật Tomcat RemoteIpValve → rewrite getRemoteAddr() thành IP client thật
+  # CHỈ khi peer trực tiếp nằm trong internal-proxies (mặc định Tomcat: loopback +
+  # dải private 10/8, 172.16/12, 192.168/16). Client gọi thẳng rồi bịa XFF sẽ bị
+  # bỏ qua → không tạo được bucket rate-limit mới. Đặt NONE nếu deploy không có proxy;
+  # đặt lại internal-proxies bên dưới nếu proxy đứng ở dải IP khác.
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:NATIVE}
+  tomcat:
+    remoteip:
+      internal-proxies: ${SERVER_TOMCAT_INTERNAL_PROXIES:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|169\.254\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.1[6-9]{1}\.\d{1,3}\.\d{1,3}|172\.2[0-9]{1}\.\d{1,3}\.\d{1,3}|172\.3[0-1]{1}\.\d{1,3}\.\d{1,3}|0:0:0:0:0:0:0:1|::1}
+
+# OBS-01 — Actuator. Chạy trên CỔNG RIÊNG (mặc định 8081) để không lộ ra internet
+# cùng cổng API: chỉ cần không map/không mở firewall cổng này là endpoint quản trị
+# nằm ngoài tầm với từ bên ngoài, không phụ thuộc cấu hình reverse proxy.
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        # Chỉ mở đúng thứ cần: health cho container/loadbalancer, prometheus cho
+        # scrape metrics, info để biết build đang chạy.
+        include: health,prometheus,info
+  endpoint:
+    health:
+      # Chi tiết chỉ hiện trên cổng quản trị nội bộ, không lộ ra ngoài.
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: chat-backend
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+spring:
+  application:
+    name: chat-backend
+  # Mặc định Spring Boot cho MỌI @Scheduled chung một luồng: job dọn đêm chạy lâu
+  # (xoá tệp MinIO, dọn tin) là job hết giờ đổ chuông, nhắc hẹn, outbox phải xếp
+  # hàng chờ (PERF-10). Mỗi job fixedDelay vẫn không bao giờ chạy chồng lên chính nó.
+  task:
+    scheduling:
+      pool:
+        size: ${APP_SCHEDULING_POOL_SIZE:4}
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/chat}
+    username: ${POSTGRES_USER:chat}
+    password: ${POSTGRES_PASSWORD:chat}
+    hikari:
+      # Pool size env-driven: prod (feature 016, ~300 user) set 30 qua APP_DB_POOL_MAX;
+      # dev giữ 10. Giữ dưới postgres max_connections (mặc định 100).
+      maximum-pool-size: ${APP_DB_POOL_MAX:10}
+      # minimum-idle nâng 2→4 (dev): lúc app vừa mở, FE prefetch top 5 hội thoại
+      # bắn tới ~5 request DB đồng thời (xem _runPreFetchTopConversations) — pool
+      # chỉ giữ sẵn 2 connection idle thì phải mở connection vật lý mới giữa
+      # chừng, cộng dồn latency đúng lúc user vừa tap vào hội thoại đầu tiên.
+      minimum-idle: ${APP_DB_POOL_MIN_IDLE:4}
+      # Trần an toàn cho MỌI kết nối của app (rà soát DB 2026-09-26 — trước đây không có):
+      # - statement_timeout: truy vấn chạy mãi không được giữ connection vô hạn — pool
+      #   chỉ 10–30 connection, vài câu kẹt là cả app treo theo. Đặt rộng vì có câu
+      #   hợp lệ khá lâu: xoá mềm toàn bộ tin khi giải tán nhóm đo được 15s/400 nghìn tin.
+      # - idle_in_transaction_session_timeout: transaction bị bỏ dở (lỗi giữa chừng, chờ
+      #   dịch vụ ngoài) không được giữ khoá dòng và chặn autovacuum mãi.
+      # Flyway KHÔNG đi qua pool này (spring.flyway.user bên dưới) nên migration dựng
+      # index trên bảng lớn không bị trần cắt ngang.
+      connection-init-sql: >-
+        SELECT set_config('statement_timeout', '${APP_DB_STATEMENT_TIMEOUT:120s}', false),
+        set_config('idle_in_transaction_session_timeout', '${APP_DB_IDLE_IN_TX_TIMEOUT:5min}', false)
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    # Khai user/password riêng thì Spring Boot mở cho Flyway một kết nối KHÔNG qua pool
+    # Hikari — không mang connection-init-sql ở trên, migration chạy bao lâu cũng được.
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+  # Feature 008/009 — Attachment upload: 008 image ≤10MB / video ≤25MB; 009
+  # file generic ≤50MB → max-file-size đặt 55MB dư overhead multipart.
+  # max-request-size phải ≥ max-file-size.
+  servlet:
+    multipart:
+      max-file-size: ${APP_MULTIPART_MAX_FILE_SIZE:210MB}
+      max-request-size: ${APP_MULTIPART_MAX_REQUEST_SIZE:210MB}
+
+centrifugo:
+  api-url: ${CENTRIFUGO_API_URL:http://localhost:8000}
+  api-key: ${CENTRIFUGO_API_KEY:my-api-key-doi-thanh-cua-ban}
+  hmac-secret: ${CENTRIFUGO_HMAC_SECRET:dev-only-centrifugo-hmac-please-change-min-32bytes}
+  # Hạn token kết nối + token kênh (phút). Ngắn là để người bị đá / bị thu hồi phiên
+  # mất quyền nghe kênh sau tối đa chừng này thời gian (SEC-10).
+  token-ttl-minutes: ${CENTRIFUGO_TOKEN_TTL_MINUTES:15}
+  ws-url: ${CENTRIFUGO_WS_URL:ws://localhost:8000/connection/websocket}
+
+# Feature 017 — LiveKit media server (gọi thoại/video). Tên key cố định
+# app-chat-key phải khớp LIVEKIT_KEYS của container livekit + webhook.api_key
+# trong livekit/config.*.yaml. Secret dev-local khớp docker-compose.dev.yml.
+livekit:
+  ws-url: ${LIVEKIT_WS_URL:ws://localhost:7880}
+  api-url: ${LIVEKIT_API_URL:http://localhost:7880}
+  api-key: ${LIVEKIT_API_KEY:app-chat-key}
+  api-secret: ${LIVEKIT_API_SECRET:dev-only-livekit-secret-please-change-min-32bytes}
+  token-ttl-seconds: ${LIVEKIT_TOKEN_TTL_SECONDS:120}
+
+app:
+  # Access log ở biên HTTP (RequestLoggingFilter). Request chậm hơn ngưỡng được
+  # nâng lên mức WARN để lọc nhanh khi máy khách kêu "app ì".
+  logging:
+    slow-request-ms: ${APP_SLOW_REQUEST_MS:1000}
+    excluded-paths: ${APP_LOG_EXCLUDED_PATHS:/api/health}
+  jwt:
+    secret: ${APP_JWT_SECRET:dev-only-secret-please-change-min-32bytes}
+    ttl-minutes: ${APP_JWT_TTL_MINUTES:15}
+    refresh-token-ttl-days: ${APP_REFRESH_TOKEN_TTL_DAYS:30}
+    max-devices: ${APP_JWT_MAX_DEVICES:5}
+  # Bản quyền on-premise. Chỉ có tác dụng khi chạy từ JAR đóng gói (bản giao khách);
+  # chạy từ mã nguồn (mvn spring-boot:run, test suite) thì bỏ qua kiểm tra.
+  # Không có cờ tắt kiểm tra — xem ghi chú trong LicenseCheckerService.
+  license:
+    file-path: ${APP_LICENSE_FILE_PATH:license.key}
+  # Khoá tài khoản có hiệu lực ngay trên instance thực hiện thao tác; con số này
+  # là độ trễ tối đa cho các instance khác (xem AccountStatusCache).
+  account-status:
+    cache-ttl-seconds: ${APP_ACCOUNT_STATUS_CACHE_TTL_SECONDS:30}
+  auth:
+    allow-registration: ${APP_AUTH_ALLOW_REGISTRATION:false}
+    registration-secret: ${APP_AUTH_REGISTRATION_SECRET:dev-only-registration-secret}
+    admin-password: ${APP_ADMIN_PASSWORD:admin123}
+  read-receipts:
+    max-group-members: ${APP_READ_RECEIPTS_MAX_GROUP_MEMBERS:50}
+  room:
+    min-members: ${APP_ROOM_MIN_MEMBERS:3}
+    max-members: ${APP_ROOM_MAX_MEMBERS:100}
+    default-history-limit: ${APP_ROOM_DEFAULT_HISTORY_LIMIT:50}
+    max-history-limit: ${APP_ROOM_MAX_HISTORY_LIMIT:100}
+  cors:
+    allowed-origins:
+      - http://localhost:*
+  message-actions:
+    bookmark:
+      max-per-user: ${APP_BOOKMARK_MAX_PER_USER:1000}
+    forward:
+      max-messages-per-batch: ${APP_FORWARD_MAX_MESSAGES_PER_BATCH:20}
+      max-recipients-per-batch: ${APP_FORWARD_MAX_RECIPIENTS_PER_BATCH:10}
+    hide:
+      max-per-batch: ${APP_HIDE_MAX_PER_BATCH:50}
+    recall:
+      max-per-batch: ${APP_RECALL_MAX_PER_BATCH:50}
+      recall-window-hours: ${APP_RECALL_WINDOW_HOURS:24}
+  typing:
+    debounce-seconds: ${APP_TYPING_DEBOUNCE_SECONDS:2}
+    client-timeout-seconds: ${APP_TYPING_CLIENT_TIMEOUT_SECONDS:3}
+  # Feature 036 — Trạng thái hoạt động. online-window-seconds vừa là ngưỡng
+  # "đang hoạt động", vừa là khoảng ân hạn cho người bấm home rồi quay lại.
+  # BẤT BIẾN: online-window-seconds * 1000 >= 2 * scan-interval-ms, sai thì
+  # ứng dụng từ chối khởi động (xem PresenceProperties).
+  presence:
+    scan-interval-ms: ${APP_PRESENCE_SCAN_INTERVAL_MS:20000}
+    online-window-seconds: ${APP_PRESENCE_ONLINE_WINDOW_SECONDS:60}
+    retention-days: ${APP_PRESENCE_RETENTION_DAYS:30}
+    max-batch-size: ${APP_PRESENCE_MAX_BATCH_SIZE:200}
+    peer-cache-ttl-seconds: ${APP_PRESENCE_PEER_CACHE_TTL_SECONDS:60}
+  # Feature 017 — Vòng đời cuộc gọi: timeout đổ chuông (FR-005), trần người
+  # trong cuộc gọi (FR-016), grace chờ reconnect trước khi coi là rời (FR-012).
+  call:
+    ring-timeout-seconds: ${APP_CALL_RING_TIMEOUT_SECONDS:60}
+    max-participants: ${APP_CALL_MAX_PARTICIPANTS:8}
+    reconnect-grace-seconds: ${APP_CALL_RECONNECT_GRACE_SECONDS:30}
+    # Feature 022 — giới hạn bình chọn & Hỏi–Đáp trong cuộc gọi.
+    interaction:
+      poll-question-max-length: ${APP_CALL_POLL_QUESTION_MAX_LENGTH:500}
+      poll-option-max-length: ${APP_CALL_POLL_OPTION_MAX_LENGTH:200}
+      poll-min-options: ${APP_CALL_POLL_MIN_OPTIONS:2}
+      poll-max-options: ${APP_CALL_POLL_MAX_OPTIONS:10}
+      question-text-max-length: ${APP_CALL_QUESTION_TEXT_MAX_LENGTH:1000}
+  # Push VoIP (PushKit) cho iPhone — kênh duy nhất iOS chịu đánh thức app đã tắt để đổ
+  # chuông cuộc gọi. FCM không chuyển được loại push này nên backend tự gọi APNs.
+  # Bỏ trống KEY/KEY_ID/TEAM_ID → không gửi push VoIP, mọi thứ khác chạy như cũ.
+  apns:
+    # base64 của cả file AuthKey_XXXXXXXXXX.p8:  base64 -i AuthKey_XXXXXXXXXX.p8 | tr -d '\n'
+    key-base64: ${APNS_KEY_BASE64:}
+    key-id: ${APNS_KEY_ID:}
+    team-id: ${APNS_TEAM_ID:}
+    bundle-id: ${APNS_BUNDLE_ID:com.novachat.app}
+    # true khi phần lớn iPhone chạy bản cài từ Xcode. Chỉ đổi thứ tự thử hai máy chủ dưới
+    # đây; token không hợp ở máy chủ này luôn được thử nốt ở máy chủ kia.
+    sandbox: ${APNS_SANDBOX:false}
+    production-url: ${APNS_PRODUCTION_URL:https://api.push.apple.com}
+    sandbox-url: ${APNS_SANDBOX_URL:https://api.sandbox.push.apple.com}
+  # Feature 008 — Attachment storage (MinIO S3-compat dev local).
+  # endpoint: nơi backend kết nối; public-base-url: prefix mà client tải về.
+  # Trong dev đều là http://localhost:9000/<bucket>; production tách CDN.
+  storage:
+    endpoint: ${APP_STORAGE_ENDPOINT:http://localhost:9000}
+    region: ${APP_STORAGE_REGION:us-east-1}
+    bucket: ${MINIO_BUCKET:chat-attachments}
+    access-key: ${MINIO_ROOT_USER:minioadmin}
+    secret-key: ${MINIO_ROOT_PASSWORD:minioadmin}
+    public-base-url: ${APP_STORAGE_PUBLIC_BASE_URL:http://localhost:9000/chat-attachments}
+    max-image-mb: ${APP_STORAGE_MAX_IMAGE_MB:20}
+    max-video-mb: ${APP_STORAGE_MAX_VIDEO_MB:100}
+    max-file-mb: ${APP_STORAGE_MAX_FILE_MB:200}
+    max-audio-mb: ${APP_STORAGE_MAX_AUDIO_MB:10}
+    # Feature 016 — TTL presigned GET URL. Link tải hết hạn sau N phút; client
+    # tự refresh qua GET /api/attachments/{id}/url.
+    download-url-ttl-minutes: ${APP_STORAGE_DOWNLOAD_URL_TTL_MINUTES:15}
+    # Trần cho mỗi lệnh nhỏ tới storage: dò tệp (HEAD + đọc 16KB đầu) khi gắn tệp vào tin,
+    # và xoá object. Chúng chạy TRONG transaction, giữ một connection DB: không có trần thì MinIO treo
+    # giữ connection tới ~90s (mặc định SDK: 30s đọc × 3 lần thử) và vài lượt gửi tệp là
+    # cạn pool, cả app treo theo. MinIO cùng mạng docker trả lời trong vài ms.
+    probe-timeout-seconds: ${APP_STORAGE_PROBE_TIMEOUT_SECONDS:5}
+    # Chấp nhận MỌI định dạng file — không allowlist mime. Server vẫn detect
+    # mime thật qua magic-byte (Tika) để ghi metadata + áp size limit theo loại;
+    # presigned GET ép Content-Disposition: attachment để file HTML/SVG không
+    # render trực tiếp trên domain MinIO (chống stored-XSS).
+  # Feature 015 — Avatar. Dùng cùng MinIO endpoint với storage attachments;
+  # bucket riêng "avatars" để tách concern. public-base-url phải khớp với
+  # bucket trên domain MinIO public (anonymous download policy).
+  # gc.grace-period = thời gian giữ object cũ sau khi user/admin trash;
+  # gc.cron = lịch quét bảng avatar_trash để xoá vật lý.
+  avatar:
+    bucket: ${APP_AVATAR_BUCKET:avatars}
+    public-base-url: ${APP_AVATAR_PUBLIC_BASE_URL:http://localhost:9000/avatars}
+    max-bytes: ${APP_AVATAR_MAX_BYTES:5242880}     # 5 MB
+    gc:
+      grace-period: ${APP_AVATAR_GC_GRACE:PT24H}   # ISO-8601 Duration
+      cron: ${APP_AVATAR_GC_CRON:0 0 * * * *}     # hourly
+  # Feature 017 — Link preview. debug-enabled bật endpoint /api/debug/link-preview
+  # (bề mặt SSRF) — mặc định false ở prod, chỉ override true trong dev (SEC-03).
+  link-preview:
+    debug-enabled: ${APP_LINK_PREVIEW_DEBUG_ENABLED:false}
+  # Feature 016 — Vòng đời attachment: orphan-hours = hạn file mồ côi (PENDING
+  # chưa gắn vào tin nhắn) trước khi AttachmentGcJob dọn object + đánh dấu DELETED.
+  attachment:
+    orphan-hours: ${APP_ATTACHMENT_ORPHAN_HOURS:24}
+    gc-cron: ${APP_ATTACHMENT_GC_CRON:0 30 2 * * *}  # daily at 2:30 AM (sau message GC)
+  # Feature 031 — Hạn mức kho cá nhân. Vượt quota-mb thì nội dung lưu mới mang
+  # diện TEMPORARY và tự xoá sau temporary-ttl-days; đường lưu không bị chặn.
+  # expiry-cron đặt SAU message GC (2:00) và attachment GC (2:30) để ba job dọn
+  # không tranh nhau xoá cùng một object trong một phút.
+  #
+  # quota-mb là trần MỖI NGƯỜI DÙNG, không phải trần toàn hệ thống: nhu cầu đĩa
+  # thực tế là quota-mb × số người. 5120 (5GB) hợp với máy đĩa rộng và số người
+  # ít; triển khai đông người hoặc đĩa chật phải hạ xuống — xem bảng "ba van
+  # điều chỉnh" trong docs-app-chat/deployment.md.
+  my-documents:
+    quota-mb: ${APP_MY_DOCUMENTS_QUOTA_MB:5120}
+    warn-percent: ${APP_MY_DOCUMENTS_WARN_PERCENT:80}
+    temporary-ttl-days: ${APP_MY_DOCUMENTS_TEMPORARY_TTL_DAYS:30}
+    expiry-cron: ${APP_MY_DOCUMENTS_EXPIRY_CRON:0 0 3 * * *}  # daily at 3 AM
+  # Feature 039 — Sticker cá nhân. Mỗi con số là van cho từng bản cài: máy nhỏ
+  # (2GB) giữ max-concurrent 2 để xử lý ảnh không giành heap của chat/cuộc gọi.
+  # quota-zone: múi giờ tính "ngày" của lượt tạo — container chạy UTC nên không
+  # dùng múi giờ máy. Ảnh nằm ở chat-attachments/sticker/personal/ (bucket này
+  # nằm trong backup hằng đêm — đừng chuyển sang bucket khác).
+  personal-sticker:
+    max-active-per-user: ${APP_PERSONAL_STICKER_MAX_ACTIVE:100}
+    daily-create-limit: ${APP_PERSONAL_STICKER_DAILY_LIMIT:30}
+    quota-zone: ${APP_PERSONAL_STICKER_QUOTA_ZONE:Asia/Ho_Chi_Minh}
+    max-upload-bytes: ${APP_PERSONAL_STICKER_MAX_UPLOAD_BYTES:5242880}   # 5 MB
+    max-input-edge: ${APP_PERSONAL_STICKER_MAX_INPUT_EDGE:4096}
+    max-aspect-ratio: ${APP_PERSONAL_STICKER_MAX_ASPECT_RATIO:4.0}
+    output-max-edge: ${APP_PERSONAL_STICKER_OUTPUT_MAX_EDGE:512}
+    output-max-bytes: ${APP_PERSONAL_STICKER_OUTPUT_MAX_BYTES:512000}   # 500 KB
+    max-concurrent-processing: ${APP_PERSONAL_STICKER_MAX_CONCURRENT:2}
+    processing-wait-timeout: ${APP_PERSONAL_STICKER_WAIT_TIMEOUT:PT30S}
+  # Feature 040 — Định dạng văn bản tin nhắn. Trần khối lượng định dạng của MỘT
+  # tin, chặn tin sửa tay làm treo máy người nhận (FR-021). Tin thật hiếm khi
+  # vượt 50 đoạn; 500 đoạn ≈ 22 KB, payload realtime vẫn dưới 40 KB.
+  message-format:
+    max-spans: ${APP_MESSAGE_FORMAT_MAX_SPANS:500}
+    max-list-lines: ${APP_MESSAGE_FORMAT_MAX_LIST_LINES:500}
+  # Tab GIF — kho GIF ngoài KLIPY (thay Tenor, bị Google đóng 30/06/2026).
+  # Key lấy ở https://partner.klipy.com; để trống thì backend tự tắt tính năng
+  # và client ẩn tab GIF. Key nằm trong đường dẫn URL nên KHÔNG lộ ra client:
+  # mọi lời gọi đi qua /api/gifs/*.
+  # max-send-bytes: trần cho bản GIF tải về gửi đi (bản nét nhất của KLIPY có
+  # thể vài MB — quá nặng cho một tin nhắn).
+  gif:
+    api-key: ${KLIPY_API_KEY:}
+    base-url: ${KLIPY_BASE_URL:https://api.klipy.com}
+    locale: ${KLIPY_LOCALE:vi_VN}
+    content-filter: ${KLIPY_CONTENT_FILTER:medium}
+    max-send-bytes: ${KLIPY_MAX_SEND_BYTES:5242880}  # 5 MB
+  message:
+    gc:
+      grace-period: ${APP_MESSAGE_GC_GRACE:PT720H} # 30 days
+      cron: ${APP_MESSAGE_GC_CRON:0 0 2 * * *}     # daily at 2 AM
+      batch-size: ${APP_MESSAGE_GC_BATCH_SIZE:500}  # số tin nạp mỗi lô — giải tán nhóm lớn không nạp cả trăm nghìn tin vào RAM
+  refresh-token:
+    gc:
+      cron: ${APP_REFRESH_TOKEN_GC_CRON:0 0 0 * * *} # daily at midnight
+  # Snapshot idempotency của chuyển tiếp chỉ cần sống qua các lượt gửi lại (vài phút);
+  # giữ 1 ngày cho rộng rồi dọn — không thì bảng phình theo mọi lượt chuyển tiếp, và nội
+  # dung tin (kể cả tin về sau bị thu hồi) nằm lại trong DB/backup.
+  forward:
+    batch-gc:
+      grace-period: ${APP_FORWARD_BATCH_GC_GRACE:PT24H} # 1 day
+      cron: ${APP_FORWARD_BATCH_GC_CRON:0 45 3 * * *}    # daily at 3:45 AM
+  # DB-03 — GC bảng tăng trưởng vô hạn. Chỉ xoá row đã xử lý xong (PROCESSED)
+  # cũ hơn grace-period; row DEAD_LETTER được giữ lại + cảnh báo WARN.
+  outbox:
+    gc:
+      grace-period: ${APP_OUTBOX_GC_GRACE:PT168H}   # 7 days
+      cron: ${APP_OUTBOX_GC_CRON:0 30 3 * * *}      # daily at 3:30 AM
+    # Payload chứa nội dung tin (kể cả tin về sau bị thu hồi): xoá sớm sau khi phát xong,
+    # không để nằm trong DB/backup suốt 7 ngày chờ GC xoá dòng.
+    payload-scrub:
+      after: ${APP_OUTBOX_PAYLOAD_SCRUB_AFTER:PT10M}
+      cron: ${APP_OUTBOX_PAYLOAD_SCRUB_CRON:0 */10 * * * *}  # every 10 minutes
+    # PERF-01 — hàng đợi đường dispatch realtime (đơn luồng, giữ thứ tự publish).
+    dispatch:
+      queue-capacity: ${APP_OUTBOX_DISPATCH_QUEUE_CAPACITY:1000}
+  # PERF-01 — pool riêng cho push notification. Tách khỏi luồng dispatch đơn để
+  # một tin nhắn nhóm đông người không chặn realtime của toàn hệ thống.
+  push:
+    dispatch:
+      core-size: ${APP_PUSH_DISPATCH_CORE_SIZE:4}
+      max-size: ${APP_PUSH_DISPATCH_MAX_SIZE:8}
+      queue-capacity: ${APP_PUSH_DISPATCH_QUEUE_CAPACITY:500}
+  background-tasks:
+    gc:
+      grace-period: ${APP_BACKGROUND_TASKS_GC_GRACE:PT168H} # 7 days
+      cron: ${APP_BACKGROUND_TASKS_GC_CRON:0 40 3 * * *}    # daily at 3:40 AM
+  # device_tokens: xoá token nguội (last_seen_at cũ hơn grace-period).
+  device-tokens:
+    gc:
+      grace-period: ${APP_DEVICE_TOKENS_GC_GRACE:PT2160H}  # 90 days
+      cron: ${APP_DEVICE_TOKENS_GC_CRON:0 50 3 * * *}      # daily at 3:50 AM
+
+logging:
+  level:
+    # Mặc định INFO cho production; bật DEBUG/TRACE qua env khi cần debug ở dev.
+    # Tránh để DEBUG cố định vì nhiều log ở mức thấp có thể chứa PII (SEC-06).
+    com.example.chat: ${APP_LOG_LEVEL:INFO}
+  pattern:
+    # Chèn traceId (RequestTrace) vào mọi dòng log để `docker logs | grep <id>`
+    # dựng lại được trọn chuỗi xử lý của một request. Dấu "-" là log ngoài phạm vi
+    # một request (job nền, khởi động). Chỉ ghi đè phần level thay vì cả pattern
+    # console để giữ nguyên PID/thread trong định dạng mặc định của Spring Boot.
+    level: "%5p [%X{traceId:--}]"

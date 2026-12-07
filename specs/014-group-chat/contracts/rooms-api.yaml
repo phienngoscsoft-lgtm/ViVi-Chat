@@ -1,0 +1,307 @@
+openapi: 3.0.3
+info:
+  title: Group Chat API — Feature 014
+  version: 1.0.0
+  description: |
+    REST endpoint cho Group Chat (Nhóm trò chuyện) — feature 014.
+    Mọi endpoint yêu cầu JWT app token ở header `Authorization: Bearer <token>`.
+    Mọi endpoint yêu cầu caller phải là member của room (trừ POST /api/rooms).
+    Admin-only endpoint trả 403 nếu caller không phải admin.
+servers:
+  - url: http://localhost:8080
+    description: Local dev
+paths:
+  /api/rooms:
+    post:
+      summary: Tạo nhóm chat mới
+      description: |
+        Tạo room với creator = ADMIN, các member khác = MEMBER.
+        Idempotent theo `clientRoomId` (nếu cung cấp + đã tồn tại → trả room hiện có).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoomRequest'
+      responses:
+        '200':
+          description: Tạo thành công (hoặc trả room đã tạo trước đó nếu idempotent hit)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomDto'
+        '400':
+          description: VALIDATION_FAILED — memberIds < 2 hoặc > 99, name > 100 ký tự, memberIds chứa id không tồn tại
+        '401':
+          description: Unauthorized
+  /api/rooms/{id}:
+    get:
+      summary: Lấy thông tin nhóm
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomDto'
+        '403':
+          description: Caller không phải member
+        '404':
+          description: Room không tồn tại hoặc đã soft-deleted
+    put:
+      summary: Đổi tên / avatar nhóm (admin only)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRoomRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomDto'
+        '403':
+          description: Caller không phải admin
+        '400':
+          description: VALIDATION_FAILED
+    delete:
+      summary: Soft-delete nhóm (admin only)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '204':
+          description: Đã soft-delete
+        '403':
+          description: Caller không phải admin
+  /api/rooms/{id}/leave:
+    post:
+      summary: Tự rời nhóm
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '204':
+          description: Đã rời. Nếu caller là admin cuối, hệ thống đã auto-promote member cũ nhất trước khi gỡ caller.
+        '403':
+          description: Caller không phải member
+  /api/rooms/{id}/members:
+    get:
+      summary: Danh sách thành viên
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomMemberDto'
+        '403':
+          description: Caller không phải member
+    post:
+      summary: Thêm thành viên (admin only)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMembersRequest'
+      responses:
+        '200':
+          description: Đã thêm — trả danh sách member mới được thêm
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomMemberDto'
+        '400':
+          description: VALIDATION_FAILED hoặc MEMBER_LIMIT_EXCEEDED (>100) hoặc MEMBER_ALREADY_EXISTS
+        '403':
+          description: Caller không phải admin
+  /api/rooms/{id}/members/{userId}:
+    delete:
+      summary: Kick thành viên (admin only)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '204':
+          description: Đã kick
+        '400':
+          description: SELF_KICK_FORBIDDEN — admin phải dùng /leave thay vì kick chính mình
+        '403':
+          description: Caller không phải admin
+        '404':
+          description: User không phải member của room
+  /api/rooms/{id}/members/{userId}/role:
+    put:
+      summary: Đổi vai trò admin/member (admin only)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+        - name: userId
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeRoleRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomMemberDto'
+        '400':
+          description: VALIDATION_FAILED — role không hợp lệ
+        '403':
+          description: Caller không phải admin
+  /api/rooms/{id}/messages:
+    post:
+      summary: Gửi tin nhắn vào nhóm
+      description: |
+        Reuse pipeline với DM: body giống POST /api/chat/dm/{peerId}/messages.
+        Idempotent theo `clientMessageId`.
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageDto'
+        '403':
+          description: Caller không phải member
+    get:
+      summary: Lịch sử tin nhắn (paginated)
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+        - name: before
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+          description: Cursor — chỉ trả tin có createdAt < before
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 50, minimum: 1, maximum: 100 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MessageDto'
+                  nextBefore:
+                    type: string
+                    format: date-time
+                    nullable: true
+        '403':
+          description: Caller không phải member
+
+components:
+  parameters:
+    RoomId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+  schemas:
+    CreateRoomRequest:
+      type: object
+      required: [memberIds]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          nullable: true
+        memberIds:
+          type: array
+          items: { type: integer, format: int64 }
+          minItems: 2
+          maxItems: 99
+          description: KHÔNG bao gồm creator (creator tự thêm với role=ADMIN)
+        clientRoomId:
+          type: string
+          format: uuid
+          nullable: true
+    RoomDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string, nullable: true }
+        avatarUrl: { type: string, nullable: true }
+        memberCount: { type: integer }
+        createdBy: { type: integer, format: int64, nullable: true }
+        createdAt: { type: string, format: date-time }
+        myRole: { type: string, enum: [ADMIN, MEMBER] }
+    UpdateRoomRequest:
+      type: object
+      properties:
+        name: { type: string, maxLength: 100, nullable: true }
+        avatarUrl: { type: string, nullable: true }
+    AddMembersRequest:
+      type: object
+      required: [memberIds]
+      properties:
+        memberIds:
+          type: array
+          items: { type: integer, format: int64 }
+          minItems: 1
+    RoomMemberDto:
+      type: object
+      properties:
+        userId: { type: integer, format: int64 }
+        username: { type: string }
+        displayName: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        role: { type: string, enum: [ADMIN, MEMBER] }
+        joinedAt: { type: string, format: date-time }
+    ChangeRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [ADMIN, MEMBER] }
+    SendMessageRequest:
+      type: object
+      description: Mirror DM POST body, refer chat-api.yaml
+      properties:
+        text: { type: string, nullable: true }
+        clientMessageId: { type: string, format: uuid }
+        contentType: { type: string, enum: [text, image, video, file, sticker, contact] }
+        attachment: { type: object, nullable: true }
+        stickerId: { type: integer, format: int64, nullable: true }
+        contact: { type: object, nullable: true }
+        replyToMessageId: { type: integer, format: int64, nullable: true }
+    MessageDto:
+      type: object
+      description: Mirror DM MessageDto, refer chat-api.yaml

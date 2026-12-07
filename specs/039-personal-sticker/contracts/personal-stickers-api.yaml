@@ -1,0 +1,209 @@
+openapi: 3.0.3
+info:
+  title: Feature 039 — Sticker cá nhân
+  version: 1.0.0
+  description: |
+    Bộ sưu tập "Sticker của tôi" của người đang đăng nhập.
+    Mọi endpoint cần `Authorization: Bearer <app JWT>`. Lỗi theo envelope
+    `ApiError` chung (docs-app-chat/api.md, mục "Quy ước lỗi"); mã lỗi ở
+    trường `error`. Ứng dụng ánh xạ mã lỗi sang chuỗi vi/en, không hiện thẳng
+    `message` (chỉ có tiếng Việt).
+
+paths:
+  /api/stickers/mine:
+    get:
+      summary: Liệt kê sticker đang có + hạn mức
+      description: |
+        Sticker đang có (chưa xoá) của người gọi, mới thêm/khôi phục trước.
+        Không phân trang (trần 100).
+      responses:
+        '200':
+          description: Bộ sưu tập
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalStickerListResponse' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      summary: Tạo sticker từ ảnh (ảnh trong máy, hoặc ảnh lấy từ tin nhắn)
+      description: |
+        Ứng dụng gửi ảnh ĐÃ CẮT (thường ≤ 512px). Máy chủ luôn kiểm lại và mã hoá
+        lại: cạnh dài ≤ 512 (không phóng to), PNG nếu có điểm ảnh trong suốt,
+        JPEG nếu không, ≤ 500KB.
+
+        Cùng nội dung với một sticker đang có của người gọi → 200,
+        `alreadyInCollection = true`, không trừ lượt (chống tạo lặp).
+        Cùng nội dung với sticker đã xoá → khôi phục, trừ 1 lượt.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPG / PNG / WebP (nhận diện theo nội dung), ≤ 5MB, ≤ 4096px mỗi cạnh, tỉ lệ ≤ 4:1
+      responses:
+        '200':
+          description: Đã thêm (hoặc đã có sẵn) trong bộ sưu tập
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalStickerSaveResponse' }
+        '400':
+          description: |
+            `STICKER_UNSUPPORTED_FORMAT` | `STICKER_INVALID_IMAGE` |
+            `STICKER_IMAGE_TOO_LARGE` (cạnh > 4096) | `STICKER_BAD_ASPECT_RATIO` (> 4:1)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/CollectionFull' }
+        '413':
+          description: '`STICKER_FILE_TOO_LARGE` — file > 5MB'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '429': { $ref: '#/components/responses/DailyLimit' }
+        '503':
+          description: '`STICKER_PROCESSING_BUSY` — chờ xử lý quá 30 giây; không trừ lượt'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+  /api/stickers/mine/from-message:
+    post:
+      summary: Lưu sticker cá nhân từ một tin sticker thành của mình
+      description: |
+        Người gọi phải đang xem được tin (thành viên, sau mốc đọc lịch sử, tin
+        chưa thu hồi, chưa "xoá ở phía tôi"); không thì 404 như tin không tồn tại.
+        Không xử lý ảnh, không tải lên kho: sticker mới dùng chung ảnh với
+        sticker gốc.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messageId]
+              properties:
+                messageId: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: Đã thêm (hoặc đã có sẵn → `alreadyInCollection = true`, không trừ lượt)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalStickerSaveResponse' }
+        '400':
+          description: '`NOT_PERSONAL_STICKER` — tin không phải sticker cá nhân | `VALIDATION_FAILED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404':
+          description: '`NOT_FOUND` — tin không có hoặc người gọi không xem được'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+        '409': { $ref: '#/components/responses/CollectionFull' }
+        '429': { $ref: '#/components/responses/DailyLimit' }
+
+  /api/stickers/mine/{stickerId}:
+    delete:
+      summary: Xoá sticker khỏi bộ sưu tập
+      description: |
+        Đã từng gửi → chỉ ẩn (tin cũ vẫn hiện). Chưa từng gửi → xoá hẳn; file ảnh
+        bị xoá khỏi kho nếu không còn sticker nào (của bất kỳ ai) dùng.
+        Idempotent: sticker đã xoá rồi → 204.
+      parameters:
+        - name: stickerId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '204': { description: Đã xoá }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404':
+          description: '`NOT_FOUND` — không phải sticker cá nhân của người gọi'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+
+  # Endpoint có sẵn, chỉ đổi hành vi khi stickerId là sticker cá nhân
+  /api/chat/dm/{peerId}/messages:
+    post:
+      summary: (có sẵn) Gửi tin — thêm luật cho sticker cá nhân
+      description: |
+        `stickerId` là sticker cá nhân:
+        - của người khác → 403 `PERSONAL_STICKER_NOT_OWNED`
+        - đã xoá khỏi bộ sưu tập → 400 `STICKER_DELETED`
+        - hợp lệ → gửi như sticker hệ thống, đánh dấu sticker "đã từng gửi".
+        Luật y hệt cho `POST /api/rooms/{roomId}/messages`. Chuyển tiếp
+        (`/api/chat/messages/forward`) không đổi: được chuyển tiếp tin chứa sticker
+        cá nhân của người khác.
+      responses:
+        '403':
+          description: '`PERSONAL_STICKER_NOT_OWNED`'
+        '400':
+          description: '`STICKER_DELETED` | `INVALID_STICKER` (có sẵn)'
+
+components:
+  responses:
+    Unauthenticated:
+      description: '`UNAUTHENTICATED` — thiếu/sai JWT'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    CollectionFull:
+      description: '`STICKER_COLLECTION_FULL` — đã đủ 100 sticker đang có'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    DailyLimit:
+      description: '`STICKER_DAILY_LIMIT` — đã dùng hết 30 lượt hôm nay'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+
+  schemas:
+    StickerRef:
+      type: object
+      required: [id, url, mime, width, height, personal]
+      properties:
+        id: { type: string, example: ps_01J9ZK3Q7M2W8X4Y5Z6A7B8C9D }
+        url: { type: string, example: 'https://chat.example.vn/chat-attachments/sticker/personal/9f86d0…a08.png' }
+        mime: { type: string, enum: [image/png, image/jpeg, image/webp, image/gif] }
+        width: { type: integer }
+        height: { type: integer }
+        personal:
+          type: boolean
+          description: true = sticker cá nhân (mới ở feature 039; sticker hệ thống luôn false)
+    PersonalStickerQuota:
+      type: object
+      required: [maxActive, activeCount, dailyLimit, usedToday]
+      properties:
+        maxActive: { type: integer, example: 100 }
+        activeCount: { type: integer, example: 12 }
+        dailyLimit: { type: integer, example: 30 }
+        usedToday: { type: integer, example: 3 }
+    PersonalStickerListResponse:
+      type: object
+      required: [items, quota]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/StickerRef' }
+        quota: { $ref: '#/components/schemas/PersonalStickerQuota' }
+    PersonalStickerSaveResponse:
+      type: object
+      required: [sticker, alreadyInCollection, quota]
+      properties:
+        sticker: { $ref: '#/components/schemas/StickerRef' }
+        alreadyInCollection: { type: boolean }
+        quota: { $ref: '#/components/schemas/PersonalStickerQuota' }
+    ApiError:
+      type: object
+      properties:
+        error: { type: string }
+        message: { type: string }

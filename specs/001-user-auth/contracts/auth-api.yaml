@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: app-chat Auth API
+  description: REST contract cho feature 001-user-auth. Mô tả 4 endpoint xác thực và contract chung của AuthFilter.
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+    description: Dev local
+tags:
+  - name: auth
+    description: Register / Login
+  - name: me
+    description: Thông tin user hiện tại
+
+paths:
+  /api/auth/register:
+    post:
+      tags: [auth]
+      summary: Đăng ký tài khoản mới
+      description: |
+        Tạo user mới và trả về token đăng nhập đã sẵn sàng (auto-login).
+        Không yêu cầu Authorization header.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              valid:
+                value:
+                  username: alice
+                  password: secret123
+                  displayName: Alice Nguyễn
+              missingDisplayName:
+                summary: displayName trống → dùng username
+                value:
+                  username: bob
+                  password: secret123
+      responses:
+        '200':
+          description: Tạo thành công + cấp token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400':
+          description: Validation lỗi (username sai pattern, password ngắn, …)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example:
+                code: validation_error
+                message: 'username: phải gồm 3-32 ký tự alphanumeric hoặc underscore'
+        '409':
+          description: Username đã tồn tại (case-insensitive)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { code: conflict, message: Username already exists }
+
+  /api/auth/login:
+    post:
+      tags: [auth]
+      summary: Đăng nhập
+      description: |
+        Trả về token mới nếu credential đúng.
+        Thông báo lỗi 401 giống hệt nhau cho "user không tồn tại" và "password sai".
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { username: alice, password: secret123 }
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+        '400':
+          description: Validation lỗi (username/password rỗng)
+        '401':
+          description: Credential sai (user không tồn tại HOẶC password sai)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+              example: { code: unauthorized, message: Invalid credentials }
+
+  /api/me:
+    get:
+      tags: [me]
+      summary: Thông tin user hiện tại
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserDto' }
+        '401':
+          description: Thiếu token, token sai chữ ký, token hết hạn
+        '404':
+          description: Token hợp lệ nhưng user trong subject không còn tồn tại
+
+  /api/_protected_example:
+    get:
+      tags: [me]
+      summary: (Mọi endpoint không thuộc /api/auth/**)
+      description: |
+        Đại diện cho mọi endpoint nghiệp vụ trong tương lai. AuthFilter MUST chặn nếu thiếu/sai token.
+        Đây là contract của filter, không phải endpoint thật.
+      security:
+        - bearerAuth: []
+      responses:
+        '401': { description: Thiếu hoặc sai token }
+        '200': { description: Pass through tới controller thật }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 32
+          pattern: '^[a-zA-Z0-9_]+$'
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+        displayName:
+          type: string
+          maxLength: 128
+          description: Optional. Trống → dùng username.
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      required: [token, expiresIn, user]
+      properties:
+        token:
+          type: string
+          description: JWT HS256, gửi lại trong header `Authorization: Bearer <token>`
+        expiresIn:
+          type: integer
+          description: Số giây token còn hiệu lực kể từ thời điểm cấp
+          example: 604800
+        user:
+          $ref: '#/components/schemas/UserDto'
+
+    UserDto:
+      type: object
+      required: [id, username, displayName, createdAt]
+      properties:
+        id:
+          type: string
+          pattern: '^u_[a-f0-9]{12}$'
+          example: u_3f9a8b2c1d0e
+        username:
+          type: string
+          example: alice
+        displayName:
+          type: string
+          example: Alice Nguyễn
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-05-14T07:30:00Z'
+
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Symbolic code (snake_case) cho client switch logic
+          example: conflict
+        message:
+          type: string
+          description: Human-readable, không leak nội bộ
+        details:
+          type: array
+          items: { type: string }
+          description: Optional, chỉ dùng cho 400 validation

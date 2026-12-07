@@ -1,0 +1,4 @@
+{
+  "API_BASE_URL": "https://chat.sync.greentomatoes.online",
+  "CENTRIFUGO_WS_URL": "wss://chat.sync.greentomatoes.online/connection/websocket"
+}

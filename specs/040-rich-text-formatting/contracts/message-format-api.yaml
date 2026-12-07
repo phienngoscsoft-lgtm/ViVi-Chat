@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: Feature 040 — Định dạng văn bản tin nhắn
+  version: 1.0.0
+  description: |
+    Bổ sung trường `format` vào API gửi tin và payload tin nhắn hiện có.
+    KHÔNG có endpoint mới. Ba endpoint gửi tin dùng chung `SendMessageRequest`
+    (`DmDtos.SendMessageRequest`) nên cùng nhận `format`:
+
+    - `POST /api/chat/dm/{peerId}/messages`
+    - `POST /api/rooms/{roomId}/messages`
+    - `POST /api/me/documents/messages`
+
+    Mọi payload tin nhắn (history, realtime `message`, kết quả chuyển tiếp)
+    dùng chung `MessagePayload` nên cùng trả `format`.
+
+    Tương thích:
+    - Client cũ không gửi `format` → hành vi như trước.
+    - Client cũ nhận payload có `format` → bỏ qua trường lạ, vẽ `text` (đã chứa
+      ký hiệu đầu dòng danh sách bằng chữ thật).
+    - Server cũ nhận request có `format` → Jackson bỏ qua trường lạ, tin gửi
+      được nhưng mất định dạng.
+
+    Lỗi theo envelope `ApiError` chung (docs-app-chat/api.md, "Quy ước lỗi").
+
+paths:
+  /api/chat/dm/{peerId}/messages:
+    post:
+      summary: Gửi tin 1:1 (thêm trường format)
+      parameters:
+        - { name: peerId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendMessageRequestFormatPart' }
+            examples:
+              boldAndList:
+                summary: Tiêu đề đậm đỏ + danh sách 2 mục
+                value:
+                  text: "Họp gấp\n• Báo cáo quý\n• Kế hoạch 2027"
+                  clientMessageId: "c_01JF..."
+                  format:
+                    v: 1
+                    spans:
+                      - { s: 0, e: 7, b: true, color: red, size: lg }
+                    lists:
+                      - { line: 1, type: bullet, level: 1 }
+                      - { line: 2, type: bullet, level: 1 }
+              keepLiteralDelimiters:
+                summary: Người dùng cố ý giữ dấu thô `*abc*` (không đậm)
+                value:
+                  text: "Gõ *abc* để in đậm"
+                  format: { v: 1 }
+      responses:
+        '200':
+          description: Tin đã lưu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessagePayloadFormatPart' }
+        '400':
+          description: |
+            `FORMAT_TOO_LARGE` — số đoạn định dạng hoặc số dòng danh sách vượt
+            giới hạn cấu hình (`app.message-format.max-spans`,
+            `app.message-format.max-list-lines`, mặc định 500).
+            Đoạn/dòng SAI (vị trí ngoài chuỗi, enum lạ, chồng nhau…) KHÔNG gây
+            400 — chúng bị bỏ âm thầm, chữ vẫn lưu.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+  /api/rooms/{roomId}/messages:
+    post:
+      summary: Gửi tin nhóm (thêm trường format) — cùng quy tắc như DM
+      parameters:
+        - { name: roomId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendMessageRequestFormatPart' }
+      responses:
+        '200':
+          description: Tin đã lưu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessagePayloadFormatPart' }
+        '400':
+          description: '`FORMAT_TOO_LARGE`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiError' }
+  /api/me/documents/messages:
+    post:
+      summary: Gửi tin vào kho cá nhân (thêm trường format) — cùng quy tắc như DM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SendMessageRequestFormatPart' }
+      responses:
+        '200':
+          description: Tin đã lưu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessagePayloadFormatPart' }
+  /api/chat/messages/forward:
+    post:
+      summary: Chuyển tiếp — KHÔNG đổi request; tin mới copy nguyên `format` của tin gốc
+      responses:
+        '200':
+          description: Như hiện nay; các payload tin mới mang `format` của tin gốc
+
+components:
+  schemas:
+    SendMessageRequestFormatPart:
+      description: |
+        Chỉ liệt kê phần thêm mới. Các trường hiện có (text, clientMessageId,
+        replyToMessageId, attachment, stickerId, contact, appointmentId,
+        location, pollId, mentionedUserIds, mentionsAll) giữ nguyên.
+        `format` chỉ có tác dụng khi `text` không rỗng (tin chữ hoặc chú thích
+        tệp); đi kèm tin không có chữ thì bị bỏ.
+      type: object
+      properties:
+        text: { type: string, maxLength: 4000 }
+        format: { $ref: '#/components/schemas/TextFormat' }
+    MessagePayloadFormatPart:
+      description: |
+        Chỉ liệt kê phần thêm mới của MessagePayload. `format` là null khi tin
+        không có định dạng, tin đã thu hồi, hoặc tin không có chữ.
+        Client: có `format` (kể cả `{v:1}` rỗng) → KHÔNG áp luật cặp dấu
+        `*…*`; không có → vẽ như cũ.
+      type: object
+      properties:
+        text: { type: string, nullable: true }
+        format:
+          allOf: [ { $ref: '#/components/schemas/TextFormat' } ]
+          nullable: true
+    TextFormat:
+      type: object
+      required: [v]
+      properties:
+        v:
+          type: integer
+          enum: [1]
+          description: Phiên bản. Client gặp giá trị lạ → vẽ `text` như chữ thuần.
+        spans:
+          type: array
+          maxItems: 2000
+          description: |
+            Đoạn kiểu chữ, không chồng nhau, sắp tăng theo `s`. Vị trí tính bằng
+            UTF-16 code unit trên `text` ĐÃ LƯU (mention dạng `<@userId>`).
+          items: { $ref: '#/components/schemas/TextSpanFormat' }
+        lists:
+          type: array
+          maxItems: 2000
+          description: Dòng là mục danh sách; dòng tách theo `\n`.
+          items: { $ref: '#/components/schemas/ListLineFormat' }
+    TextSpanFormat:
+      type: object
+      required: [s, e]
+      properties:
+        s: { type: integer, minimum: 0, description: Vị trí bắt đầu (tính) }
+        e: { type: integer, minimum: 1, description: Vị trí kết thúc (không tính) }
+        b: { type: boolean, description: Đậm }
+        i: { type: boolean, description: Nghiêng }
+        u: { type: boolean, description: Gạch chân }
+        st: { type: boolean, description: Gạch ngang }
+        code: { type: boolean, description: Font đều; size/color bị bỏ qua khi vẽ }
+        size: { type: string, enum: [sm, lg, xl], description: Không có = Thường }
+        color:
+          type: string
+          enum: [red, orange, yellow, green, blue, purple]
+          description: Không có = màu mặc định. Màu thật do client chọn theo theme.
+    ListLineFormat:
+      type: object
+      required: [line, type, level]
+      properties:
+        line: { type: integer, minimum: 0 }
+        type: { type: string, enum: [bullet, ordered] }
+        level: { type: integer, minimum: 1, maximum: 3 }
+    ApiError:
+      type: object
+      properties:
+        error: { type: string, example: FORMAT_TOO_LARGE }
+        message: { type: string }
