@@ -45,7 +45,8 @@ class AuthServiceTest {
                 null, null, null, null, null, null, null, null, null, null);
         var ldapLoginService = org.mockito.Mockito.mock(com.example.chat.auth.ldap.LdapLoginService.class);
         service = new AuthService(repo, hasher, jwt, avatarProps, refreshTokenRepo, licenseSeatGuard, sessionRevoker,
-                ldapDisabled, ldapLoginService);
+                ldapDisabled, ldapLoginService,
+                org.mockito.Mockito.mock(com.example.chat.audit.AuditRecorder.class));
     }
 
     @Test

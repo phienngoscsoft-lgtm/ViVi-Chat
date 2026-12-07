@@ -163,6 +163,27 @@ Hai filter này KHÔNG tra DB nên không biết tài khoản có bị khoá hay
 
 ---
 
+## Nhật ký kiểm toán (feature 042, chỉ ADMIN)
+
+### GET `/api/audit-events?action=&actorUserId=&targetUserId=&from=&to=&limit=50&offset=0`
+
+Mới nhất trước. `limit` 1–200 (mặc định 50); `from`/`to` là ISO-8601 (`to` loại trừ).
+
+```json
+{ "items": [ { "id": 12, "occurredAt": "2026-12-07T03:00:00Z", "action": "LOGIN_FAILED", "outcome": "FAILURE",
+  "actorUserId": null, "actorUsername": "alice", "targetUserId": null, "targetLabel": null,
+  "detail": "UNAUTHENTICATED", "ipAddress": "10.0.0.5", "userAgent": "Mozilla/5.0 ..." } ], "total": 1 }
+```
+
+`action`: `LOGIN_SUCCEEDED`, `LOGIN_FAILED`, `PASSWORD_CHANGED`, `USER_CREATED`, `USER_UPDATED`, `USER_PASSWORD_RESET`,
+`USER_ROLE_CHANGED`, `USER_DEACTIVATED`, `USER_REACTIVATED` (các feature sau có thể thêm loại mới — client phải chịu được mã lạ).
+
+Lỗi: `401` thiếu token, `403` không phải admin đang hoạt động, `400 VALIDATION_FAILED` khi `action` không tồn tại.
+
+- Ghi trong giao dịch riêng: đăng nhập thất bại vẫn có dòng nhật ký; ghi nhật ký lỗi không làm hỏng thao tác chính.
+- Không bao giờ chứa mật khẩu, token hay mật khẩu tạm. Không có API sửa/xoá dòng nhật ký.
+- Giữ `APP_AUDIT_RETENTION_DAYS` ngày (mặc định 400, sàn 365), dọn hằng ngày lúc `APP_AUDIT_CLEANUP_CRON`.
+
 ## Centrifugo token
 
 ### GET `/api/centrifugo/token`

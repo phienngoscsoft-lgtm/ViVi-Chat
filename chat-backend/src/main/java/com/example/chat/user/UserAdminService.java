@@ -1,5 +1,8 @@
 package com.example.chat.user;
 
+import com.example.chat.audit.AuditAction;
+import com.example.chat.audit.AuditEntry;
+import com.example.chat.audit.AuditRecorder;
 import com.example.chat.auth.AuthService;
 
 import com.example.chat.auth.AuthDtos;
@@ -50,6 +53,10 @@ public class UserAdminService {
     private final SessionRevoker sessionRevoker;
     private final RoomOwnershipReassigner roomOwnershipReassigner;
     private final AccountStatusChangePropagator accountStatusChangePropagator;
+    private final AuditRecorder auditRecorder;
+
+    /** Chi tiết nhật ký khi admin đặt mật khẩu kèm thao tác — không bao giờ ghi bản thân mật khẩu. */
+    private static final String PASSWORD_SET_DETAIL = "Admin đặt mật khẩu mới";
 
     public UserAdminService(UserRepository userRepository,
                             UserAdminRepository userAdminRepository,
@@ -61,7 +68,8 @@ public class UserAdminService {
                             AccountStatusCache accountStatusCache,
                             SessionRevoker sessionRevoker,
                             RoomOwnershipReassigner roomOwnershipReassigner,
-                            AccountStatusChangePropagator accountStatusChangePropagator) {
+                            AccountStatusChangePropagator accountStatusChangePropagator,
+                            AuditRecorder auditRecorder) {
         this.userRepository = userRepository;
         this.userAdminRepository = userAdminRepository;
         this.passwordHasher = passwordHasher;
@@ -73,6 +81,7 @@ public class UserAdminService {
         this.sessionRevoker = sessionRevoker;
         this.roomOwnershipReassigner = roomOwnershipReassigner;
         this.accountStatusChangePropagator = accountStatusChangePropagator;
+        this.auditRecorder = auditRecorder;
     }
 
     /**
@@ -114,7 +123,9 @@ public class UserAdminService {
         String displayName = (req.displayName() == null || req.displayName().isBlank())
                 ? req.username() : req.displayName();
         try {
-            return toDto(userRepository.save(req.username(), passwordHasher.hash(req.password()), displayName));
+            User created = userRepository.save(req.username(), passwordHasher.hash(req.password()), displayName);
+            auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_CREATED, callerUserId, created, null));
+            return toDto(created);
         } catch (UsernameTakenException raceLost) {
             // Một lượt tạo song song cùng tên (khác hoa thường) vừa thắng sau bước kiểm tra trên.
             throw ApiException.conflict(USERNAME_TAKEN_MESSAGE);
@@ -139,6 +150,8 @@ public class UserAdminService {
             userRepository.updatePassword(targetUserId, passwordHasher.hash(req.password()), true);
             sessionRevoker.revokeAllSessions(targetUserId, SessionRevocationReason.PASSWORD_RESET);
         }
+        auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_UPDATED, callerUserId, updated,
+                hasNewPassword(req.password()) ? PASSWORD_SET_DETAIL : null));
         return toDto(updated);
     }
 
@@ -161,6 +174,7 @@ public class UserAdminService {
         String temporaryPassword = temporaryPasswordGenerator.generate();
         userRepository.updatePassword(targetUserId, passwordHasher.hash(temporaryPassword), true);
         sessionRevoker.revokeAllSessions(targetUserId, SessionRevocationReason.PASSWORD_RESET);
+        auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_PASSWORD_RESET, callerUserId, target, null));
 
         return new ResetPasswordResponse(target.id(), target.username(), temporaryPassword);
     }
@@ -187,7 +201,10 @@ public class UserAdminService {
                     "Tài khoản đang bị khoá. Mở khoá trước khi cấp quyền quản trị.");
         }
 
-        return toDto(userRepository.updateRole(targetUserId, newRole));
+        User updated = userRepository.updateRole(targetUserId, newRole);
+        auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_ROLE_CHANGED, callerUserId, updated,
+                target.role() + " → " + newRole));
+        return toDto(updated);
     }
 
     /**
@@ -227,6 +244,7 @@ public class UserAdminService {
         // Sau khi ngắt realtime của chính họ, để tín hiệu không bay ngược về máy
         // vừa bị đá ra.
         accountStatusChangePropagator.propagate(targetUserId, false);
+        auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_DEACTIVATED, callerUserId, target, null));
     }
 
     /**
@@ -309,6 +327,8 @@ public class UserAdminService {
         User reactivated = userRepository.updateDeactivatedAt(targetUserId, null);
         accountStatusCache.invalidate(targetUserId);
         accountStatusChangePropagator.propagate(targetUserId, true);
+        auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_REACTIVATED, callerUserId, reactivated,
+                hasNewPassword(newPassword) ? PASSWORD_SET_DETAIL : null));
         return toDto(reactivated);
     }
 

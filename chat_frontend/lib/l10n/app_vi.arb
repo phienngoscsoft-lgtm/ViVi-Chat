@@ -3421,5 +3421,20 @@
   "errLdapUnavailable": "Không kết nối được máy chủ xác thực của công ty. Vui lòng thử lại sau.",
   "errLdapAccessDenied": "Tài khoản của bạn chưa được cấp quyền dùng ứng dụng. Vui lòng liên hệ quản trị viên.",
   "errPasswordManagedByLdap": "Mật khẩu tài khoản này do hệ thống của công ty quản lý. Vui lòng đổi mật khẩu ở đó.",
-  "authSourceLdapBadge": "LDAP"
+  "authSourceLdapBadge": "LDAP",
+  "auditLogTitle": "Nhật ký hoạt động",
+  "auditLogDescription": "Đăng nhập, đổi mật khẩu và thao tác quản trị. Giữ tối thiểu 12 tháng.",
+  "auditFilterAll": "Tất cả sự kiện",
+  "auditEmpty": "Chưa có sự kiện nào",
+  "auditLoadMore": "Tải thêm",
+  "auditFailedBadge": "Thất bại",
+  "auditActionLoginSucceeded": "Đăng nhập",
+  "auditActionLoginFailed": "Đăng nhập thất bại",
+  "auditActionPasswordChanged": "Tự đổi mật khẩu",
+  "auditActionUserCreated": "Tạo tài khoản",
+  "auditActionUserUpdated": "Sửa thông tin tài khoản",
+  "auditActionUserPasswordReset": "Đặt lại mật khẩu",
+  "auditActionUserRoleChanged": "Đổi quyền",
+  "auditActionUserDeactivated": "Khoá tài khoản",
+  "auditActionUserReactivated": "Mở khoá tài khoản"
 }

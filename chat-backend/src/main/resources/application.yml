@@ -156,6 +156,10 @@ app:
       allowed-group-dn: ${APP_AUTH_LDAP_ALLOWED_GROUP_DN:}
       connect-timeout: ${APP_AUTH_LDAP_CONNECT_TIMEOUT:5s}
       read-timeout: ${APP_AUTH_LDAP_READ_TIMEOUT:5s}
+  # Feature 042 — nhật ký kiểm toán. retention-days có sàn 365 (lưu nhật ký ≥ 12 tháng).
+  audit:
+    retention-days: ${APP_AUDIT_RETENTION_DAYS:400}
+    cleanup-cron: ${APP_AUDIT_CLEANUP_CRON:0 30 3 * * *}
   read-receipts:
     max-group-members: ${APP_READ_RECEIPTS_MAX_GROUP_MEMBERS:50}
   room:

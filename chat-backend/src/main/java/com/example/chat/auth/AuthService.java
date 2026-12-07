@@ -1,5 +1,8 @@
 package com.example.chat.auth;
 
+import com.example.chat.audit.AuditAction;
+import com.example.chat.audit.AuditEntry;
+import com.example.chat.audit.AuditRecorder;
 import com.example.chat.auth.ldap.LdapErrorCodes;
 import com.example.chat.auth.ldap.LdapLoginService;
 import com.example.chat.auth.ldap.LdapProperties;
@@ -40,6 +43,7 @@ public class AuthService {
     private final SessionRevoker sessionRevoker;
     private final LdapProperties ldapProps;
     private final LdapLoginService ldapLoginService;
+    private final AuditRecorder auditRecorder;
 
     public AuthService(UserRepository userRepo,
                        PasswordHasher hasher,
@@ -49,7 +53,8 @@ public class AuthService {
                        LicenseSeatGuard licenseSeatGuard,
                        SessionRevoker sessionRevoker,
                        LdapProperties ldapProps,
-                       LdapLoginService ldapLoginService) {
+                       LdapLoginService ldapLoginService,
+                       AuditRecorder auditRecorder) {
         this.userRepo = userRepo;
         this.hasher = hasher;
         this.jwt = jwt;
@@ -59,6 +64,7 @@ public class AuthService {
         this.sessionRevoker = sessionRevoker;
         this.ldapProps = ldapProps;
         this.ldapLoginService = ldapLoginService;
+        this.auditRecorder = auditRecorder;
     }
 
     @Transactional
@@ -81,6 +87,19 @@ public class AuthService {
 
     @Transactional
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req) {
+        User user;
+        try {
+            user = authenticate(req);
+        } catch (ApiException rejected) {
+            auditRecorder.record(AuditEntry.loginFailed(req.username(), rejected.getCode()));
+            throw rejected;
+        }
+        auditRecorder.record(AuditEntry.selfAction(AuditAction.LOGIN_SUCCEEDED, user));
+        return tokenFor(user);
+    }
+
+    /** @return người dùng đã xác minh mật khẩu và đang hoạt động */
+    private User authenticate(AuthDtos.LoginRequest req) {
         User existing = userRepo.findByUsername(req.username()).orElse(null);
         // Tài khoản LOCAL luôn dùng mật khẩu nội bộ, kể cả khi danh bạ bật hoặc hỏng —
         // admin không bao giờ bị khoá ngoài, và người trùng tên trong danh bạ không
@@ -94,7 +113,7 @@ public class AuthService {
         // thì nói rõ lý do bị chặn là đúng, và cũng không lộ thông tin cho người lạ
         // dò tài khoản.
         requireActiveAccount(user);
-        return tokenFor(user);
+        return user;
     }
 
     private User verifyLocalPassword(User user, String password) {
@@ -160,6 +179,7 @@ public class AuthService {
         // người dùng không còn cầm. Phải chạy TRƯỚC tokenFor: mốc thu hồi cắt xuống
         // giây nên token phát sau đó sống, phát trước đó thì chết.
         sessionRevoker.revokeAllSessions(userId, SessionRevocationReason.PASSWORD_CHANGED);
+        auditRecorder.record(AuditEntry.selfAction(AuditAction.PASSWORD_CHANGED, user));
         return tokenFor(userRepo.findById(userId).orElseThrow());
     }
 

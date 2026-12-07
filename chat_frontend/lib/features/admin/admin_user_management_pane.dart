@@ -12,6 +12,7 @@ import '../../data/models/user.dart';
 import '../chat/widgets/avatar_with_presence.dart';
 import '../profile/profile_state.dart';
 import 'admin_users_controller.dart';
+import 'audit/audit_log_screen.dart';
 import 'widgets/create_user_dialog.dart';
 import 'widgets/edit_user_dialog.dart';
 import 'widgets/reactivate_user_dialog.dart';
@@ -137,6 +138,11 @@ class _AdminUserManagementPaneState
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: AppLocalizations.of(context)!.auditLogTitle,
+            onPressed: () => AuditLogScreen.open(context),
+          ),
+          IconButton(
             icon: const Icon(Icons.person_add_alt_1),
             tooltip: AppLocalizations.of(context)!.adminCreateUser,
             onPressed: () => _showCreateUserDialog(context),
@@ -227,6 +233,12 @@ class _AdminUserManagementPaneState
               ),
             ],
           ),
+        ),
+        const SizedBox(width: 16),
+        OutlinedButton.icon(
+          onPressed: () => AuditLogScreen.open(context),
+          icon: const Icon(Icons.history, size: 18),
+          label: Text(AppLocalizations.of(context)!.auditLogTitle),
         ),
       ],
     );

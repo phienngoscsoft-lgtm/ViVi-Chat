@@ -3381,5 +3381,20 @@
   "errLdapUnavailable": "Can't reach your company's sign-in server. Please try again later.",
   "errLdapAccessDenied": "Your account hasn't been granted access to this app. Please contact your administrator.",
   "errPasswordManagedByLdap": "This account's password is managed by your company's system. Please change it there.",
-  "authSourceLdapBadge": "LDAP"
+  "authSourceLdapBadge": "LDAP",
+  "auditLogTitle": "Activity log",
+  "auditLogDescription": "Sign-ins, password changes and admin actions. Kept for at least 12 months.",
+  "auditFilterAll": "All events",
+  "auditEmpty": "No events yet",
+  "auditLoadMore": "Load more",
+  "auditFailedBadge": "Failed",
+  "auditActionLoginSucceeded": "Signed in",
+  "auditActionLoginFailed": "Sign-in failed",
+  "auditActionPasswordChanged": "Changed own password",
+  "auditActionUserCreated": "Account created",
+  "auditActionUserUpdated": "Account updated",
+  "auditActionUserPasswordReset": "Password reset",
+  "auditActionUserRoleChanged": "Role changed",
+  "auditActionUserDeactivated": "Account locked",
+  "auditActionUserReactivated": "Account unlocked"
 }

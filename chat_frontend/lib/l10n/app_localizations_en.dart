@@ -5336,4 +5336,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSourceLdapBadge => 'LDAP';
+
+  @override
+  String get auditLogTitle => 'Activity log';
+
+  @override
+  String get auditLogDescription =>
+      'Sign-ins, password changes and admin actions. Kept for at least 12 months.';
+
+  @override
+  String get auditFilterAll => 'All events';
+
+  @override
+  String get auditEmpty => 'No events yet';
+
+  @override
+  String get auditLoadMore => 'Load more';
+
+  @override
+  String get auditFailedBadge => 'Failed';
+
+  @override
+  String get auditActionLoginSucceeded => 'Signed in';
+
+  @override
+  String get auditActionLoginFailed => 'Sign-in failed';
+
+  @override
+  String get auditActionPasswordChanged => 'Changed own password';
+
+  @override
+  String get auditActionUserCreated => 'Account created';
+
+  @override
+  String get auditActionUserUpdated => 'Account updated';
+
+  @override
+  String get auditActionUserPasswordReset => 'Password reset';
+
+  @override
+  String get auditActionUserRoleChanged => 'Role changed';
+
+  @override
+  String get auditActionUserDeactivated => 'Account locked';
+
+  @override
+  String get auditActionUserReactivated => 'Account unlocked';
 }

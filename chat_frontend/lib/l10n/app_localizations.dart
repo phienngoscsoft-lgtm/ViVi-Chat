@@ -9295,6 +9295,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'LDAP'**
   String get authSourceLdapBadge;
+
+  /// No description provided for @auditLogTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký hoạt động'**
+  String get auditLogTitle;
+
+  /// No description provided for @auditLogDescription.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập, đổi mật khẩu và thao tác quản trị. Giữ tối thiểu 12 tháng.'**
+  String get auditLogDescription;
+
+  /// No description provided for @auditFilterAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả sự kiện'**
+  String get auditFilterAll;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sự kiện nào'**
+  String get auditEmpty;
+
+  /// No description provided for @auditLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thêm'**
+  String get auditLoadMore;
+
+  /// No description provided for @auditFailedBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thất bại'**
+  String get auditFailedBadge;
+
+  /// No description provided for @auditActionLoginSucceeded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập'**
+  String get auditActionLoginSucceeded;
+
+  /// No description provided for @auditActionLoginFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập thất bại'**
+  String get auditActionLoginFailed;
+
+  /// No description provided for @auditActionPasswordChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự đổi mật khẩu'**
+  String get auditActionPasswordChanged;
+
+  /// No description provided for @auditActionUserCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo tài khoản'**
+  String get auditActionUserCreated;
+
+  /// No description provided for @auditActionUserUpdated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin tài khoản'**
+  String get auditActionUserUpdated;
+
+  /// No description provided for @auditActionUserPasswordReset.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lại mật khẩu'**
+  String get auditActionUserPasswordReset;
+
+  /// No description provided for @auditActionUserRoleChanged.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi quyền'**
+  String get auditActionUserRoleChanged;
+
+  /// No description provided for @auditActionUserDeactivated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoá tài khoản'**
+  String get auditActionUserDeactivated;
+
+  /// No description provided for @auditActionUserReactivated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở khoá tài khoản'**
+  String get auditActionUserReactivated;
 }
 
 class _AppLocalizationsDelegate

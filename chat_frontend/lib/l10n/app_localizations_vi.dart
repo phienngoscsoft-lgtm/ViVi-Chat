@@ -5276,4 +5276,50 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authSourceLdapBadge => 'LDAP';
+
+  @override
+  String get auditLogTitle => 'Nhật ký hoạt động';
+
+  @override
+  String get auditLogDescription =>
+      'Đăng nhập, đổi mật khẩu và thao tác quản trị. Giữ tối thiểu 12 tháng.';
+
+  @override
+  String get auditFilterAll => 'Tất cả sự kiện';
+
+  @override
+  String get auditEmpty => 'Chưa có sự kiện nào';
+
+  @override
+  String get auditLoadMore => 'Tải thêm';
+
+  @override
+  String get auditFailedBadge => 'Thất bại';
+
+  @override
+  String get auditActionLoginSucceeded => 'Đăng nhập';
+
+  @override
+  String get auditActionLoginFailed => 'Đăng nhập thất bại';
+
+  @override
+  String get auditActionPasswordChanged => 'Tự đổi mật khẩu';
+
+  @override
+  String get auditActionUserCreated => 'Tạo tài khoản';
+
+  @override
+  String get auditActionUserUpdated => 'Sửa thông tin tài khoản';
+
+  @override
+  String get auditActionUserPasswordReset => 'Đặt lại mật khẩu';
+
+  @override
+  String get auditActionUserRoleChanged => 'Đổi quyền';
+
+  @override
+  String get auditActionUserDeactivated => 'Khoá tài khoản';
+
+  @override
+  String get auditActionUserReactivated => 'Mở khoá tài khoản';
 }
