@@ -43,7 +43,7 @@ if (releaseKeystore != null && !releaseKeystore.exists()) {
 val hasReleaseKeystore = releaseKeystore != null
 
 android {
-    namespace = "com.novachat.app"
+    namespace = "com.vivichat.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -59,7 +59,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.novachat.app"
+        applicationId = "com.vivichat.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -115,7 +115,7 @@ flutter {
 }
 
 // Firebase (push) chỉ bật khi đã đặt google-services.json của project Firebase
-// riêng cho NovaChat vào android/app/ — chưa có thì app vẫn build và chạy, chỉ
+// riêng cho ViVi Chat vào android/app/ — chưa có thì app vẫn build và chạy, chỉ
 // thiếu thông báo đẩy.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")

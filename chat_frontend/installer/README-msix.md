@@ -1,4 +1,4 @@
-# Đóng gói bản Windows của NovaChat thành file MSIX
+# Đóng gói bản Windows của ViVi Chat thành file MSIX
 
 MSIX là định dạng cài đặt hiện đại của Windows (thay cho .exe/.msi). Cấu hình đã
 đặt sẵn ở block `msix_config` trong `pubspec.yaml`. Lệnh chạy **trên máy Windows**.
@@ -26,7 +26,7 @@ vào dev_dependencies bằng lệnh trên khi bạn muốn dùng MSIX.)
 và **tự cài chứng chỉ đó vào máy đang build**. Vì thế trên chính máy bạn, mở file
 `.msix` là cài được ngay để kiểm thử.
 
-Kết quả: `installer/dist/NovaChat-1.0.0.msix`.
+Kết quả: `installer/dist/ViViChat-1.0.0.msix`.
 
 ---
 
@@ -140,7 +140,7 @@ dart run msix:create ^
 chứng chỉ vào máy đang build không. Trên máy cá nhân thì trả lời tay cũng được,
 nhưng trên CI câu hỏi này sẽ treo job.
 
-Gửi cho khách **2 file**: `NovaChat-1.0.0.msix` và `sync-cert.cer`.
+Gửi cho khách **2 file**: `ViViChat-1.0.0.msix` và `sync-cert.cer`.
 
 ### 4. Hướng dẫn khách cài (một lần cho chứng chỉ, sau đó chỉ cài app)
 
@@ -148,7 +148,7 @@ Gửi cho khách **2 file**: `NovaChat-1.0.0.msix` và `sync-cert.cer`.
 2. Chọn **Local Machine** → Next (bấm Yes ở UAC).
 3. Chọn **Place all certificates in the following store** → **Browse** →
    **Trusted People** → OK → Next → Finish.
-4. Giờ mở `NovaChat-1.0.0.msix` → bấm **Install**. Xong.
+4. Giờ mở `ViViChat-1.0.0.msix` → bấm **Install**. Xong.
 
 Các bản cập nhật sau chỉ cần gửi lại file `.msix` mới (chứng chỉ đã tin từ trước).
 
@@ -185,7 +185,7 @@ Commit `installer/sync-cert.cer` vào repo (file này công khai được) để
 ### Chạy
 
 Actions → **Build Windows MSIX** → **Run workflow**. Kết quả nằm ở GitHub Release
-tag `windows-msix-<số run>`, gồm `NovaChat-1.0.0-build<N>.msix` và `sync-cert.cer`.
+tag `windows-msix-<số run>`, gồm `ViViChat-1.0.0-build<N>.msix` và `sync-cert.cer`.
 
 Job sẽ dừng ngay ở bước đầu nếu thiếu secret, thay vì build ~10 phút rồi mới fail
 ở bước ký.

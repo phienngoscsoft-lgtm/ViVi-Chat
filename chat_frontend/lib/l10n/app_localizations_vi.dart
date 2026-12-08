@@ -9,7 +9,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appTitle => 'NovaChat';
+  String get appTitle => 'ViVi Chat';
 
   @override
   String get settings => 'Cài đặt';
@@ -101,7 +101,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get shortcutClose => 'Đóng cửa sổ hiện tại';
 
   @override
-  String get aboutAppTitle => 'NovaChat - Liên lạc nội bộ';
+  String get aboutAppTitle => 'ViVi Chat - Liên lạc nội bộ';
 
   @override
   String aboutVersion(String version, String build) {
@@ -227,7 +227,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get loginSubTitle =>
-      'Đăng nhập tài khoản NovaChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp';
+      'Đăng nhập tài khoản ViViChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp';
 
   @override
   String get loginWithPassword => 'Đăng nhập với mật khẩu';
@@ -243,7 +243,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get registerSubTitle =>
-      'Đăng ký tài khoản NovaChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp';
+      'Đăng ký tài khoản ViViChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp';
 
   @override
   String get register => 'Đăng ký';
@@ -2214,7 +2214,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openFolderFailed => 'Không mở được thư mục chứa tệp';
 
   @override
-  String get openAppTitle => 'Mở NovaChat';
+  String get openAppTitle => 'Mở ViVi Chat';
 
   @override
   String get exit => 'Thoát';
@@ -4044,7 +4044,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatSearchPrompt => 'Tìm kiếm tin nhắn';
 
   @override
-  String get welcomeTitle => 'Chào mừng đến với NovaChat';
+  String get welcomeTitle => 'Chào mừng đến với ViVi Chat';
 
   @override
   String get welcomeBody =>

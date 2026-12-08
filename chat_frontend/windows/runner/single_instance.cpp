@@ -4,16 +4,16 @@ namespace {
 
 // "Local\" → phạm vi mỗi phiên đăng nhập, nên hai người dùng đăng nhập cùng
 // lúc trên một máy vẫn mở được app riêng.
-constexpr const wchar_t kMutexName[] = L"Local\\SYNC.SingleInstance";
-constexpr const wchar_t kMainWindowProp[] = L"SYNC.MainWindow";
-constexpr const wchar_t kActivationMessageName[] = L"SYNC.ActivateWindow";
+constexpr const wchar_t kMutexName[] = L"Local\\ViViChat.SingleInstance";
+constexpr const wchar_t kMainWindowProp[] = L"ViViChat.MainWindow";
+constexpr const wchar_t kActivationMessageName[] = L"ViViChat.ActivateWindow";
 
 HWND FindRunningInstanceWindow() {
   HWND found = nullptr;
   ::EnumWindows(
       [](HWND window, LPARAM lparam) -> BOOL {
         if (::GetPropW(window, kMainWindowProp) == nullptr) {
-          return TRUE;  // không phải cửa sổ chính của SYNC → duyệt tiếp
+          return TRUE;  // không phải cửa sổ chính của ViVi Chat → duyệt tiếp
         }
         *reinterpret_cast<HWND*>(lparam) = window;
         return FALSE;

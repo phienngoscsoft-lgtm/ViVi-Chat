@@ -5,13 +5,13 @@
 # Cách tạo keystore và ý nghĩa từng dòng: docs-app-chat/mobile-release-signing.md
 
 # Đường dẫn tới file keystore. Nên để NGOÀI repo để không lỡ tay commit.
-storeFile=/Users/<ten-user>/keys/novachat-release.jks
+storeFile=/Users/<ten-user>/keys/vivichat-release.jks
 
 # Mật khẩu của file keystore (nhập lúc tạo).
 storePassword=
 
 # Tên khoá bên trong keystore (tham số -alias lúc tạo).
-keyAlias=novachat
+keyAlias=vivichat
 
 # Mật khẩu của riêng khoá. Đặt trùng storePassword cho đỡ nhầm cũng được.
 keyPassword=

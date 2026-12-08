@@ -8,7 +8,7 @@ const _entry = WindowsStartupRegistrar.entryName;
 /// Thư mục cài theo người dùng của Inno Setup — có dấu cách ở cả tên người dùng
 /// lẫn tên app, đúng ca mà đường dẫn thiếu ngoặc kép dễ vỡ.
 const _currentExe =
-    r'C:\Users\Nguyen Van A\AppData\Local\Programs\NovaChat\NovaChat.exe';
+    r'C:\Users\Nguyen Van A\AppData\Local\Programs\ViViChat\ViViChat.exe';
 const _quotedCurrentExe = '"$_currentExe"';
 
 /// Byte đầu 2 = được chạy, 3 = người dùng đã tắt trong Task Manager.
@@ -98,27 +98,7 @@ void main() {
     );
 
     test(
-      'Mục còn trỏ tới SYNC.exe đã bị bộ cài xoá → trỏ sang exe hiện tại',
-      () async {
-        // given
-        registry.commands[_entry] =
-            r'C:\Users\Nguyen Van A\AppData\Local\Programs\NovaChat\SYNC.exe';
-
-        // when
-        final enabled = await registrar.reconcile(savedPreference: true);
-
-        // then
-        expect(
-          enabled,
-          isTrue,
-          reason: 'không có cờ StartupApproved = chưa ai tắt',
-        );
-        expect(registry.commands[_entry], _quotedCurrentExe);
-      },
-    );
-
-    test(
-      'Mục "SYNC" của phần mềm khác → không coi là của app, không sửa',
+      'Mục trùng tên của phần mềm khác → không coi là của app, không sửa',
       () async {
         // given
         const otherAppCommand =
@@ -166,16 +146,19 @@ void main() {
       expect(registry.approvals, isEmpty);
     });
 
-    test('Tắt khi mục "SYNC" là của phần mềm khác → để yên mục đó', () async {
-      // given
-      const otherAppCommand = r'"C:\Program Files\OtherSync\othersync.exe"';
-      registry.commands[_entry] = otherAppCommand;
+    test(
+      'Tắt khi mục trùng tên là của phần mềm khác → để yên mục đó',
+      () async {
+        // given
+        const otherAppCommand = r'"C:\Program Files\OtherSync\othersync.exe"';
+        registry.commands[_entry] = otherAppCommand;
 
-      // when
-      await registrar.setEnabled(false);
+        // when
+        await registrar.setEnabled(false);
 
-      // then
-      expect(registry.commands[_entry], otherAppCommand);
-    });
+        // then
+        expect(registry.commands[_entry], otherAppCommand);
+      },
+    );
   });
 }

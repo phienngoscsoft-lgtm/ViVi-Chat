@@ -24,7 +24,7 @@ import 'package:chat_frontend/services/auth_storage.dart';
 import '../../helpers/fake_native_video_compressor.dart';
 import '../../helpers/feature013_chat_repo_stubs.dart';
 
-/// Widget test cho màn nhận chia sẻ từ hệ thống (share sheet → NovaChat).
+/// Widget test cho màn nhận chia sẻ từ hệ thống (share sheet → ViVi Chat).
 
 class _FakeUserRepo implements UserRepository {
   @override

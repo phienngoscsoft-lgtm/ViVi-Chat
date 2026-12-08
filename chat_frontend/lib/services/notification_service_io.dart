@@ -218,7 +218,7 @@ class NotificationService {
 
   /// AppUserModelID dùng khi app chạy dạng .exe rời (chưa đóng gói MSIX).
   /// Bản đóng gói bỏ qua giá trị này — xem [_resolveWindowsAppUserModelId].
-  static const String _unpackagedWindowsAumid = 'com.app.chat';
+  static const String _unpackagedWindowsAumid = 'com.vivichat.app';
 
   /// Lượt [init] đang chạy — [consumeLaunchPayload] phải đợi nó xong: trên
   /// Windows, plugin NÉM StateError nếu bị hỏi launch details trước khi
@@ -362,7 +362,7 @@ class NotificationService {
           defaultActionName: 'Open notification',
         ),
         windows: WindowsInitializationSettings(
-          appName: 'NovaChat',
+          appName: 'ViVi Chat',
           appUserModelId: await _resolveWindowsAppUserModelId(),
           guid: 'b25c9a40-9d93-49fd-a4bb-c56311776a29',
           // Logo hiển thị trên toast Windows. Trỏ tới asset đã bundle theo đường
@@ -483,7 +483,7 @@ class NotificationService {
     // bên dưới không nuốt mất phần cập nhật tiêu đề.
     try {
       await windowManager.setTitle(
-        count > 0 ? 'NovaChat ($count)' : 'NovaChat',
+        count > 0 ? 'ViVi Chat ($count)' : 'ViVi Chat',
       );
       if (_firstBadgeUpdate) DiagLog.log('[BADGE] setTitle xong');
     } catch (e) {

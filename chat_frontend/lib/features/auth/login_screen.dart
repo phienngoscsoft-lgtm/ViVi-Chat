@@ -134,7 +134,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'NovaChat',
+                    'ViVi Chat',
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.w800,

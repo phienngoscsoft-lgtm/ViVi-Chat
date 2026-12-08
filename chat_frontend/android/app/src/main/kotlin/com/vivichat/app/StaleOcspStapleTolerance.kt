@@ -1,4 +1,4 @@
-package com.novachat.app
+package com.vivichat.app
 
 import android.util.Log
 import java.net.Socket

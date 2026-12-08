@@ -73,9 +73,9 @@ class _ReapplyingRegistrar implements LaunchAtStartupRegistrar {
   Future<void> setEnabled(bool enabled) => _apply(enabled);
 }
 
-/// Tên file `.desktop` trong `~/.config/autostart` — giữ tên cũ để máy đã bật
-/// sẵn không bị sót một mục trùng.
-const _linuxAutostartName = 'SYNC';
+/// Tên file `.desktop` trong `~/.config/autostart` — khác "SYNC" của MEGAChat
+/// để cài cả hai app trên một máy không ghi đè mục của nhau.
+const _linuxAutostartName = 'ViViChat';
 
 Future<void> _setLinuxLaunchAtStartup(bool enabled) async {
   if (enabled) {
@@ -93,7 +93,7 @@ Future<void> _setMacOSLaunchAtStartup(bool enable) async {
     if (!await plistDir.exists()) {
       await plistDir.create(recursive: true);
     }
-    final plistFile = io.File('${plistDir.path}/com.app.chat.plist');
+    final plistFile = io.File('${plistDir.path}/com.vivichat.app.plist');
 
     if (enable) {
       final appPath = io.Platform.resolvedExecutable;
@@ -103,7 +103,7 @@ Future<void> _setMacOSLaunchAtStartup(bool enable) async {
 <plist version="1.0">
 <dict>
 \t<key>Label</key>
-\t<string>com.app.chat</string>
+\t<string>com.vivichat.app</string>
 \t<key>ProgramArguments</key>
 \t<array>
 \t\t<string>$appPath</string>
@@ -154,18 +154,15 @@ class WindowsStartupRegistrar implements LaunchAtStartupRegistrar {
   }) : _registry = registry,
        _executablePath = executablePath;
 
-  /// Giữ tên cũ "SYNC": đổi tên thì máy đã bật sẵn mất mục khởi động. Bộ cài
-  /// (`installer/sync.iss`) dọn đúng tên này khi gỡ app.
-  static const entryName = 'SYNC';
-
-  /// Tên exe của các bản trước — mục do chúng ghi vẫn là của app này.
-  static const _legacyExecutableNames = {'sync.exe'};
+  /// Tên riêng, khác mục "SYNC" của MEGAChat để cài cả hai app không ghi đè
+  /// mục của nhau. Bộ cài (`installer/sync.iss`) dọn đúng tên này khi gỡ app.
+  static const entryName = 'ViViChat';
 
   final StartupRegistry _registry;
   final String _executablePath;
 
   /// Có ngoặc kép: thư mục cài theo người dùng thường có dấu cách
-  /// (`C:\Users\Nguyen Van A\...\NovaChat\`), thiếu ngoặc thì Windows phải
+  /// (`C:\Users\Nguyen Van A\...\ViViChat\`), thiếu ngoặc thì Windows phải
   /// đoán exe kết thúc ở dấu cách nào.
   String get _command => '"$_executablePath"';
 
@@ -193,11 +190,10 @@ class WindowsStartupRegistrar implements LaunchAtStartupRegistrar {
     _registry.remove(entryName);
   }
 
-  /// "SYNC" là tên chung chung — mục trùng tên của phần mềm khác thì để yên.
+  /// Mục trùng tên nhưng trỏ tới exe của phần mềm khác thì để yên.
   bool _pointsToThisApp(String command) {
     final fileName = _fileNameOf(_executableIn(command)).toLowerCase();
-    return fileName == _fileNameOf(_executablePath).toLowerCase() ||
-        _legacyExecutableNames.contains(fileName);
+    return fileName == _fileNameOf(_executablePath).toLowerCase();
   }
 
   static String _executableIn(String command) {

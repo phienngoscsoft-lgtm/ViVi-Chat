@@ -7,7 +7,7 @@ import 'dart:convert';
 /// nhau vì một chuỗi gõ sai.
 abstract final class MediaWindowProtocol {
   /// Kênh hai chiều — chỉ cửa sổ chính và cửa sổ ảnh đăng ký.
-  static const channelName = 'app.novachat/media_viewer_window';
+  static const channelName = 'app.vivichat/media_viewer_window';
 
   /// `WindowConfiguration.arguments` của cửa sổ ảnh. Cửa sổ chính có chuỗi rỗng.
   static final windowArguments = jsonEncode({'kind': _windowKind});

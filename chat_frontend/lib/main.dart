@@ -251,7 +251,7 @@ void main() async {
       // xem Breakpoints.desktopSinglePaneBelow.
       minimumSize: const Size(420, 520),
       center: x == null || y == null,
-      title: "NovaChat",
+      title: "ViVi Chat",
       skipTaskbar: false,
     );
 

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In vi, this message translates to:
-  /// **'NovaChat'**
+  /// **'ViVi Chat'**
   String get appTitle;
 
   /// No description provided for @settings.
@@ -275,7 +275,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppTitle.
   ///
   /// In vi, this message translates to:
-  /// **'NovaChat - Liên lạc nội bộ'**
+  /// **'ViVi Chat - Liên lạc nội bộ'**
   String get aboutAppTitle;
 
   /// No description provided for @aboutVersion.
@@ -515,7 +515,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Đăng nhập tài khoản NovaChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp'**
+  /// **'Đăng nhập tài khoản ViViChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp'**
   String get loginSubTitle;
 
   /// No description provided for @loginWithPassword.
@@ -545,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerSubTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Đăng ký tài khoản NovaChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp'**
+  /// **'Đăng ký tài khoản ViViChat\nđể kết nối và trao đổi công việc cùng đồng nghiệp'**
   String get registerSubTitle;
 
   /// No description provided for @register.
@@ -3983,7 +3983,7 @@ abstract class AppLocalizations {
   /// No description provided for @openAppTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Mở NovaChat'**
+  /// **'Mở ViVi Chat'**
   String get openAppTitle;
 
   /// No description provided for @exit.
@@ -7145,7 +7145,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Chào mừng đến với NovaChat'**
+  /// **'Chào mừng đến với ViVi Chat'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.

@@ -1,4 +1,4 @@
-package com.novachat.app.app_icon_badge
+package com.vivichat.app.app_icon_badge
 
 import android.content.Context
 import android.os.Handler

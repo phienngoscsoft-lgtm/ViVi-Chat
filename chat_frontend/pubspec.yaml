@@ -186,16 +186,16 @@ flutter_launcher_icons:
 
 # Cấu hình đóng gói MSIX (dart run msix:create). Chi tiết: installer/README-msix.md
 msix_config:
-  display_name: NovaChat
-  publisher_display_name: NovaChat
-  identity_name: com.novachat.app
+  display_name: ViVi Chat
+  publisher_display_name: ViVi Chat
+  identity_name: com.vivichat.app
   msix_version: 1.0.0.0
   logo_path: assets/app_icon.png
   capabilities: internetClient
   # Trỏ đúng backend prod khi msix tự build (nếu không sẽ về localhost).
   windows_build_args: --dart-define-from-file=env/prod.json
   output_path: installer/dist
-  output_name: NovaChat-1.0.0
+  output_name: ViViChat-1.0.0
   # Ký số: xem README-msix.md.
   #  - Không truyền chứng chỉ → msix tự tạo test certificate self-signed mỗi lần build
   #    (mỗi bản một chữ ký khác nhau → khách phải cài lại cert cho từng bản).

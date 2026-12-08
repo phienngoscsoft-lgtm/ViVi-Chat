@@ -1,19 +1,19 @@
 ; ============================================================================
-; Inno Setup script — đóng gói bản Windows của app NovaChat thành trình cài đặt
+; Inno Setup script — đóng gói bản Windows của app ViVi Chat thành trình cài đặt
 ; ----------------------------------------------------------------------------
 ; Chạy TRÊN MÁY WINDOWS:
 ;   1. Cài Inno Setup: https://jrsoftware.org/isdl.php
 ;   2. Build app ở chế độ Release (xem installer/README.md) — trỏ backend prod.
 ;   3. Mở file này bằng Inno Setup Compiler → Build (Ctrl+F9).
-;   4. File cài đặt xuất ra: installer/dist/NovaChat-Setup-1.0.0.exe
+;   4. File cài đặt xuất ra: installer/dist/ViViChat-Setup-1.0.0.exe
 ;
 ; Có thể đổi đường dẫn thư mục Release qua biến ReleaseDir bên dưới nếu cần.
 ; ============================================================================
 
-#define AppName "NovaChat"
+#define AppName "ViVi Chat"
 #define AppVersion "1.0.0"
-#define AppPublisher "NovaChat"
-#define AppExeName "NovaChat.exe"
+#define AppPublisher "ViVi Chat"
+#define AppExeName "ViViChat.exe"
 
 ; Thư mục chứa kết quả build Release (tương đối so với file .iss này).
 ; Mặc định: ..\build\windows\x64\runner\Release
@@ -21,9 +21,10 @@
 #define ReleaseDir "..\build\windows\x64\runner\Release"
 
 [Setup]
-; AppId giữ nguyên chuỗi cũ dù app đã đổi tên: Windows nhận diện bản cài qua
-; AppId, đổi là bản mới cài song song thay vì nâng cấp đè bản khách đang dùng.
-AppId={{8F2C1A94-7B3E-4D6A-9C11-SYNCCHATAPP01}}
+; AppId riêng của ViVi Chat (khác MEGAChat) để cài trên cùng máy không đè nhau.
+; Windows nhận diện bản cài qua AppId: từ nay KHÔNG đổi, đổi là bản mới cài
+; song song thay vì nâng cấp đè bản khách đang dùng.
+AppId={{A3E813ED-91B4-4483-A260-C6B85EFD13D7}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -34,7 +35,7 @@ DisableProgramGroupPage=yes
 ; Đổi thành "admin" nếu muốn cài vào Program Files chung cho mọi user.
 PrivilegesRequired=lowest
 OutputDir=dist
-OutputBaseFilename=NovaChat-Setup-{#AppVersion}
+OutputBaseFilename=ViViChat-Setup-{#AppVersion}
 SetupIconFile=..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2
@@ -58,11 +59,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
-[InstallDelete]
-; Bản cũ cài exe tên SYNC.exe. Cài đè không xoá file lạ, nên không dọn thì máy
-; khách còn lại một exe mồ côi chạy được nhưng không bao giờ được cập nhật nữa.
-Type: files; Name: "{app}\SYNC.exe"
-
 [Files]
 ; Đóng gói TOÀN BỘ thư mục Release (exe + DLL + thư mục data/) — bắt buộc.
 Source: "{#ReleaseDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -85,12 +81,12 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/f /im {#AppExeName}"; Flags: runhi
 
 [Code]
 // Mục tự khởi động do CHÍNH APP ghi khi người dùng bật "Khởi động cùng hệ thống"
-// (tên "SYNC" — xem WindowsStartupRegistrar trong
+// (tên "ViViChat" — xem WindowsStartupRegistrar trong
 // lib/services/launch_at_startup/launch_at_startup_registrar.dart). Bộ cài không
 // tạo nó nên [Registry] không tự dọn được: gỡ app mà để lại thì mỗi lần đăng nhập
 // Windows lại gọi một exe không còn tồn tại, và Task Manager hiện một mục "ma".
 const
-  StartupEntryName = 'SYNC';
+  StartupEntryName = 'ViViChat';
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   StartupApprovedKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run';
 

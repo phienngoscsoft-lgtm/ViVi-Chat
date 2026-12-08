@@ -27,7 +27,7 @@ class SharedFileRef {
   final String? mimeType;
 }
 
-/// Nội dung người dùng chia sẻ từ ứng dụng khác vào NovaChat.
+/// Nội dung người dùng chia sẻ từ ứng dụng khác vào ViVi Chat.
 ///
 /// Hệ điều hành gộp mọi loại vào cùng một danh sách `SharedMediaFile`, trong đó
 /// text và URL đi trong trường `path` chứ không phải một tệp có thật — tách hai

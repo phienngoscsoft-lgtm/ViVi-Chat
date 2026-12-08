@@ -2,10 +2,10 @@ Pod::Spec.new do |s|
   s.name             = 'app_icon_badge'
   s.version          = '0.0.1'
   s.summary          = 'Đặt số tin chưa đọc lên icon app.'
-  s.description      = 'Plugin cục bộ của NovaChat: đặt số tin chưa đọc lên icon app trên iOS.'
+  s.description      = 'Plugin cục bộ của ViVi Chat: đặt số tin chưa đọc lên icon app trên iOS.'
   s.homepage         = 'https://github.com/phienngoscsoft-lgtm/app-chat'
   s.license          = { :type => 'Proprietary' }
-  s.author           = 'NovaChat'
+  s.author           = 'ViVi Chat'
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'

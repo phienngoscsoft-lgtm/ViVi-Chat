@@ -129,7 +129,7 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
 
-      # 7. Đóng gói thư mục Release thành trình cài đặt NovaChat-Setup-<ver>.exe.
+      # 7. Đóng gói thư mục Release thành trình cài đặt ViViChat-Setup-<ver>.exe.
       #    ISCC đọc installer/sync.iss → xuất ra installer/dist/.
       - name: Build Windows Installer
         working-directory: chat_frontend
@@ -168,12 +168,12 @@ jobs:
           # tồn tại) → tự kiểm tra $LASTEXITCODE thay vì để bước fail ngay.
           $ErrorActionPreference = 'Continue'
 
-          $exe = Get-ChildItem installer\dist\NovaChat-Setup-*.exe | Select-Object -First 1
+          $exe = Get-ChildItem installer\dist\ViViChat-Setup-*.exe | Select-Object -First 1
           if (-not $exe) { throw "Không tìm thấy installer trong installer\dist" }
 
           $tag = "windows-build-${{ github.run_number }}"
           # Đổi tên (không nhân bản) để bước artifact bên dưới không bắt được
-          # hai file cùng khớp NovaChat-Setup-*.exe.
+          # hai file cùng khớp ViViChat-Setup-*.exe.
           $name = "$($exe.BaseName)-build${{ github.run_number }}$($exe.Extension)"
           Rename-Item $exe.FullName -NewName $name
           $asset = Join-Path $exe.DirectoryName $name
@@ -183,7 +183,7 @@ jobs:
             gh release create $tag `
               --target ${{ github.sha }} `
               --prerelease `
-              --title "NovaChat Windows build #${{ github.run_number }}" `
+              --title "ViVi Chat Windows build #${{ github.run_number }}" `
               --notes "Bản build Windows tự động từ commit ${{ github.sha }}."
             if ($LASTEXITCODE -ne 0) { throw "Tạo release $tag thất bại" }
           }
@@ -202,8 +202,8 @@ jobs:
         uses: actions/upload-artifact@v4
         continue-on-error: ${{ github.ref == 'refs/heads/main' }}
         with:
-          name: NovaChat-Windows-Installer
-          path: chat_frontend/installer/dist/NovaChat-Setup-*.exe
+          name: ViViChat-Windows-Installer
+          path: chat_frontend/installer/dist/ViViChat-Setup-*.exe
           if-no-files-found: error
           retention-days: 7
           compression-level: 0 # .exe đã nén sẵn, nén lại chỉ tốn thời gian

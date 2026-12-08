@@ -1,4 +1,4 @@
-group 'com.novachat.app.app_icon_badge'
+group 'com.vivichat.app.app_icon_badge'
 version '1.0'
 
 // Không có khối buildscript: plugin này chỉ được dựng như một subproject của app,
@@ -7,7 +7,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace 'com.novachat.app.app_icon_badge'
+    namespace 'com.vivichat.app.app_icon_badge'
     compileSdk = flutter.compileSdkVersion
 
     compileOptions {

@@ -1,13 +1,13 @@
 # iOS Share Extension — nhận chia sẻ từ hệ thống
 
-Tài liệu này mô tả phần iOS của luồng "share sheet của hệ điều hành → NovaChat".
+Tài liệu này mô tả phần iOS của luồng "share sheet của hệ điều hành → ViVi Chat".
 Phần Android không cần bước nào ở đây: `intent-filter` trong
 [AndroidManifest.xml](../chat_frontend/android/app/src/main/AndroidManifest.xml) là đủ.
 
 Trên iOS, app chỉ xuất hiện trong share sheet khi có một **Share Extension** riêng.
 Extension chạy trong tiến trình khác, ghi dữ liệu vào `UserDefaults` của một
 **App Group** dùng chung, rồi mở app chính bằng URL scheme
-`ShareMedia-com.novachat.app`. Không có App Group thì hai bên không thấy dữ liệu của nhau.
+`ShareMedia-com.vivichat.app`. Không có App Group thì hai bên không thấy dữ liệu của nhau.
 
 ## Phần đã có trong repo
 
@@ -17,7 +17,7 @@ Extension chạy trong tiến trình khác, ghi dữ liệu vào `UserDefaults` 
 | Cầu nối `UIScene` → plugin trong [ios/Runner/AppDelegate.swift](../chat_frontend/ios/Runner/AppDelegate.swift) | xong |
 | Tầng Dart nhận & gửi (`features/share_receiver/`) | xong |
 | Share Extension target (`ios/Share Extension/`), App Group ở cả hai target, Podfile | xong (2026-10-05) |
-| Đăng ký App ID `com.novachat.app.ShareExtension` + App Group trên developer portal | Xcode tự làm ở lần build có ký đầu tiên |
+| Đăng ký App ID `com.vivichat.app.ShareExtension` + App Group trên developer portal | Xcode tự làm ở lần build có ký đầu tiên |
 | Kiểm thử trên iPhone thật | **chưa làm** — ma trận ở cuối tài liệu |
 
 ### Vì sao cần `ShareIntentSceneBridge`
@@ -59,7 +59,7 @@ Mở `chat_frontend/ios/Runner.xcworkspace` (workspace, không phải project).
 `File > New > Target… > Share Extension`
 
 - Product Name: **`Share Extension`** (đúng tên này — Podfile và tài liệu dựa vào nó)
-- Bundle Identifier: `com.novachat.app.ShareExtension`
+- Bundle Identifier: `com.vivichat.app.ShareExtension`
 - Language: Swift
 - Bỏ tick **Activate scheme** khi Xcode hỏi.
 
@@ -72,11 +72,11 @@ Với từng target (`Runner` và `Share Extension`): tab **Signing & Capabiliti
 → `+ Capability` → **App Groups** → thêm container:
 
 ```
-group.com.novachat.app
+group.com.vivichat.app
 ```
 
 Cả hai target dùng Apple Team của bạn (đặt ở Signing & Capabilities), Automatic signing. Xcode sẽ tự đăng ký
-App ID `com.novachat.app.ShareExtension` kèm App Group trên developer portal.
+App ID `com.vivichat.app.ShareExtension` kèm App Group trên developer portal.
 
 > Tên group được ghi thẳng (không dùng biến `$(CUSTOM_GROUP_ID)`) trong cả hai
 > `Info.plist` để hai target không thể lệch nhau.
@@ -89,7 +89,7 @@ App ID `com.novachat.app.ShareExtension` kèm App Group trên developer portal.
 <plist version="1.0">
 <dict>
 	<key>AppGroupId</key>
-	<string>group.com.novachat.app</string>
+	<string>group.com.vivichat.app</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>CFBundleShortVersionString</key>

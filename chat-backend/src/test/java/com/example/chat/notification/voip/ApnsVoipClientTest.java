@@ -35,7 +35,7 @@ class ApnsVoipClientTest {
 
     private static final String KEY_ID = "ABC123DEFG";
     private static final String TEAM_ID = "TEAM123456";
-    private static final String BUNDLE_ID = "com.novachat.app";
+    private static final String BUNDLE_ID = "com.vivichat.app";
     private static final String VOIP_TOKEN = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4";
     private static final String PAYLOAD = "{\"type\":\"call_invite\",\"aps\":{}}";
     private static final Instant RING_DEADLINE = Instant.ofEpochSecond(1_784_275_781L);
@@ -177,7 +177,7 @@ class ApnsVoipClientTest {
             assertThat(production.received()).hasSize(1);
             ReceivedPush push = production.received().get(0);
             assertThat(push.path()).isEqualTo("/3/device/" + VOIP_TOKEN);
-            assertThat(push.topic()).as("topic VoIP = bundle id + .voip").isEqualTo("com.novachat.app.voip");
+            assertThat(push.topic()).as("topic VoIP = bundle id + .voip").isEqualTo("com.vivichat.app.voip");
             assertThat(push.pushType()).isEqualTo("voip");
             assertThat(push.priority()).isEqualTo("10");
             assertThat(push.expiration()).isEqualTo("1784275781");

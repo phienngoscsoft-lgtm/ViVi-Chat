@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 /// Logger chẩn đoán TẠM THỜI ghi ra file để đọc trên bản release desktop
 /// (không có console để xem debugPrint). Ghi `sync_diag.log` ngay cạnh file
-/// thực thi (cùng thư mục NovaChat.exe) cho dễ tìm.
+/// thực thi (cùng thư mục ViViChat.exe) cho dễ tìm.
 ///
 /// CHỈ dùng để gỡ lỗi luồng thông báo desktop — gỡ bỏ sau khi xong.
 class DiagLog {

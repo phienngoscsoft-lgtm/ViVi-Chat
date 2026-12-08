@@ -1,4 +1,4 @@
-package com.novachat.app
+package com.vivichat.app
 
 import android.content.Context
 import android.media.MediaMetadataRetriever

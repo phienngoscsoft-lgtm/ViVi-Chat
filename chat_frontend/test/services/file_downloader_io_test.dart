@@ -13,7 +13,7 @@ void main() {
       'Đường dẫn có dấu cách → "/select," đứng riêng, đường dẫn là tham số sau',
       () {
         const savedPath =
-            r'C:\Users\Duc\OneDrive - Cong ty\Desktop\NovaChat-Windows-Installer (8).zip';
+            r'C:\Users\Duc\OneDrive - Cong ty\Desktop\ViViChat-Windows-Installer (8).zip';
 
         final args = explorerSelectArguments(savedPath);
 
@@ -28,7 +28,7 @@ void main() {
     );
 
     test('Đường dẫn không dấu cách → vẫn tách hai tham số như trên', () {
-      const savedPath = r'C:\Users\Duc\Desktop\NovaChat-1.0.2-10.dmg';
+      const savedPath = r'C:\Users\Duc\Desktop\ViViChat-1.0.2-10.dmg';
 
       expect(explorerSelectArguments(savedPath), ['/select,', savedPath]);
     });

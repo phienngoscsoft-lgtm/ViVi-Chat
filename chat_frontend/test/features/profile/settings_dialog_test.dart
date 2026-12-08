@@ -27,8 +27,8 @@ class _FakeLaunchAtStartup implements LaunchAtStartupRegistrar {
 
 void _mockInstalledVersion({required String version, required String build}) {
   PackageInfo.setMockInitialValues(
-    appName: 'NovaChat',
-    packageName: 'com.novachat.app',
+    appName: 'ViVi Chat',
+    packageName: 'com.vivichat.app',
     version: version,
     buildNumber: build,
     buildSignature: '',

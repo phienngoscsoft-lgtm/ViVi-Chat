@@ -21,7 +21,7 @@ final class VoipPushHandler: NSObject, PKPushRegistryDelegate {
   /// gọi là nhỡ, đổ chuông tiếp chỉ là chuông ma.
   private static let ringTimeout: TimeInterval = 60
 
-  private static let appName = "NovaChat"
+  private static let appName = "ViVi Chat"
 
   private let pushRegistry = PKPushRegistry(queue: .main)
 

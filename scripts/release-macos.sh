@@ -7,11 +7,11 @@ set -euo pipefail
 #   ./scripts/release-macos.sh                  # server prod
 #   ./scripts/release-macos.sh env/prod.json    # server khác
 #
-# Kết quả: dist/NovaChat-<phiên bản>-<build>.dmg, mở được trên mọi máy Mac.
+# Kết quả: dist/ViViChat-<phiên bản>-<build>.dmg, mở được trên mọi máy Mac.
 #
 # Chuẩn bị MỘT lần trên máy build (docs-app-chat/handover-macos-ios.md mục 2):
 #   1. Chứng chỉ "Developer ID Application" nằm trong Keychain.
-#   2. xcrun notarytool store-credentials novachat-notary --apple-id <email> --team-id <TEAM_ID>
+#   2. xcrun notarytool store-credentials vivichat-notary --apple-id <email> --team-id <TEAM_ID>
 
 GREEN='\033[0;32m'
 RED='\033[0;31m'
@@ -21,10 +21,10 @@ PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FRONTEND_DIR="${PROJECT_ROOT}/chat_frontend"
 DIST_DIR="${PROJECT_ROOT}/dist"
 
-APP_NAME="NovaChat"
+APP_NAME="ViViChat"
 APP_PATH="${FRONTEND_DIR}/build/macos/Build/Products/Release/${APP_NAME}.app"
 ENTITLEMENTS="${FRONTEND_DIR}/macos/Runner/Release.entitlements"
-NOTARY_PROFILE="novachat-notary"
+NOTARY_PROFILE="vivichat-notary"
 
 ENV_FILE="${1:-env/prod.json}"
 SIGNING_IDENTITY=""
@@ -114,7 +114,7 @@ verify_dmg() {
     spctl -a -vvv -t open --context context:primary-signature "${DMG_PATH}"
 }
 
-DMG_PATH="${DIST_DIR}/NovaChat-$(read_app_version).dmg"
+DMG_PATH="${DIST_DIR}/ViViChat-$(read_app_version).dmg"
 
 check_prerequisites
 build_app

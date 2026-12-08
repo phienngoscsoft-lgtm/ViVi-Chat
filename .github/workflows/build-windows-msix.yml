@@ -128,7 +128,7 @@ jobs:
             gh release create $tag `
               --target ${{ github.sha }} `
               --prerelease `
-              --title "NovaChat Windows MSIX build #${{ github.run_number }}" `
+              --title "ViVi Chat Windows MSIX build #${{ github.run_number }}" `
               --notes "Bản MSIX tự động từ commit ${{ github.sha }}.`n`nLần đầu cài: cài sync-cert.cer vào Trusted People (Local Machine) trước, xem installer/README-msix.md."
             if ($LASTEXITCODE -ne 0) { throw "Tạo release $tag thất bại" }
           }

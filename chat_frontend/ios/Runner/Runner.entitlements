@@ -6,7 +6,7 @@
 	<string>development</string>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.novachat.app</string>
+		<string>group.com.vivichat.app</string>
 	</array>
 </dict>
 </plist>

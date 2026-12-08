@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'NovaChat';
+  String get appTitle => 'ViVi Chat';
 
   @override
   String get settings => 'Settings';
@@ -102,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutClose => 'Close current window';
 
   @override
-  String get aboutAppTitle => 'NovaChat - Internal Comm';
+  String get aboutAppTitle => 'ViVi Chat - Internal Comm';
 
   @override
   String aboutVersion(String version, String build) {
@@ -228,7 +228,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubTitle =>
-      'Log in to your NovaChat Account\nto connect and collaborate with colleagues';
+      'Log in to your ViVi Chat Account\nto connect and collaborate with colleagues';
 
   @override
   String get loginWithPassword => 'Log in with password';
@@ -244,7 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerSubTitle =>
-      'Register a NovaChat Account\nto connect and collaborate with colleagues';
+      'Register a ViVi Chat Account\nto connect and collaborate with colleagues';
 
   @override
   String get register => 'Register';
@@ -2235,7 +2235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openFolderFailed => 'Could not open the containing folder';
 
   @override
-  String get openAppTitle => 'Open NovaChat';
+  String get openAppTitle => 'Open ViVi Chat';
 
   @override
   String get exit => 'Exit';
@@ -4094,7 +4094,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSearchPrompt => 'Search messages';
 
   @override
-  String get welcomeTitle => 'Welcome to NovaChat';
+  String get welcomeTitle => 'Welcome to ViVi Chat';
 
   @override
   String get welcomeBody =>

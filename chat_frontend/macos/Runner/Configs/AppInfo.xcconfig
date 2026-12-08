@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = NovaChat
+PRODUCT_NAME = ViViChat
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.novachat.app
+PRODUCT_BUNDLE_IDENTIFIER = com.vivichat.app
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 NovaChat. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 ViVi Chat. All rights reserved.

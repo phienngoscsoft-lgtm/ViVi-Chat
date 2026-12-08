@@ -87,7 +87,7 @@ String callHandleLabel({required bool isVideo, String? roomName}) {
 
 /// applicationId của app Android (xem `android/app/build.gradle.kts`) — plugin
 /// callkit đặt tên broadcast theo package nên hai chỗ phải khớp nhau.
-const String _androidApplicationId = 'com.novachat.app';
+const String _androidApplicationId = 'com.vivichat.app';
 
 /// Broadcast mà `CallkitIncomingActivity` lắng nghe để tự đóng. Tên do plugin
 /// đặt (`<applicationId>.<action nội bộ của plugin>`); xem
@@ -202,7 +202,7 @@ class _FlutterCallkitBridge implements CallkitBridge {
         nameCaller: systemOwnsCallUi
             ? _systemUiCallerName(callerName, roomName)
             : callerName,
-        appName: 'NovaChat',
+        appName: 'ViVi Chat',
         avatar: callAvatarOrDefault(avatarUrl),
         handle: callHandleLabel(isVideo: isVideo, roomName: roomName),
         type: isVideo ? 1 : 0,

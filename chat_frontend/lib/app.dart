@@ -237,7 +237,7 @@ class _ChatAppState extends ConsumerState<ChatApp> with WindowListener {
     }
 
     final app = MaterialApp.router(
-      title: 'NovaChat',
+      title: 'ViVi Chat',
       scaffoldMessengerKey: scaffoldMessengerKey,
       theme: buildAppTheme(),
       routerConfig: router,

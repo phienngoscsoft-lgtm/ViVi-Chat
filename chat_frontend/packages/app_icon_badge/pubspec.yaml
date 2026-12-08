@@ -15,7 +15,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.novachat.app.app_icon_badge
+        package: com.vivichat.app.app_icon_badge
         pluginClass: AppIconBadgePlugin
       ios:
         pluginClass: AppIconBadgePlugin

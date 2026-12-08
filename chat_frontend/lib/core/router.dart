@@ -363,7 +363,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               child: child,
             );
           }
-          // Người dùng vừa bấm chọn NovaChat trong share sheet của app khác —
+          // Người dùng vừa bấm chọn ViVi Chat trong share sheet của app khác —
           // màn này là thứ đầu tiên họ chờ thấy. Hiệu ứng trượt ngang/dọc chồng
           // thêm ~400ms sau splash và làm lộ danh sách hội thoại lướt qua bên
           // dưới, nên chỉ mờ dần thật nhanh.

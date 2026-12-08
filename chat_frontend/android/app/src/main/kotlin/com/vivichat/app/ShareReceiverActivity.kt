@@ -1,4 +1,4 @@
-package com.novachat.app
+package com.vivichat.app
 
 import android.app.Activity
 import android.content.Intent

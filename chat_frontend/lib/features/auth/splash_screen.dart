@@ -87,7 +87,7 @@ class SplashBrandView extends StatelessWidget {
             image: AssetImage(logoAsset),
             width: logoSize,
             height: logoSize,
-            semanticLabel: 'NovaChat',
+            semanticLabel: 'ViVi Chat',
           ),
         ),
       ),

@@ -52,8 +52,8 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
-      appName: 'NovaChat',
-      packageName: 'com.novachat.app',
+      appName: 'ViVi Chat',
+      packageName: 'com.vivichat.app',
       version: '1.0.0',
       buildNumber: '2',
       buildSignature: '',

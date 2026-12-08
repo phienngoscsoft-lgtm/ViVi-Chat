@@ -110,7 +110,7 @@ class NotificationService {
   /// Cập nhật Badge của ứng dụng trên Web (tiêu đề Tab)
   void updateAppBadge(int count) {
     try {
-      final baseTitle = 'NovaChat';
+      final baseTitle = 'ViVi Chat';
       if (count > 0) {
         html.document.title = '($count) $baseTitle';
       } else {

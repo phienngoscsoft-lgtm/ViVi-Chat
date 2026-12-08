@@ -31,7 +31,7 @@ const _fullProfile = AppUser(
   displayName: 'Vũ Thị Huệ',
   department: 'Phòng Kế toán',
   jobTitle: 'Kế toán trưởng',
-  workEmail: 'hue@novachat.vn',
+  workEmail: 'hue@vivichat.vn',
 );
 
 const _emptyProfile = AppUser(
@@ -119,7 +119,7 @@ void main() {
           expect(find.text('Thông tin cá nhân'), findsOneWidget);
           expect(find.text('Phòng Kế toán'), findsOneWidget);
           expect(find.text('Kế toán trưởng'), findsOneWidget);
-          expect(find.text('hue@novachat.vn'), findsOneWidget);
+          expect(find.text('hue@vivichat.vn'), findsOneWidget);
           expect(
             find.textContaining('NV-'),
             findsNothing,

@@ -1,6 +1,6 @@
-# Đóng gói bản Windows của NovaChat cho khách dùng thử
+# Đóng gói bản Windows của ViVi Chat cho khách dùng thử
 
-Tạo một file cài đặt duy nhất (`NovaChat-Setup-1.0.0.exe`) để khách chạy một lần là cài
+Tạo một file cài đặt duy nhất (`ViViChat-Setup-1.0.0.exe`) để khách chạy một lần là cài
 vào máy: có shortcut Desktop + Start Menu, gỡ được qua "Add or remove programs".
 
 Backend dùng server đã deploy sẵn (`https://chat.sync.greentomatoes.online`) —
@@ -11,14 +11,14 @@ khách **không cần cài gì thêm**, chỉ cần máy có mạng.
 ## Cách khuyên dùng — build qua GitHub Actions (không cần máy Windows)
 
 Repo đã có workflow `.github/workflows/build-windows.yml` tự làm hết:
-build Release (trỏ prod) → chạy Inno Setup → xuất `NovaChat-Setup-1.0.0.exe`.
+build Release (trỏ prod) → chạy Inno Setup → xuất `ViViChat-Setup-1.0.0.exe`.
 
 1. Vào GitHub → tab **Actions** → workflow **Build Windows Application**.
 2. Bấm **Run workflow** (hoặc push lên nhánh `main`).
-3. Chờ chạy xong → tải artifact **`NovaChat-Windows-Installer`** → giải nén ra
-   `NovaChat-Setup-1.0.0.exe`. Đây là file gửi cho khách.
+3. Chờ chạy xong → tải artifact **`ViViChat-Windows-Installer`** → giải nén ra
+   `ViViChat-Setup-1.0.0.exe`. Đây là file gửi cho khách.
 
-Artifact `NovaChat-Windows-Release` (zip) là bản dự phòng để giải nén chạy trực tiếp.
+Artifact `ViViChat-Windows-Release` (zip) là bản dự phòng để giải nén chạy trực tiếp.
 
 Phần dưới đây chỉ cần khi bạn muốn **build tay trên máy Windows** thay vì CI.
 
@@ -40,10 +40,10 @@ flutter build windows --release --dart-define-from-file=env/prod.json
 > `--dart-define-from-file=env/prod.json` là **bắt buộc** — nếu quên, app sẽ trỏ về
 > `localhost:8080` (xem `lib/core/env.dart`) và khách không kết nối được server.
 
-Kết quả nằm ở: `build\windows\x64\runner\Release\` — gồm `NovaChat.exe`, các file `.dll`
-và thư mục `data\`. **Cả thư mục này** mới là "app", không phải riêng `NovaChat.exe`.
+Kết quả nằm ở: `build\windows\x64\runner\Release\` — gồm `ViViChat.exe`, các file `.dll`
+và thư mục `data\`. **Cả thư mục này** mới là "app", không phải riêng `ViViChat.exe`.
 
-Kiểm tra thử: mở `NovaChat.exe` trong thư mục đó, đăng nhập được là build OK.
+Kiểm tra thử: mở `ViViChat.exe` trong thư mục đó, đăng nhập được là build OK.
 
 ## Bước 2 — Cài Inno Setup (chỉ làm một lần)
 
@@ -53,9 +53,9 @@ Tải và cài từ: https://jrsoftware.org/isdl.php
 
 - Mở `installer\sync.iss` bằng **Inno Setup Compiler**.
 - Bấm **Build** (hoặc `Ctrl+F9`).
-- File cài đặt xuất ra: `installer\dist\NovaChat-Setup-1.0.0.exe`.
+- File cài đặt xuất ra: `installer\dist\ViViChat-Setup-1.0.0.exe`.
 
-Gửi đúng file `NovaChat-Setup-1.0.0.exe` này cho khách. Chạy → Next → Install → xong.
+Gửi đúng file `ViViChat-Setup-1.0.0.exe` này cho khách. Chạy → Next → Install → xong.
 
 ---
 
@@ -73,5 +73,5 @@ Gửi đúng file `NovaChat-Setup-1.0.0.exe` này cho khách. Chạy → Next �
 ## Phương án thay thế nhanh (không "cài", chỉ giải nén)
 
 Nếu chỉ cần khách chạy thử nhanh, có thể **nén cả thư mục Release thành `.zip`**,
-gửi khách giải nén rồi chạy `NovaChat.exe`. Không có shortcut/uninstaller nhưng khỏi
+gửi khách giải nén rồi chạy `ViViChat.exe`. Không có shortcut/uninstaller nhưng khỏi
 cần Inno Setup. Cách "cài đặt" ở trên vẫn chuyên nghiệp và gọn cho khách hơn.

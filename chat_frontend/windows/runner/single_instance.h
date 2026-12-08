@@ -3,7 +3,7 @@
 
 #include <windows.h>
 
-// Chỉ cho phép một tiến trình SYNC chạy trong mỗi phiên đăng nhập Windows.
+// Chỉ cho phép một tiến trình ViVi Chat chạy trong mỗi phiên đăng nhập Windows.
 //
 // Nhấn nút X không thoát app mà chỉ ẩn cửa sổ xuống khay (xem onWindowClose
 // trong lib/app.dart). Không có chốt này, mở lại app từ shortcut sẽ sinh thêm

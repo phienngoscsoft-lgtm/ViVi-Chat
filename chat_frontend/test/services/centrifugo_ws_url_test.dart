@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 const _serverSaysLocalhost = 'ws://localhost:8000/connection/websocket';
 const _emulatorUrl = 'ws://10.0.2.2:8000/connection/websocket';
 const _lanUrl = 'ws://192.168.0.105:8000/connection/websocket';
-const _productionUrl = 'wss://chat.sync.greentomatoes.online/connection/websocket';
+const _productionUrl =
+    'wss://chat.sync.greentomatoes.online/connection/websocket';
 
 void main() {
   group('Bản debug — địa chỉ trong env/*.json quyết định', () {

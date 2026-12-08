@@ -5,9 +5,9 @@ spring:
   datasource:
     # Trên dev machine này Docker Desktop socket không tương thích Testcontainers
     # (xem note "Testcontainers limitation" trong tasks.md). Dùng trực tiếp
-    # postgres container đang chạy (`app_chat_postgres`) với DB riêng `novachat_test` (tách khỏi `chat_test` của repo app-chat để migration hai bên không giẫm nhau).
+    # postgres container đang chạy (`app_chat_postgres`) với DB riêng `vivichat_test` (tách khỏi `chat_test` của repo app-chat để migration hai bên không giẫm nhau).
     # Tests TRUNCATE bảng trong @BeforeEach để đảm bảo cô lập.
-    url: jdbc:postgresql://localhost:5432/novachat_test
+    url: jdbc:postgresql://localhost:5432/vivichat_test
     driver-class-name: org.postgresql.Driver
     username: chat
     password: chat

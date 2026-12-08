@@ -17,7 +17,7 @@ Mặc định của Flutter là ký bản release bằng **debug keystore** (`~/
 Đặt file ngoài repo để không lỡ tay commit:
 
 ```bash
-mkdir -p ~/keys && keytool -genkey -v -keystore ~/keys/novachat-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias novachat
+mkdir -p ~/keys && keytool -genkey -v -keystore ~/keys/vivichat-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias vivichat
 ```
 
 `keytool` đi kèm JDK (đã có sẵn vì backend dùng Java 17). Lệnh sẽ hỏi:
@@ -39,7 +39,7 @@ mkdir -p ~/keys && keytool -genkey -v -keystore ~/keys/novachat-release.jks -key
 cp chat_frontend/android/key.properties.example chat_frontend/android/key.properties
 ```
 
-Mở `chat_frontend/android/key.properties` và điền 4 dòng: `storeFile` (đường dẫn tuyệt đối tới file `.jks`), `storePassword`, `keyAlias` (`novachat` nếu theo lệnh trên), `keyPassword`.
+Mở `chat_frontend/android/key.properties` và điền 4 dòng: `storeFile` (đường dẫn tuyệt đối tới file `.jks`), `storePassword`, `keyAlias` (`vivichat` nếu theo lệnh trên), `keyPassword`.
 
 File này đã nằm trong `.gitignore` cùng `*.jks`/`*.keystore` — **không commit**.
 
@@ -64,7 +64,7 @@ Số `37.0.0` là phiên bản build-tools đang cài; xem bản có sẵn bằn
 Thấy `CN=Android Debug` nghĩa là **vẫn đang ký bằng debug key** — chưa phát hành được. Khi đã cấu hình đúng, dòng `certificate DN` phải khớp thông tin bạn nhập lúc tạo keystore, và `SHA-256 digest` phải trùng với:
 
 ```bash
-keytool -list -v -keystore ~/keys/novachat-release.jks -alias novachat
+keytool -list -v -keystore ~/keys/vivichat-release.jks -alias vivichat
 ```
 
 ## Sao lưu — phần quan trọng nhất

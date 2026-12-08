@@ -68,8 +68,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     // Bản đang chạy là versionCode 2 — mọi test dưới đây so với số này.
     PackageInfo.setMockInitialValues(
-      appName: 'NovaChat',
-      packageName: 'com.novachat.app',
+      appName: 'ViVi Chat',
+      packageName: 'com.vivichat.app',
       version: '1.0.0',
       buildNumber: '2',
       buildSignature: '',

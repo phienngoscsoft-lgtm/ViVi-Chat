@@ -28,7 +28,7 @@ import 'viewer_window_placement.dart';
 /// JSON của cache, hai engine cùng ghi là mất mục của nhau (research QĐ-5).
 const _imageCacheKey = 'mediaViewerWindowCache';
 
-const _windowTitle = 'NovaChat';
+const _windowTitle = 'ViVi Chat';
 
 /// Đợi cửa sổ chính nhận lại focus tối đa bấy lâu trước khi ẩn cửa sổ ảnh —
 /// để nút X không bao giờ bị treo vì cửa sổ chính bận.

@@ -226,7 +226,7 @@ app:
     key-base64: ${APNS_KEY_BASE64:}
     key-id: ${APNS_KEY_ID:}
     team-id: ${APNS_TEAM_ID:}
-    bundle-id: ${APNS_BUNDLE_ID:com.novachat.app}
+    bundle-id: ${APNS_BUNDLE_ID:com.vivichat.app}
     # true khi phần lớn iPhone chạy bản cài từ Xcode. Chỉ đổi thứ tự thử hai máy chủ dưới
     # đây; token không hợp ở máy chủ này luôn được thử nốt ở máy chủ kia.
     sandbox: ${APNS_SANDBOX:false}

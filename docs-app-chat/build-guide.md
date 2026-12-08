@@ -18,8 +18,8 @@ liệu này. Xem [deployment.md](deployment.md) mục 3 và 5.
 | Web | Bất kỳ | `make frontend-build-prod` | `frontend-dist/` |
 | Android | Có Android SDK | `flutter build apk --release …` | `app-release.apk` |
 | iOS | **macOS** + Xcode | `flutter build ipa --release …` | `build/ios/ipa/*.ipa` |
-| macOS | **macOS** + Xcode | `./scripts/release-macos.sh` | `dist/NovaChat-<phiên bản>-<build>.dmg` |
-| Windows | **Windows**, hoặc GitHub Actions | workflow *Build Windows Application* | `NovaChat-Setup-1.0.0.exe` |
+| macOS | **macOS** + Xcode | `./scripts/release-macos.sh` | `dist/ViViChat-<phiên bản>-<build>.dmg` |
+| Windows | **Windows**, hoặc GitHub Actions | workflow *Build Windows Application* | `ViViChat-Setup-1.0.0.exe` |
 | Linux | **Linux** | `flutter build linux --release …` | `build/linux/x64/release/bundle/` |
 | Bộ cài on-premise | macOS/Linux + Docker | `./scripts/package-on-premise.sh --domain …` | `dist/app-chat-<khách>-<ngày>.run` |
 
@@ -209,14 +209,14 @@ bình thường, chỉ là **không bao giờ có thông báo**.
 ```bash
 cd chat_frontend
 flutter build macos --release --dart-define-from-file=env/<server>.json
-# → build/macos/Build/Products/Release/NovaChat.app
+# → build/macos/Build/Products/Release/ViViChat.app
 ```
 
 Bản này **chỉ chạy được trên máy build**. Phát hành cho người dùng thì dùng script, nó
 build, ký Developer ID, đóng DMG và notarize trong một lượt:
 
 ```bash
-./scripts/release-macos.sh                  # → dist/NovaChat-<phiên bản>-<build>.dmg
+./scripts/release-macos.sh                  # → dist/ViViChat-<phiên bản>-<build>.dmg
 ```
 
 Lần đầu cần chứng chỉ `Developer ID Application` và thông tin notarize trên máy build, xem
@@ -226,7 +226,7 @@ Nghiệm thu trên **một máy Mac khác**. Máy build luôn tin app của chí
 hiện được lỗi ký:
 
 ```bash
-spctl -a -vvv -t install "/Applications/NovaChat.app"   # phải ra: accepted, Notarized Developer ID
+spctl -a -vvv -t install "/Applications/ViViChat.app"   # phải ra: accepted, Notarized Developer ID
 ```
 
 ---
@@ -245,7 +245,7 @@ cần: Actions → *Build Windows Application* → **Run workflow**, chọn nhá
 
 | Nhánh chọn khi chạy | Lấy file ở đâu |
 |---|---|
-| Nhánh bất kỳ (không phải `main`) | Artifact `NovaChat-Windows-Installer` của lượt chạy (giữ 7 ngày) |
+| Nhánh bất kỳ (không phải `main`) | Artifact `ViViChat-Windows-Installer` của lượt chạy (giữ 7 ngày) |
 | `main` | GitHub Release `windows-build-<số run>` (link cố định) |
 
 Server mặc định là **prod**. Build cho server khác thì điền `api_base_url` /
@@ -265,7 +265,7 @@ script này thì `flutter build` tự tải giữa chừng, mạng chập một 
 `Building native assets failed`.
 
 Kết quả là **cả thư mục** `build\windows\x64\runner\Release\`, không riêng file
-`NovaChat.exe`.
+`ViViChat.exe`.
 
 **Bắt buộc**: chép Visual C++ runtime vào cạnh exe. Lấy các file `*.dll` trong
 `<Visual Studio>\VC\Redist\MSVC\<phiên-bản>\x64\Microsoft.VC*.CRT\` và chép vào thư mục
@@ -274,7 +274,7 @@ nào có `MSVCP140.dll` cũ sẽ trắng màn hình rồi tự tắt sau vài gi
 dòng nào. CI tự làm bước này, build tay thì phải nhớ.
 
 Sau đó đóng installer: mở `installer\sync.iss` bằng Inno Setup Compiler → **Build**
-(`Ctrl+F9`). File ra ở `installer\dist\NovaChat-Setup-<AppVersion>.exe`.
+(`Ctrl+F9`). File ra ở `installer\dist\ViViChat-Setup-<AppVersion>.exe`.
 
 Chi tiết và phương án MSIX:
 [installer/README.md](../chat_frontend/installer/README.md),

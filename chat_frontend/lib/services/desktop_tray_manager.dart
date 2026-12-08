@@ -24,7 +24,7 @@ class DesktopTrayManager {
       await _systemTray.initSystemTray(
         title: "",
         iconPath: iconPath,
-        toolTip: "NovaChat",
+        toolTip: "ViVi Chat",
       );
 
       // Handle events: Clicking tray icon restores window, right-clicking opens menu
