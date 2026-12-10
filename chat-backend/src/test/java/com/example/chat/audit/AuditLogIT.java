@@ -28,6 +28,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -259,6 +260,116 @@ class AuditLogIT {
                             .header("Authorization", "Bearer " + adminToken))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error").value("VALIDATION_FAILED"));
+        }
+    }
+
+    @Nested
+    @DisplayName("048 — dấu vết của thao tác quản trị")
+    class AdminTrail {
+
+        @Test
+        @DisplayName("Admin xem nhật ký có lọc → một dòng AUDIT_LOG_VIEWED ghi người xem và bộ lọc")
+        void viewAuditLog_recordsViewerAndFilter() throws Exception {
+            // FR-017: người đọc nhật ký cũng để lại dấu vết
+            User admin = createAdmin("quantri");
+            String adminToken = tokenOf("quantri");
+
+            mvc.perform(get("/api/audit-events").param("action", "LOGIN_FAILED").param("offset", "50")
+                            .header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isOk());
+
+            assertThat(eventsOf(AuditAction.AUDIT_LOG_VIEWED))
+                    .singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.getActorUserId()).isEqualTo(admin.id());
+                        assertThat(event.getActorUsername()).isEqualTo("quantri");
+                        assertThat(event.getOutcome()).isEqualTo(AuditOutcome.SUCCESS);
+                        assertThat(event.getDetail()).isEqualTo("action=LOGIN_FAILED; offset=50; limit=50");
+                    });
+        }
+
+        @Test
+        @DisplayName("Admin xem hai trang → hai dòng AUDIT_LOG_VIEWED, mỗi truy vấn một dòng")
+        void viewAuditLogTwice_recordsEachQuery() throws Exception {
+            // FR-017 (Clarification): không gộp
+            createAdmin("quantri");
+            String adminToken = tokenOf("quantri");
+
+            mvc.perform(get("/api/audit-events").header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isOk());
+            mvc.perform(get("/api/audit-events").param("offset", "50").header("Authorization", "Bearer " + adminToken))
+                    .andExpect(status().isOk());
+
+            assertThat(eventsOf(AuditAction.AUDIT_LOG_VIEWED)).hasSize(2);
+        }
+
+        @Test
+        @DisplayName("Người thường xem nhật ký → 403 + ADMIN_ACCESS_DENIED ghi người gọi và METHOD /path")
+        void nonAdminViewsAuditLog_recordsDenied() throws Exception {
+            // FR-017: lần thử bị từ chối vẫn để lại dấu vết dù giao dịch bị huỷ
+            User alice = createUser("alice");
+            String token = tokenOf("alice");
+
+            mvc.perform(get("/api/audit-events").param("action", "LOGIN_FAILED")
+                            .header("Authorization", "Bearer " + token))
+                    .andExpect(status().isForbidden());
+
+            assertThat(eventsOf(AuditAction.ADMIN_ACCESS_DENIED))
+                    .singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.getActorUserId()).isEqualTo(alice.id());
+                        assertThat(event.getOutcome()).isEqualTo(AuditOutcome.FAILURE);
+                        assertThat(event.getDetail())
+                                .as("chỉ METHOD và đường dẫn, không kèm query string")
+                                .isEqualTo("GET /api/audit-events");
+                    });
+            assertThat(eventsOf(AuditAction.AUDIT_LOG_VIEWED)).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Người thường đặt lại mật khẩu người khác → 403 + ADMIN_ACCESS_DENIED")
+        void nonAdminResetsPassword_recordsDenied() throws Exception {
+            // FR-017, FR-018
+            createUser("alice");
+            User bob = createUser("bob");
+            String aliceToken = tokenOf("alice");
+
+            mvc.perform(post("/api/users/" + bob.id() + "/reset-password")
+                            .header("Authorization", "Bearer " + aliceToken))
+                    .andExpect(status().isForbidden());
+
+            assertThat(eventsOf(AuditAction.ADMIN_ACCESS_DENIED))
+                    .singleElement()
+                    .extracting(AuditEventEntity::getDetail)
+                    .isEqualTo("POST /api/users/" + bob.id() + "/reset-password");
+        }
+
+        @Test
+        @DisplayName("Thiếu token khi gọi API quản trị → 401, không ghi ADMIN_ACCESS_DENIED")
+        void missingToken_notRecorded() throws Exception {
+            // Clarification: yêu cầu thiếu/sai đăng nhập không tính là lần thử quản trị
+            mvc.perform(get("/api/audit-events")).andExpect(status().isUnauthorized());
+
+            assertThat(eventsOf(AuditAction.ADMIN_ACCESS_DENIED)).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Admin cố xoá hoặc sửa nhật ký qua API → không có đường nào làm được, dòng vẫn còn")
+        void deleteOrUpdateAuditLog_notPossible() throws Exception {
+            // FR-020
+            createAdmin("quantri");
+            String adminToken = tokenOf("quantri");
+            long before = auditJpa.count();
+
+            int deleteStatus = mvc.perform(delete("/api/audit-events").header("Authorization", "Bearer " + adminToken))
+                    .andReturn().getResponse().getStatus();
+            int putStatus = mvc.perform(put("/api/audit-events/1").header("Authorization", "Bearer " + adminToken)
+                            .contentType(APPLICATION_JSON).content("{}"))
+                    .andReturn().getResponse().getStatus();
+
+            assertThat(deleteStatus).as("DELETE /api/audit-events").isIn(404, 405);
+            assertThat(putStatus).as("PUT /api/audit-events/1").isIn(404, 405);
+            assertThat(auditJpa.count()).isEqualTo(before);
         }
     }
 

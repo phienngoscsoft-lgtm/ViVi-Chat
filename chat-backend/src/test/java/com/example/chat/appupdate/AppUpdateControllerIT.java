@@ -1,5 +1,10 @@
 package com.example.chat.appupdate;
 
+import com.example.chat.audit.AuditAction;
+import com.example.chat.audit.AuditEventEntity;
+import com.example.chat.audit.AuditEventRepository;
+import com.example.chat.audit.AuditSearchCriteria;
+import com.example.chat.audit.AuditOutcome;
 import com.example.chat.auth.AppJwtService;
 import com.example.chat.auth.PasswordHasher;
 import com.example.chat.common.task.BackgroundTaskEntity;
@@ -43,6 +48,7 @@ class AppUpdateControllerIT {
     @Autowired private BackgroundTaskRepository backgroundTaskRepo;
     @Autowired private PasswordHasher hasher;
     @Autowired private AppJwtService jwtService;
+    @Autowired private AuditEventRepository auditRepository;
 
     private String adminToken;
     private String normalUserToken;
@@ -51,6 +57,8 @@ class AppUpdateControllerIT {
     void setup() {
         releaseJpa.deleteAll();
         backgroundTaskRepo.deleteAll();
+        // Lớp này nằm ngoài package audit nên chỉ dùng API công khai: dọn mọi dòng tới hiện tại.
+        auditRepository.deleteOlderThan(Instant.now().plusSeconds(60));
 
         // Không xoá toàn bộ users: các lớp test khác để lại hội thoại tham chiếu tới
         // user của họ, deleteAll() sẽ gãy vì khoá ngoại. Hai tài khoản dưới đây dùng
@@ -280,6 +288,67 @@ class AppUpdateControllerIT {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.downloadUrl").doesNotExist());
         }
+    }
+
+    @Nested
+    @DisplayName("048 — nhật ký kiểm toán khi công bố")
+    class PublishAudit {
+
+        @Test
+        @DisplayName("Admin công bố → một dòng APP_RELEASE_PUBLISHED ghi nền tảng, phiên bản, đường tải")
+        void publish_asAdmin_recordsReleaseInAuditLog() throws Exception {
+            // FR-017
+            publishAsAdmin("android", "1.4.0", 140, 120, "https://tai.example.com/vivi-1.4.0.apk");
+
+            assertThat(auditEvents(AuditAction.APP_RELEASE_PUBLISHED))
+                    .singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.getActorUserId()).isEqualTo("u_appupd_admin");
+                        assertThat(event.getOutcome()).isEqualTo(AuditOutcome.SUCCESS);
+                        assertThat(event.getDetail()).isEqualTo(
+                                "platform=android; version=1.4.0 (140); minSupported=120; url=https://tai.example.com/vivi-1.4.0.apk");
+                    });
+        }
+
+        @Test
+        @DisplayName("Công bố trùng versionCode bị 409 → không có dòng APP_RELEASE_PUBLISHED thứ hai")
+        void publish_duplicate_notRecordedTwice() throws Exception {
+            publishAsAdmin("android", "1.1.0", 3, 0, "https://tai.example.com/sync.apk");
+
+            mvc.perform(post("/api/app/releases")
+                    .header("Authorization", "Bearer " + adminToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(releaseBody(
+                            "android", "1.1.1", 3, 0, "https://tai.example.com/sync-b.apk"))))
+                    .andExpect(status().isConflict());
+
+            assertThat(auditEvents(AuditAction.APP_RELEASE_PUBLISHED)).hasSize(1);
+        }
+
+        @Test
+        @DisplayName("Tài khoản thường công bố → 403 + ADMIN_ACCESS_DENIED, không có APP_RELEASE_PUBLISHED")
+        void publish_asNormalUser_recordsDenied() throws Exception {
+            // FR-017
+            mvc.perform(post("/api/app/releases")
+                    .header("Authorization", "Bearer " + normalUserToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(releaseBody(
+                            "android", "1.1.0", 3, 0, "https://tai.example.com/sync.apk"))))
+                    .andExpect(status().isForbidden());
+
+            assertThat(auditEvents(AuditAction.ADMIN_ACCESS_DENIED))
+                    .singleElement()
+                    .satisfies(event -> {
+                        assertThat(event.getActorUserId()).isEqualTo("u_appupd_user");
+                        assertThat(event.getDetail()).isEqualTo("POST /api/app/releases");
+                    });
+            assertThat(auditEvents(AuditAction.APP_RELEASE_PUBLISHED)).isEmpty();
+        }
+    }
+
+    private List<AuditEventEntity> auditEvents(AuditAction action) {
+        return auditRepository.search(new AuditSearchCriteria(action, null, null, null, null), 0, 100)
+                .getContent();
     }
 
     private List<BackgroundTaskEntity> appReleasePushTasks() {

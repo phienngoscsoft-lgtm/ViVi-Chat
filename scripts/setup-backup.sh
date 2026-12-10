@@ -58,6 +58,17 @@ if ! command -v rsync >/dev/null 2>&1; then
   echo "  Đang cài rsync..."
   apt-get install -y -qq rsync >/dev/null 2>&1 || die "không cài được rsync. Cài tay: apt install -y rsync"
 fi
+
+# age mã hoá bản sao lưu (feature 048). Thiếu age vẫn sao lưu được ở dạng rõ, nên chỉ cảnh báo
+# — trừ khi khoá đã được cấu hình: lúc đó thiếu age là mọi lần sao lưu thất bại.
+if ! command -v age >/dev/null 2>&1 || ! command -v age-keygen >/dev/null 2>&1; then
+  echo "  Đang cài age (mã hoá bản sao lưu)..."
+  if ! apt-get install -y -qq age >/dev/null 2>&1; then
+    [ -n "$(sed -n 's/^BACKUP_AGE_RECIPIENT=//p' .env 2>/dev/null | tail -n1)" ] \
+      && die "không cài được age mà khoá sao lưu đã bật. Cài tay: apt install -y age"
+    warn "không cài được age — bản sao lưu sẽ ở DẠNG RÕ. Cài tay: apt install -y age"
+  fi
+fi
 ok "rsync: $(rsync --version | head -1 | awk '{print $3}')"
 
 # check-uptime.sh thử dịch vụ bằng curl, send-alert.sh gửi email và webhook bằng curl;
@@ -135,6 +146,27 @@ set_env DISK_CRIT_PERCENT 85 0
 set_env DISK_ALERT_WEBHOOK "$WEBHOOK" "$([ -n "$WEBHOOK" ] && echo 1 || echo 0)"
 set_env BACKUP_SCHEDULE_TZ Asia/Ho_Chi_Minh 0
 
+# ---------------------------------------------------------------- 3b. Khoá sao lưu
+
+step "3b/7 Khoá mã hoá bản sao lưu"
+
+has_existing_backups() {
+  compgen -G "backups/pg_*.sql.gz" >/dev/null 2>&1 || compgen -G "backups/manifest_*.txt" >/dev/null 2>&1
+}
+
+if [ -n "$(sed -n 's/^BACKUP_AGE_RECIPIENT=//p' .env | tail -n1)" ]; then
+  ok "Bản sao lưu được mã hoá (key-id $(sed -n 's/^BACKUP_KEY_ID=//p' .env | tail -n1))"
+elif ! has_existing_backups; then
+  # Bản cài mới: không có lý do gì để bắt đầu bằng bản sao lưu dạng rõ (spec 048, Clarification).
+  [ -t 0 ] || die "bản cài mới phải tạo khoá sao lưu — cần người giữ khoá nhập mật khẩu.
+       Chạy trực tiếp trên terminal: sudo ./scripts/backup-key.sh init  rồi chạy lại script này."
+  echo "  Bản cài mới — tạo khoá sao lưu. Cần NGƯỜI GIỮ KHOÁ có mặt để đặt mật khẩu."
+  ./scripts/backup-key.sh init
+else
+  warn "Bản sao lưu đang ở DẠNG RÕ: ai lấy được thư mục sao lưu là đọc được mọi tin nhắn và tệp."
+  echo "    Bật mã hoá (cần người giữ khoá):  sudo ./scripts/backup-key.sh init"
+fi
+
 # ---------------------------------------------------------------- 4. Cron
 
 step "4/7  Vá các lỗi khiến bản sao lưu không khôi phục được"
@@ -211,7 +243,9 @@ $PG_HEALTH_AT * * * cd $DEPLOY_DIR && ./scripts/pg-health.sh >> /var/log/chat-pg
 # Bản tóm tắt tình trạng 07:45 — gửi cả khi mọi thứ ổn: sáng nào không thấy tin là máy có chuyện
 $HEALTH_SUMMARY_AT * * * cd $DEPLOY_DIR && ./scripts/health-summary.sh --send >> /var/log/chat-health-summary.log 2>&1
 # Diễn tập khôi phục 04:00 mùng 1 hằng tháng — backup chưa thử khôi phục là backup chưa
-# được chứng minh. Chạy vào database tạm, không chạm dữ liệu thật. Cột ngày của cron tính
+# được chứng minh. Chạy vào database tạm, không chạm dữ liệu thật. Bản mã hoá thì máy chủ
+# không có khoá giải mã, nên lịch này chỉ kiểm toàn vẹn; diễn tập đầy đủ do người giữ khoá
+# chạy (check-protection.sh nhắc khi quá 90 ngày). Cột ngày của cron tính
 # theo giờ máy chủ, mà 04:00 mùng 1 giờ Việt Nam vẫn là ngày cuối tháng trước theo UTC,
 # nên lịch chạy mỗi ngày và tự kiểm tra hôm nay có phải mùng 1 theo giờ của khách không.
 $RESTORE_DRILL_AT * * * [ "\$(TZ=$SCHEDULE_TZ date +\%d)" = 01 ] && cd $DEPLOY_DIR && ./scripts/restore-prod.sh >> /var/log/chat-restore-drill.log 2>&1
@@ -233,11 +267,16 @@ if [ "$RUN_TEST" -eq 1 ]; then
   ./scripts/backup-prod.sh
 
   step "7/7  Diễn tập khôi phục"
-  # Chứng minh ngay tại đây rằng bản vừa tạo dùng được, thay vì tin là nó dùng được.
+  # Chứng minh ngay tại đây rằng bản vừa tạo dùng được, thay vì tin là nó dùng được. Bản mã
+  # hoá: kiểm toàn vẹn ở đây; người giữ khoá diễn tập đầy đủ bằng --key.
   ./scripts/restore-prod.sh
 else
   step "6/7  Bỏ qua chạy thử (--no-test)"
 fi
+
+step "Kiểm tra bảo vệ dữ liệu"
+# Chỉ báo cáo — mục Chưa đạt không làm việc cài sao lưu thất bại.
+./scripts/check-protection.sh || true
 
 # ---------------------------------------------------------------- Tổng kết
 
@@ -250,7 +289,9 @@ echo " Từ giờ máy tự sao lưu mỗi đêm. Việc của bạn:"
 echo
 echo "   Xem có bản nào   :  sudo ./scripts/restore-prod.sh --list"
 echo "   Kiểm tra backup  :  sudo ./scripts/restore-prod.sh"
-echo "   Khôi phục thật   :  sudo ./scripts/restore-prod.sh <file hoặc thư mục> --apply"
+echo "   Khôi phục thật   :  sudo ./scripts/restore-prod.sh <file hoặc thư mục> --apply --key <file khoá>"
+echo "   Diễn tập đầy đủ  :  sudo ./scripts/restore-prod.sh --key <file khoá>   (người giữ khoá, ≥ 3 tháng/lần)"
+echo "   Kiểm tra bảo vệ  :  sudo ./scripts/check-protection.sh"
 echo
 
 CURRENT_RSYNC="$(sed -n 's/^BACKUP_RSYNC_DEST=//p' .env | tail -n1)"

@@ -182,10 +182,17 @@ cp scripts/send-alert.sh "${DEPLOY_DIR}/scripts/"
 cp scripts/restore-prod.sh "${DEPLOY_DIR}/scripts/"
 # Một lệnh cài đặt cho toàn bộ việc sao lưu — người cài không phải nhớ chuỗi thao tác.
 cp scripts/setup-backup.sh "${DEPLOY_DIR}/scripts/"
+# Bảo vệ dữ liệu lưu trữ (048): khoá sao lưu, mã hoá kho tệp, kiểm tra bảo vệ. backup-prod.sh
+# và restore-prod.sh `source` hai file trong lib/ — thiếu chúng là cả sao lưu lẫn khôi phục chết.
+cp scripts/backup-key.sh scripts/encrypt-file-store.sh scripts/check-protection.sh "${DEPLOY_DIR}/scripts/"
+mkdir -p "${DEPLOY_DIR}/scripts/lib"
+cp scripts/lib/backup-crypto.sh scripts/lib/mc-helper.sh "${DEPLOY_DIR}/scripts/lib/"
 chmod +x "${DEPLOY_DIR}/scripts/backup-prod.sh" "${DEPLOY_DIR}/scripts/check-disk-space.sh" \
          "${DEPLOY_DIR}/scripts/pg-health.sh" "${DEPLOY_DIR}/scripts/check-uptime.sh" \
          "${DEPLOY_DIR}/scripts/health-summary.sh" "${DEPLOY_DIR}/scripts/send-alert.sh" \
-         "${DEPLOY_DIR}/scripts/restore-prod.sh" "${DEPLOY_DIR}/scripts/setup-backup.sh"
+         "${DEPLOY_DIR}/scripts/restore-prod.sh" "${DEPLOY_DIR}/scripts/setup-backup.sh" \
+         "${DEPLOY_DIR}/scripts/backup-key.sh" "${DEPLOY_DIR}/scripts/encrypt-file-store.sh" \
+         "${DEPLOY_DIR}/scripts/check-protection.sh"
 
 echo -e "${GREEN}==> 6b. Thay domain mặc định bằng domain khách...${NC}"
 # Domain nằm rải rác ở 4 file; sót một chỗ là hỏng một tính năng khác nhau:
@@ -369,6 +376,18 @@ merge_new_env_keys() {
         echo "    KHÔNG tự điền được (placeholder là chuỗi công khai) — tự sinh bằng"
         echo "    'openssl rand -hex 32' rồi thêm vào ./.env trước khi chạy lại."
     fi
+}
+
+# Khoá mã hoá kho tệp khi lưu (048). Có khoá chưa có nghĩa là đã mã hoá gì — chỉ khi
+# MINIO_ENCRYPT_AT_REST=1 thì bucket mới mã hoá mặc định — nên bản nâng cấp cũng được sinh
+# sẵn để encrypt-file-store.sh dùng được ngay. KHÔNG BAO GIỜ thay khoá đã có: tệp đã mã hoá
+# bằng khoá cũ sẽ không đọc được nữa.
+ensure_minio_kms_key() {
+    if grep -q '^MINIO_KMS_SECRET_KEY=..*' .env; then
+        return
+    fi
+    set_env_var "MINIO_KMS_SECRET_KEY" "vivichat-key:$(openssl rand -base64 32)"
+    echo "--> Đã sinh khoá mã hoá kho tệp (MINIO_KMS_SECRET_KEY trong .env)."
 }
 
 # Mặc định cũ của hạn mức kho cá nhân, và mặc định mới từ 2026-08-10.
@@ -615,6 +634,9 @@ if [ ! -f ".env" ]; then
     # dễ nhìn nhầm (/ + = O 0 l I) để đọc qua điện thoại không sai.
     ADMIN_PASSWORD="$(LC_ALL=C tr -dc 'A-HJ-NP-Za-km-z2-9' < /dev/urandom | head -c 14)"
     set_env_var "APP_ADMIN_PASSWORD" "${ADMIN_PASSWORD}"
+    # Bản cài mới: tệp mã hoá khi lưu ngay từ tệp đầu tiên (048).
+    ensure_minio_kms_key
+    set_env_var "MINIO_ENCRYPT_AT_REST" "1"
     chmod 600 .env
     apply_resource_profile
     echo "--> Đã sinh secret. Xem lại ./.env nếu cần chỉnh giới hạn dung lượng."
@@ -627,6 +649,9 @@ else
         apply_resource_profile
     fi
     merge_new_env_keys
+    # Bản nâng cấp: có khoá sẵn nhưng giữ MINIO_ENCRYPT_AT_REST như cũ — tệp có sẵn phải mã hoá
+    # bằng scripts/encrypt-file-store.sh (người vận hành chủ động chạy).
+    ensure_minio_kms_key
     raise_my_documents_quota_from_old_default
 fi
 
@@ -994,9 +1019,15 @@ Bật sao lưu tự động bằng **một lệnh, chạy một lần**:
 cd /opt/app-chat && sudo ./scripts/setup-backup.sh
 \`\`\`
 
-Lệnh này tự cài \`rsync\`, dò tên container, điền cấu hình vào \`.env\`, đặt lịch chạy
-hằng đêm, sao lưu thử một lần rồi diễn tập khôi phục để chứng minh bản vừa tạo dùng
+Lệnh này tự cài \`rsync\` và \`age\`, dò tên container, điền cấu hình vào \`.env\`, đặt lịch
+chạy hằng đêm, sao lưu thử một lần rồi diễn tập khôi phục để chứng minh bản vừa tạo dùng
 được. Chạy lại lúc nào cũng an toàn.
+
+**Bản sao lưu được mã hoá.** Lần đầu, lệnh trên dừng lại để tạo **khoá sao lưu**: người giữ
+khoá đặt mật khẩu rồi chép file \`backup-key-<key-id>.age\` ra **ít nhất hai nơi ngoài máy
+chủ**. Mất file hoặc mật khẩu thì không ai mở được bản sao lưu. Khôi phục/diễn tập đầy đủ:
+\`sudo ./scripts/restore-prod.sh --key <file khoá>\`. Kiểm tra mọi lớp bảo vệ:
+\`sudo ./scripts/check-protection.sh\`.
 
 Nên khai báo luôn nơi cất bản sao ở máy khác và nơi nhận cảnh báo (đĩa đầy, Postgres
 xuống sức, dịch vụ sập):

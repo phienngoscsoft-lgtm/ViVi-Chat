@@ -138,6 +138,8 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # Khoá mã hoá tệp khi lưu (048). Trống = chưa bật, MinIO chạy như cũ.
+      MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY:-}
     volumes:
       - minio_prod_data:/data
     ports:
@@ -168,6 +170,8 @@ services:
       mc anonymous set none local/${MINIO_BUCKET};
       mc mb --ignore-existing local/${APP_AVATAR_BUCKET};
       mc anonymous set download local/${APP_AVATAR_BUCKET};
+      [ ${MINIO_ENCRYPT_AT_REST:-0} = 1 ] && mc encrypt set sse-s3 local/${MINIO_BUCKET} && mc encrypt set sse-s3 local/${APP_AVATAR_BUCKET};
+      exit 0;
       "
 
   # 4b. Seed sticker tự động (Feature 011) — chạy MỘT LẦN mỗi lần `up`.

@@ -54,6 +54,7 @@ public class UserAdminService {
     private final RoomOwnershipReassigner roomOwnershipReassigner;
     private final AccountStatusChangePropagator accountStatusChangePropagator;
     private final AuditRecorder auditRecorder;
+    private final AdminAccessGuard adminAccessGuard;
 
     /** Chi tiết nhật ký khi admin đặt mật khẩu kèm thao tác — không bao giờ ghi bản thân mật khẩu. */
     private static final String PASSWORD_SET_DETAIL = "Admin đặt mật khẩu mới";
@@ -69,7 +70,8 @@ public class UserAdminService {
                             SessionRevoker sessionRevoker,
                             RoomOwnershipReassigner roomOwnershipReassigner,
                             AccountStatusChangePropagator accountStatusChangePropagator,
-                            AuditRecorder auditRecorder) {
+                            AuditRecorder auditRecorder,
+                            AdminAccessGuard adminAccessGuard) {
         this.userRepository = userRepository;
         this.userAdminRepository = userAdminRepository;
         this.passwordHasher = passwordHasher;
@@ -82,6 +84,7 @@ public class UserAdminService {
         this.roomOwnershipReassigner = roomOwnershipReassigner;
         this.accountStatusChangePropagator = accountStatusChangePropagator;
         this.auditRecorder = auditRecorder;
+        this.adminAccessGuard = adminAccessGuard;
     }
 
     /**
@@ -96,7 +99,7 @@ public class UserAdminService {
                                            UserListStatus status,
                                            Integer limit,
                                            Integer offset) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
 
         int pageLimit = clampLimit(limit);
         int pageOffset = Math.max(0, offset == null ? 0 : offset);
@@ -115,7 +118,7 @@ public class UserAdminService {
     }
 
     public UserDto createUser(String callerUserId, AuthDtos.RegisterRequest req) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         if (userRepository.existsByUsername(req.username())) {
             throw ApiException.conflict(USERNAME_TAKEN_MESSAGE);
         }
@@ -133,7 +136,7 @@ public class UserAdminService {
     }
 
     public UserDto updateUser(String callerUserId, String targetUserId, AdminUpdateUserRequest req) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         User target = requireExistingUser(targetUserId);
         if (hasNewPassword(req.password())) {
             // Chặn trước khi ghi hồ sơ để yêu cầu bị từ chối không để lại thay đổi dở dang.
@@ -167,7 +170,7 @@ public class UserAdminService {
      * người đang cầm máy vẫn dùng app bình thường tới hết TTL của token.
      */
     public ResetPasswordResponse resetPassword(String callerUserId, String targetUserId) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         User target = requireExistingUser(targetUserId);
         AuthService.requirePasswordManagedLocally(target);
 
@@ -187,7 +190,7 @@ public class UserAdminService {
      * động, nên sau bất kỳ thao tác thu quyền nào chính họ vẫn còn quyền.
      */
     public UserDto updateRole(String callerUserId, String targetUserId, UserRole newRole) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         User target = requireExistingUser(targetUserId);
 
         if (target.role() == newRole) {
@@ -230,7 +233,7 @@ public class UserAdminService {
      */
     public void deactivateUser(String callerUserId, String targetUserId,
                                Map<String, String> successorByRoomId) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         User target = requireExistingUser(targetUserId);
         requireNotSelf(callerUserId, targetUserId, "Không thể tự khoá tài khoản của chính mình.");
 
@@ -256,7 +259,7 @@ public class UserAdminService {
      * nhiệm mà không nhìn thấy ai đang ở trong nhóm.
      */
     public List<OwnedRoomDtos.OwnedRoomDto> listRoomsOwnedBy(String callerUserId, String targetUserId) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         requireExistingUser(targetUserId);
 
         return roomOwnershipReassigner.roomsOwnedBy(targetUserId).stream()
@@ -310,7 +313,7 @@ public class UserAdminService {
      * với tài khoản bị khoá theo cách cũ (trước V62) vì mật khẩu khi đó đã bị ghi đè.
      */
     public UserDto reactivateUser(String callerUserId, String targetUserId, String newPassword) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
         User target = requireExistingUser(targetUserId);
 
         if (hasNewPassword(newPassword)) {
@@ -330,20 +333,6 @@ public class UserAdminService {
         auditRecorder.record(AuditEntry.adminAction(AuditAction.USER_REACTIVATED, callerUserId, reactivated,
                 hasNewPassword(newPassword) ? PASSWORD_SET_DETAIL : null));
         return toDto(reactivated);
-    }
-
-    /** @throws ApiException 401 khi thiếu token, 403 khi người gọi không phải admin đang hoạt động */
-    private void requireAdmin(String callerUserId) {
-        if (callerUserId == null) {
-            throw ApiException.unauthorized("Missing or invalid token");
-        }
-        boolean isActiveAdmin = userRepository.findById(callerUserId)
-                .map(caller -> caller.isAdmin() && caller.isActive())
-                .orElse(false);
-        if (!isActiveAdmin) {
-            throw ApiException.forbidden("FORBIDDEN",
-                    "Chỉ tài khoản quản trị mới có quyền thực hiện hành động này.");
-        }
     }
 
     private void requireNotSelf(String callerUserId, String targetUserId, String message) {

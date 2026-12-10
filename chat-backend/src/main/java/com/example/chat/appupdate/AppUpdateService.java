@@ -3,10 +3,13 @@ package com.example.chat.appupdate;
 import com.example.chat.appupdate.AppUpdateDtos.AppReleaseDto;
 import com.example.chat.appupdate.AppUpdateDtos.LatestVersionResponse;
 import com.example.chat.appupdate.AppUpdateDtos.PublishReleaseRequest;
+import com.example.chat.audit.AuditAction;
+import com.example.chat.audit.AuditEntry;
+import com.example.chat.audit.AuditRecorder;
 import com.example.chat.common.ApiException;
 import com.example.chat.common.UlidCreator;
 import com.example.chat.common.task.BackgroundTaskService;
-import com.example.chat.user.UserRepository;
+import com.example.chat.user.AdminAccessGuard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -28,15 +31,18 @@ public class AppUpdateService {
     private static final Logger log = LoggerFactory.getLogger(AppUpdateService.class);
 
     private final AppReleaseJpaRepository releaseRepository;
-    private final UserRepository userRepository;
+    private final AdminAccessGuard adminAccessGuard;
     private final BackgroundTaskService backgroundTaskService;
+    private final AuditRecorder auditRecorder;
 
     public AppUpdateService(AppReleaseJpaRepository releaseRepository,
-                            UserRepository userRepository,
-                            BackgroundTaskService backgroundTaskService) {
+                            AdminAccessGuard adminAccessGuard,
+                            BackgroundTaskService backgroundTaskService,
+                            AuditRecorder auditRecorder) {
         this.releaseRepository = releaseRepository;
-        this.userRepository = userRepository;
+        this.adminAccessGuard = adminAccessGuard;
         this.backgroundTaskService = backgroundTaskService;
+        this.auditRecorder = auditRecorder;
     }
 
     /**
@@ -53,7 +59,7 @@ public class AppUpdateService {
     /** @throws ApiException 403 khi không phải admin, 409 khi version_code đã công bố */
     @Transactional
     public AppReleaseDto publishRelease(String callerUserId, PublishReleaseRequest req) {
-        requireAdmin(callerUserId);
+        adminAccessGuard.requireActiveAdmin(callerUserId);
 
         AppPlatform platform = AppPlatform.parse(req.platform());
         if (releaseRepository.existsByPlatformAndVersionCode(platform.storedValue(), req.versionCode())) {
@@ -79,6 +85,8 @@ public class AppUpdateService {
         log.info("Công bố bản phát hành {} {} (versionCode={})",
                 saved.getPlatform(), saved.getVersionName(), saved.getVersionCode());
         enqueueUpdatePush(platform, saved);
+        auditRecorder.record(AuditEntry.adminOperation(
+                AuditAction.APP_RELEASE_PUBLISHED, callerUserId, describeRelease(saved)));
         return toDto(saved);
     }
 
@@ -131,17 +139,14 @@ public class AppUpdateService {
         return (value == null || value.isBlank()) ? null : value;
     }
 
-    /** @throws ApiException 401 khi thiếu token, 403 khi người gọi không phải admin đang hoạt động */
-    private void requireAdmin(String callerUserId) {
-        if (callerUserId == null) {
-            throw ApiException.unauthorized("Missing or invalid token");
-        }
-        boolean isActiveAdmin = userRepository.findById(callerUserId)
-                .map(caller -> caller.isAdmin() && caller.isActive())
-                .orElse(false);
-        if (!isActiveAdmin) {
-            throw ApiException.forbidden("FORBIDDEN",
-                    "Chỉ tài khoản quản trị mới có quyền công bố bản phát hành.");
-        }
+    /**
+     * Chi tiết nhật ký của một lần công bố. Hệ thống không nhận tệp cài đặt — chỉ lưu đường
+     * tải — nên đường tải chính là thứ định danh tệp người dùng sẽ cài.
+     */
+    private static String describeRelease(AppReleaseEntity release) {
+        return "platform=%s; version=%s (%d); minSupported=%d; url=%s".formatted(
+                release.getPlatform(), release.getVersionName(), release.getVersionCode(),
+                release.getMinSupportedVersionCode(),
+                release.getDownloadUrl() == null ? "-" : release.getDownloadUrl());
     }
 }

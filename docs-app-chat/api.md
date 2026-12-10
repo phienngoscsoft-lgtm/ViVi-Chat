@@ -240,6 +240,14 @@ Mới nhất trước. `limit` 1–200 (mặc định 50); `from`/`to` là ISO-8
 `action`: `LOGIN_SUCCEEDED`, `LOGIN_FAILED`, `PASSWORD_CHANGED`, `USER_CREATED`, `USER_UPDATED`, `USER_PASSWORD_RESET`,
 `USER_ROLE_CHANGED`, `USER_DEACTIVATED`, `USER_REACTIVATED` (các feature sau có thể thêm loại mới — client phải chịu được mã lạ).
 
+Feature 048 thêm ba loại để thao tác quản trị luôn để lại dấu vết:
+
+| `action` | Khi nào | `detail` |
+|---|---|---|
+| `AUDIT_LOG_VIEWED` | Mỗi lần gọi endpoint này (kể cả trang sau) — xem nhật ký cũng là một thao tác được ghi | Tóm tắt bộ lọc: `action=…; actor=…; target=…; from=…; to=…; offset=N; limit=N` (chỉ trường có giá trị) |
+| `APP_RELEASE_PUBLISHED` | Admin công bố bản cập nhật app thành công (`POST /api/app/releases`) | `platform=…; version=<tên> (<mã>); minSupported=…; url=<đường tải>` |
+| `ADMIN_ACCESS_DENIED` (`FAILURE`) | Người đã đăng nhập nhưng không phải admin đang hoạt động gọi API quản trị → `403`. Thiếu token (`401`) không ghi | `METHOD /đường-dẫn` (không có query string) |
+
 Lỗi: `401` thiếu token, `403` không phải admin đang hoạt động, `400 VALIDATION_FAILED` khi `action` không tồn tại.
 
 - Ghi trong giao dịch riêng: đăng nhập thất bại vẫn có dòng nhật ký; ghi nhật ký lỗi không làm hỏng thao tác chính.

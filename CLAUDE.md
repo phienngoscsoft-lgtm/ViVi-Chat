@@ -271,11 +271,12 @@ Mỗi feature sống trong `specs/NNN-<slug>/` với artifact: `spec.md`, `plan.
 | [docs-app-chat/ldap-login.md](docs-app-chat/ldap-login.md) | Đăng nhập bằng LDAP / Active Directory: cấu hình AD, OpenLDAP, chứng chỉ, xử lý sự cố |
 | [docs-app-chat/deploy-runbook-onprem.md](docs-app-chat/deploy-runbook-onprem.md) | Runbook từng bước: đóng gói → copy lên VPS → cài đặt → sự cố |
 | [docs-app-chat/mobile-release-signing.md](docs-app-chat/mobile-release-signing.md) | Ký APK phát hành: tạo keystore, key.properties, sao lưu |
+| [docs-app-chat/data-protection-ops.md](docs-app-chat/data-protection-ops.md) | Bảo vệ dữ liệu lưu trữ: khoá sao lưu, thay khoá, mã hoá kho tệp/ổ đĩa, vai trò vận hành, kiểm tra bảo vệ |
 
 ---
 
 <!-- SPECKIT START -->
-Active feature plan: [specs/046-call-history/plan.md](specs/046-call-history/plan.md)
+Active feature plan: [specs/048-at-rest-protection/plan.md](specs/048-at-rest-protection/plan.md)
 
 For technologies, structure, and shell commands used in the current feature, read the plan above and its sibling artifacts (research.md, data-model.md, contracts/, quickstart.md).
 <!-- SPECKIT END -->
