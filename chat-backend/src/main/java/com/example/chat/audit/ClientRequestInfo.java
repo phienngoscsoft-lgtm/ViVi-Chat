@@ -24,4 +24,16 @@ record ClientRequestInfo(String ipAddress, String userAgent) {
         HttpServletRequest request = attributes.getRequest();
         return new ClientRequestInfo(request.getRemoteAddr(), request.getHeader("User-Agent"));
     }
+
+    /**
+     * {@code "METHOD /path"} của request hiện tại, hoặc null khi chạy ngầm. Cố ý bỏ query
+     * string: có endpoint nhận token qua query, và nhật ký không bao giờ được chứa token.
+     */
+    static String currentRequestLine() {
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) {
+            return null;
+        }
+        HttpServletRequest request = attributes.getRequest();
+        return request.getMethod() + " " + request.getRequestURI();
+    }
 }

@@ -344,10 +344,18 @@ nhân viên** để tạo tài khoản cho từng người.
 cd /opt/app-chat && sudo ./scripts/setup-backup.sh
 ```
 
-Lệnh này làm hết mọi thứ trước đây phải gõ tay: cài `rsync`, dò tên container và mạng
-Docker rồi ghi vào `.env`, đặt sáu dòng cron, chạy thử một lần sao lưu, và diễn tập
-khôi phục ngay để chứng minh bản vừa tạo dùng được. Chạy lại lúc nào cũng an toàn —
-nó không ghi đè giá trị bạn đã tự đặt.
+Lệnh này làm hết mọi thứ trước đây phải gõ tay: cài `rsync` và `age`, dò tên container
+và mạng Docker rồi ghi vào `.env`, đặt sáu dòng cron, chạy thử một lần sao lưu, diễn tập
+khôi phục ngay để chứng minh bản vừa tạo dùng được, và in bảng **kiểm tra bảo vệ dữ liệu**.
+Chạy lại lúc nào cũng an toàn — nó không ghi đè giá trị bạn đã tự đặt.
+
+**Bản sao lưu được mã hoá** (từ feature 048). Ở bản cài mới, lệnh trên dừng lại để tạo
+**khoá sao lưu** — cần **người giữ khoá** có mặt đặt mật khẩu, rồi chép file
+`backup-key-<key-id>.age` ra ít nhất hai nơi ngoài máy chủ. Máy chủ chỉ giữ phần khoá dùng để
+mã hoá: kẻ lấy được thư mục sao lưu, NAS, thậm chí chiếm được máy chủ, cũng không đọc được
+bản cũ. Bản cài nâng cấp được nhắc chạy `sudo ./scripts/backup-key.sh init`. Quy trình giữ
+khoá, thay khoá, khi người giữ khoá nghỉ việc, mã hoá ổ đĩa và kho tệp:
+[data-protection-ops.md](data-protection-ops.md).
 
 Nên khai báo luôn nơi cất bản sao và nơi nhận cảnh báo:
 
@@ -406,10 +414,11 @@ sudo ./scripts/check-uptime.sh -v
 Đĩa đầy là kiểu hỏng tệ nhất của stack này — Postgres ngừng ghi và có thể không khởi
 động lại được — nên biết trước ở mức 70% đáng giá hơn mọi thứ khác trong mục này.
 
-**Backup MinIO là snapshot tăng dần**: `backups/minio_live/` là bản mirror hiện hành,
-mỗi `backups/minio_<timestamp>/` là một điểm khôi phục dựng bằng hard-link nên file
-không đổi **không tốn thêm byte nào**. Nếu tự đồng bộ ra máy khác bằng rsync thì bắt
-buộc có cờ `-H`.
+**Backup MinIO là snapshot tăng dần**: `backups/minioenc_live/` (bản mã hoá; bản dạng rõ cũ
+là `minio_live/`) là bản mirror hiện hành, mỗi `backups/minioenc_<timestamp>/` là một điểm
+khôi phục dựng bằng hard-link nên file không đổi **không tốn thêm byte nào** — mỗi tệp được
+mã hoá riêng nên lợi ích này giữ nguyên. Ở chế độ mã hoá chỉ thành phần đã mã hoá được đồng
+bộ ra ngoài. Nếu tự đồng bộ ra máy khác bằng rsync thì bắt buộc có cờ `-H`.
 
 #### Canh từ bên ngoài
 
@@ -455,13 +464,26 @@ tạm, đối chiếu số liệu với bản đang chạy, kiểm gói cấu h�
 rồi tự dọn sạch. Không chạm dữ liệu thật, an toàn để chạy trên máy đang phục vụ. Kết
 luận cuối là `DÙNG ĐƯỢC` hoặc `CÓ VẤN ĐỀ`.
 
-Xem có những bản nào: `sudo ./scripts/restore-prod.sh --list`.
+Xem có những bản nào: `sudo ./scripts/restore-prod.sh --list` (cột mã hoá + key-id).
+
+**Bản mã hoá**: máy chủ không có khoá giải mã, nên chạy không cờ chỉ **kiểm toàn vẹn** (băm
+lại mọi file theo manifest — cũng là việc cron làm mỗi tháng). Diễn tập đầy đủ cần người giữ
+khoá mang file khoá tới:
+
+```bash
+sudo ./scripts/restore-prod.sh --key /media/usb/backup-key-3f9a1c0b7d2e.age
+```
+
+Mã thoát `2` = khoá không mở được bản này, `3` = bản bị sửa/hỏng — cả hai đều dừng trước khi
+đụng vào dữ liệu nào.
 
 Khi có sự cố thật, chỉ vào bản muốn về và thêm `--apply`:
 
 ```bash
-sudo ./scripts/restore-prod.sh backups/full_20260823-020000.tar --apply
+sudo ./scripts/restore-prod.sh backups/full_20260823-020000.tar --apply --key <file khoá>
 ```
+
+(`--key` chỉ cần cho bản mã hoá; bản dạng rõ cũ khôi phục như trước.)
 
 Script bắt gõ đúng chữ `KHOI PHUC`, tự chụp `pre-restore_<ts>.sql.gz` của dữ liệu hiện
 tại trước khi xoá, dừng backend trong lúc ghi rồi bật lại.
@@ -472,7 +494,7 @@ tại trước khi xoá, dừng backend trong lúc ghi rồi bật lại.
 Docker, bung bộ cài, `docker compose up -d` rồi:
 
 ```bash
-sudo ./scripts/restore-prod.sh /duong/dan/full_20260823-020000.tar --apply --with-config
+sudo ./scripts/restore-prod.sh /duong/dan/full_20260823-020000.tar --apply --with-config --key <file khoá>
 ```
 
 `--with-config` ghi luôn `.env` và `license.key` từ backup ra thư mục hiện tại. **Chỉ

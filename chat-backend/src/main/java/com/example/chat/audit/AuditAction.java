@@ -23,5 +23,9 @@ public enum AuditAction {
     MESSAGES_EXPIRED,
     // Feature 045 — dữ liệu người dùng
     USER_DATA_EXPORTED,
-    USER_DATA_ERASED
+    USER_DATA_ERASED,
+    // Feature 048 — lấp chỗ sót của thao tác quản trị
+    AUDIT_LOG_VIEWED,
+    APP_RELEASE_PUBLISHED,
+    ADMIN_ACCESS_DENIED
 }

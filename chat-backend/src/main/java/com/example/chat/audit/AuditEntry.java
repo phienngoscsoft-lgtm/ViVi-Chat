@@ -43,4 +43,18 @@ public record AuditEntry(
         return new AuditEntry(action, AuditOutcome.SUCCESS, adminUserId, null,
                 target.id(), target.username(), detail);
     }
+
+    /**
+     * Admin làm một thao tác quản trị không nhắm vào tài khoản cụ thể nào (xem nhật ký,
+     * công bố bản phát hành).
+     */
+    public static AuditEntry adminOperation(AuditAction action, String adminUserId, String detail) {
+        return new AuditEntry(action, AuditOutcome.SUCCESS, adminUserId, null, null, null, detail);
+    }
+
+    /** Người đã đăng nhập nhưng không phải admin đang hoạt động thử một thao tác quản trị. */
+    public static AuditEntry adminAccessDenied(String callerUserId, String requestLine) {
+        return new AuditEntry(AuditAction.ADMIN_ACCESS_DENIED, AuditOutcome.FAILURE, callerUserId, null,
+                null, null, requestLine);
+    }
 }

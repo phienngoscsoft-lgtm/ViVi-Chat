@@ -56,6 +56,19 @@ public class AuditRecorder {
         }
     }
 
+    /**
+     * Ghi một lần bị từ chối thao tác quản trị (403), kèm {@code METHOD /path} của request
+     * đang xử lý — nơi kiểm quyền không cần biết mình đang chặn thao tác nào.
+     *
+     * <p>Tự khai báo {@code REQUIRES_NEW}: lời gọi {@link #record} bên trong là gọi nội bộ, không
+     * đi qua proxy. Lần bị từ chối luôn kèm exception làm giao dịch bao ngoài rollback, nên dòng
+     * nhật ký phải nằm trong giao dịch riêng mới còn lại.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordAdminAccessDenied(String callerUserId) {
+        record(AuditEntry.adminAccessDenied(callerUserId, ClientRequestInfo.currentRequestLine()));
+    }
+
     /** Thao tác admin chỉ truyền id người làm — tra tên để nhật ký đọc được dù tài khoản bị xoá sau này. */
     private String resolveActorUsername(AuditEntry entry) {
         if (entry.actorUsername() != null || entry.actorUserId() == null) {
