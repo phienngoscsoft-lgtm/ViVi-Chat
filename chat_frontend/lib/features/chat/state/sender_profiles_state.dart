@@ -22,8 +22,8 @@ class SenderProfile {
 /// Bản đồ `userId → hồ sơ hiển thị` cho mọi người có thể là người gửi trong
 /// hội thoại [conversationId].
 ///
-/// - ROOM: danh sách thành viên đầy đủ (`topMembers` của info panel chỉ có ≤5
-///   người nên không dùng được ở đây).
+/// - ROOM: danh sách thành viên đầy đủ qua `listRoomMembers` (`topMembers` của
+///   info panel trên server cũ chỉ có 5 người nên không dựa vào được).
 /// - DM: đối phương + chính mình.
 ///
 /// Người đã rời nhóm không nằm trong bản đồ — caller fallback về chữ cái đầu.

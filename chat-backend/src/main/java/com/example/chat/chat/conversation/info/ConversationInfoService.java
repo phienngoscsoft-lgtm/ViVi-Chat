@@ -161,7 +161,7 @@ public class ConversationInfoService {
                         .orElse(null);
             }
         } else if (ConversationEntity.TYPE_ROOM.equals(conv.getType())) {
-            // Feature 014 — ROOM: fill metadata + top 5 members.
+            // Feature 014 — ROOM: fill metadata + danh sách thành viên.
             name = conv.getName();
             avatar = AvatarDto.ofNullable(AvatarTrashEntity.SCOPE_ROOM, conv.getAvatarBaseKey(), conv.getAvatarMime(), props.publicBaseUrl());
             memberCount = members.size();
@@ -176,9 +176,11 @@ public class ConversationInfoService {
                 if (aAdmin != bAdmin) return aAdmin ? -1 : 1;
                 return a.getJoinedAt().compareTo(b.getJoinedAt());
             });
-            // Lấy top 5
-            int topN = Math.min(5, sortedMembers.size());
-            var topMembersList = sortedMembers.subList(0, topN);
+            // Trả ĐỦ thành viên, không cắt 5 người như trước: app bản cũ dựng bộ lọc
+            // "Người gửi" của panel tìm kiếm từ field này, cắt thì nhóm đông thiếu người.
+            // Trần thực tế là app.room.max-members (100).
+            // Avatar ghép của nhóm vẫn chỉ lấy vài người đầu nên giữ nguyên thứ tự.
+            var topMembersList = sortedMembers;
             var lastReadMsgIds = topMembersList.stream()
                     .map(ConversationMemberEntity::getLastReadMessageId)
                     .filter(java.util.Objects::nonNull)
@@ -191,7 +193,7 @@ public class ConversationInfoService {
                             (existing, replacement) -> existing
                     ));
 
-            topMembers = new java.util.ArrayList<>(topN);
+            topMembers = new java.util.ArrayList<>(topMembersList.size());
             var targetIds = topMembersList.stream().map(ConversationMemberEntity::getUserId).toList();
             var nicks = nicknameRepo.findByIdUserIdAndIdTargetIdIn(viewerMember.getUserId(), targetIds);
             var nickMap = new java.util.HashMap<String, String>();

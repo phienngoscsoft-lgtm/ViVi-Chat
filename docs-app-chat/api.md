@@ -1550,6 +1550,8 @@ Response 200:
 
 `mediaCount` / `fileCount` / `linkCount` đếm theo **đúng** luật lọc của các tab kho bên dưới (loại tin recall, deleted, hide-for-me, và cắt theo mốc hiển thị của người gọi). Lệch nhau thì panel hiện "Xem tất cả" cho một kho mở ra rỗng.
 
+**Nhóm (`type = "room"`)**: thay `peer` bằng `name`, `avatar`, `memberCount`, `myRole`, `createdBy`, `amIOwner` và `topMembers`. `topMembers` chứa **mọi** thành viên (bản cũ chỉ trả 5 người đầu), thứ tự admin trước rồi theo lúc vào nhóm; trần là `app.room.max-members` (mặc định 100). Tên field giữ nguyên vì app bản cũ dựng bộ lọc "Người gửi" của panel tìm kiếm thẳng từ đây. Client mới lấy danh sách đầy đủ qua `GET /api/rooms/{id}/members`.
+
 ### GET `/api/chat/dm/{peerId}/info`
 
 Tương tự endpoint trên nhưng nhận `peerId` — dùng cho mobile route `/chat/:peerId/info`. Nếu chưa có DM thì trả info "rỗng" với peer info từ users (counters=0) và `conversationId` = **dm-key tổng hợp** `"<userA>_<userB>"` (2 id sắp xếp tăng dần) thay vì id conversation thật.

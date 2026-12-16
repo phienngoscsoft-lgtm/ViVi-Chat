@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/message_repository.dart';
 import '../../../data/models/avatar.dart';
-import '../../../data/models/conversation_info.dart';
 import '../../../data/models/user_summary.dart';
 import '../../profile/profile_state.dart';
 import '../info/conversation_info_state.dart';
@@ -75,6 +74,9 @@ class _ChatSearchPaneState extends ConsumerState<ChatSearchPane> {
       conversationInfoProvider(widget.conversationId),
     );
     final peer = infoAsync.valueOrNull?.peer;
+    final senderProfiles =
+        ref.watch(senderProfilesProvider(widget.conversationId)).valueOrNull ??
+        const <String, SenderProfile>{};
     final l10n = AppLocalizations.of(context)!;
 
     return Container(
@@ -88,10 +90,12 @@ class _ChatSearchPaneState extends ConsumerState<ChatSearchPane> {
           SearchInput(initialQuery: state.query, onChanged: notifier.setQuery),
           _FilterRow(
             state: state,
-            peer: peer,
-            topMembers: infoAsync.valueOrNull?.topMembers,
-            myUserId: widget.myUserId,
-            myAvatar: ref.watch(meProvider).valueOrNull?.avatar,
+            senderOptions: buildSenderOptions(
+              profiles: senderProfiles,
+              myUserId: widget.myUserId,
+              myAvatar: ref.watch(meProvider).valueOrNull?.avatar,
+              youLabel: l10n.you,
+            ),
             onSenderChange: notifier.setSender,
             onDateChange: (r) => notifier.setDateRange(r.from, r.to),
             l10n: l10n,
@@ -171,54 +175,54 @@ class _ChatSearchPaneState extends ConsumerState<ChatSearchPane> {
   }
 }
 
+/// Danh sách lựa chọn của bộ lọc "Người gửi": "Bạn" đứng đầu, sau đó mọi người
+/// khác có thể là người gửi trong hội thoại.
+///
+/// [profiles] lấy từ [senderProfilesProvider] — với nhóm là danh sách thành
+/// viên ĐẦY ĐỦ. Không dùng `topMembers` của info panel: server bản cũ chỉ trả
+/// 5 người, nhóm đông sẽ thiếu người trong bộ lọc.
+List<SenderOption> buildSenderOptions({
+  required Map<String, SenderProfile> profiles,
+  required String myUserId,
+  required Avatar? myAvatar,
+  required String youLabel,
+}) {
+  return [
+    SenderOption(
+      id: myUserId,
+      label: youLabel,
+      avatarSeed: myUserId,
+      // Bản đồ hồ sơ chưa tải xong vẫn có ảnh của mình từ meProvider.
+      avatar: profiles[myUserId]?.avatar ?? myAvatar,
+    ),
+    for (final entry in profiles.entries)
+      if (entry.key != myUserId)
+        SenderOption(
+          id: entry.key,
+          label: entry.value.displayName,
+          avatarSeed: entry.key,
+          avatar: entry.value.avatar,
+        ),
+  ];
+}
+
 class _FilterRow extends StatelessWidget {
   const _FilterRow({
     required this.state,
-    required this.peer,
-    this.topMembers,
-    required this.myUserId,
-    required this.myAvatar,
+    required this.senderOptions,
     required this.onSenderChange,
     required this.onDateChange,
     required this.l10n,
   });
 
   final ChatSearchState state;
-  final dynamic peer;
-  final List<RoomInfoMember>? topMembers;
-  final String myUserId;
-  final Avatar? myAvatar;
+  final List<SenderOption> senderOptions;
   final ValueChanged<String?> onSenderChange;
   final ValueChanged<DateFilterRange> onDateChange;
   final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
-    final options = <SenderOption>[
-      SenderOption(
-        id: myUserId,
-        label: l10n.you,
-        avatarSeed: myUserId,
-        avatar: myAvatar,
-      ),
-      if (peer is UserSummary)
-        SenderOption(
-          id: (peer as UserSummary).id,
-          label: (peer as UserSummary).displayName,
-          avatarSeed: (peer as UserSummary).id,
-          avatar: (peer as UserSummary).avatar,
-        ),
-      if (topMembers != null)
-        for (final m in topMembers!)
-          if (m.userId != myUserId)
-            SenderOption(
-              id: m.userId,
-              label: m.displayName,
-              avatarSeed: m.userId,
-              avatar: m.avatar,
-            ),
-    ];
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
       child: Row(
@@ -233,7 +237,7 @@ class _FilterRow extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: SenderFilterChip(
-              options: options,
+              options: senderOptions,
               selectedId: state.senderId,
               onSelected: onSenderChange,
             ),

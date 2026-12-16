@@ -174,6 +174,71 @@ class ConversationInfoPanelIT {
     // ─── GET /api/chat/dm/{peerId}/info ─────────────────────────────────
 
     @Nested
+    @DisplayName("GET /api/conversations/{id}/info — nhóm đông (topMembers)")
+    class RoomTopMembers {
+
+        /** Nhóm 18 người — đông hơn hẳn 5 người mà server bản cũ cắt còn. */
+        private static final int CROWDED_ROOM_SIZE = 18;
+
+        @Test
+        @DisplayName("Nhóm 18 người → topMembers trả đủ 18, khớp memberCount")
+        void crowdedRoom_returnsEveryMember() throws Exception {
+            // given — Alice là trưởng nhóm, thêm 17 thành viên vào sau
+            var roomId = seedRoomWithMembers(CROWDED_ROOM_SIZE);
+
+            // when / then — bộ lọc "Người gửi" của app đã cài đọc thẳng field này
+            mvc.perform(get("/api/conversations/" + roomId + "/info")
+                            .header("Authorization", "Bearer " + aliceToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.type").value("room"))
+                    .andExpect(jsonPath("$.memberCount").value(CROWDED_ROOM_SIZE))
+                    .andExpect(jsonPath("$.topMembers.length()").value(CROWDED_ROOM_SIZE));
+        }
+
+        @Test
+        @DisplayName("Thứ tự giữ nguyên: trưởng nhóm (admin) đầu, rồi theo lúc vào nhóm")
+        void crowdedRoom_keepsAdminFirstThenJoinOrder() throws Exception {
+            // given
+            var roomId = seedRoomWithMembers(CROWDED_ROOM_SIZE);
+
+            // when / then — avatar ghép của nhóm lấy vài người đầu, đổi thứ tự là đổi ảnh nhóm
+            mvc.perform(get("/api/conversations/" + roomId + "/info")
+                            .header("Authorization", "Bearer " + aliceToken))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.topMembers[0].userId").value(aliceId))
+                    .andExpect(jsonPath("$.topMembers[0].role").value("admin"))
+                    .andExpect(jsonPath("$.topMembers[1].displayName").value("Thành viên 01"))
+                    .andExpect(jsonPath("$.topMembers[17].displayName").value("Thành viên 17"));
+        }
+
+        @Test
+        @DisplayName("Người ngoài nhóm xem info nhóm đông → 403, không lộ danh sách")
+        void crowdedRoom_nonMember_returns403() throws Exception {
+            var roomId = seedRoomWithMembers(CROWDED_ROOM_SIZE);
+
+            mvc.perform(get("/api/conversations/" + roomId + "/info")
+                            .header("Authorization", "Bearer " + malloryToken))
+                    .andExpect(status().isForbidden());
+        }
+
+        /** Alice (admin) + {@code size - 1} thành viên, vào nhóm cách nhau 1 phút. */
+        private String seedRoomWithMembers(int size) {
+            var joinedBase = Instant.now().minusSeconds(3600);
+            var room = conversationRepo.save(new ConversationEntity(
+                    "c_" + shortId(), ConversationEntity.TYPE_ROOM, null,
+                    "Nhóm dự án 18 người", aliceId, joinedBase));
+            memberRepo.save(new ConversationMemberEntity(
+                    room.getId(), aliceId, ConversationMemberEntity.ROLE_ADMIN, joinedBase));
+            for (int i = 1; i < size; i++) {
+                var member = saveUser("member" + i, "Thành viên %02d".formatted(i));
+                memberRepo.save(new ConversationMemberEntity(
+                        room.getId(), member.getId(), "member", joinedBase.plusSeconds(60L * i)));
+            }
+            return room.getId();
+        }
+    }
+
+    @Nested
     @DisplayName("GET /api/chat/dm/{peerId}/info — peer-based lookup")
     class GetInfoByPeer {
 

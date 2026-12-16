@@ -35,7 +35,7 @@ public final class ConversationInfoDtos {
 
     /**
      * Feature 014 — Thành viên trong room snapshot cho info panel.
-     * Hiển thị ở section "Thành viên nhóm" (top 5 hoặc full khi expand).
+     * Hiển thị ở section "Thành viên nhóm" và bộ lọc "Người gửi" của panel tìm kiếm.
      */
     public record RoomMemberDto(
             String userId,
@@ -71,7 +71,7 @@ public final class ConversationInfoDtos {
             String myRole,              // "admin"|"member" của caller; null cho DM
             String createdBy,           // userId của người tạo nhóm = "Trưởng nhóm"; null cho DM
             boolean amIOwner,           // true nếu caller là Trưởng nhóm; false cho DM hoặc non-owner ROOM
-            List<RoomMemberDto> topMembers,  // ≤5 thành viên đầu (admin trước, joinedAt ASC); null cho DM
+            List<RoomMemberDto> topMembers,  // MỌI thành viên (admin trước, joinedAt ASC); null cho DM. Tên giữ vì app cũ đọc field này
             // Common fields:
             boolean isPinned,
             Instant pinnedAt,

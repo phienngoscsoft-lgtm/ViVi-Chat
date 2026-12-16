@@ -3,7 +3,8 @@ import 'room.dart';
 import 'user_summary.dart';
 
 /// Feature 014 — Snapshot 1 thành viên trong room info panel.
-/// Trả ở field `topMembers` (≤5 người: admin trước, joinedAt ASC).
+/// Trả ở field `topMembers` (admin trước, joinedAt ASC). Backend bản cũ chỉ
+/// trả 5 người đầu — server chưa nâng cấp vẫn vậy.
 class RoomInfoMember {
   final String userId;
   final String username;
