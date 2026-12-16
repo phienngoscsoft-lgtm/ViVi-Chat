@@ -17,11 +17,18 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +41,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @DisplayName("API Xác thực & Đăng ký (AuthControllerIT)")
 class AuthControllerIT {
+
+    private static final int RACE_ROUNDS = 10;
 
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper json;
@@ -206,40 +215,121 @@ class AuthControllerIT {
     class Refresh {
 
         @Test
-        @DisplayName("Refresh token hợp lệ -> Trả về access token mới và rotate refresh token, sử dụng lại token cũ sẽ thất bại")
-        void refresh_happyPath_rotatesTokens() throws Exception {
-            var body = Map.of("username", "bob_refresh", "password", "secret123", "displayName", "Bob");
-            var regResp = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-                    .content(json.writeValueAsString(body)))
-                    .andExpect(status().isOk())
-                    .andReturn();
+        @DisplayName("Refresh token hợp lệ → 200, access token mới và refresh token đã xoay vòng")
+        void refresh_validToken_returnsRotatedTokens() throws Exception {
+            // given
+            String originalRefreshToken = registerAndGetRefreshToken("bob_refresh");
 
-            var regJson = json.readTree(regResp.getResponse().getContentAsString());
-            var originalRefreshToken = regJson.get("refreshToken").asText();
+            // when
+            var refreshed = refreshExpectingOk(originalRefreshToken);
 
-            // Refresh token rotation call 1
-            var refreshBody = Map.of("refreshToken", originalRefreshToken);
-            var refreshResp1 = mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
-                    .content(json.writeValueAsString(refreshBody)))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.token").isString())
-                    .andExpect(jsonPath("$.refreshToken").isString())
-                    .andReturn();
+            // then
+            assertThat(refreshed.get("token").asText()).isNotBlank();
+            assertThat(refreshed.get("refreshToken").asText()).isNotEqualTo(originalRefreshToken);
+            refreshExpectingOk(refreshed.get("refreshToken").asText());
+        }
 
-            var refreshJson = json.readTree(refreshResp1.getResponse().getContentAsString());
-            var newRefreshToken = refreshJson.get("refreshToken").asText();
-            assertThat(newRefreshToken).isNotEqualTo(originalRefreshToken);
+        @Test
+        // Prod 12/2026: iPhone mất phiên 5 lần trong 9 ngày vì gửi lại token liền trước
+        @DisplayName("Máy không nhận được phản hồi refresh, gửi lại token liền trước → 200, vẫn cùng phiên, không mở phiên mới")
+        void refresh_previousTokenAfterLostResponse_recoversSameSession() throws Exception {
+            // given — lượt refresh đã xoay vòng trên máy chủ nhưng phản hồi thất lạc
+            String tokenOnDevice = registerAndGetRefreshToken("huong_lost");
+            refreshExpectingOk(tokenOnDevice);
 
-            // Re-using old token must fail
-            mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
-                    .content(json.writeValueAsString(refreshBody)))
-                    .andExpect(status().isUnauthorized());
+            // when
+            var recovered = refreshExpectingOk(tokenOnDevice);
 
-            // Using rotated token must succeed
-            var refreshBody2 = Map.of("refreshToken", newRefreshToken);
-            mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
-                    .content(json.writeValueAsString(refreshBody2)))
-                    .andExpect(status().isOk());
+            // then
+            assertThat(sessionCountOf("huong_lost")).as("không đẻ thêm phiên mồ côi").isEqualTo(1);
+            refreshExpectingOk(recovered.get("refreshToken").asText());
+        }
+
+        @Test
+        @DisplayName("Mất phản hồi hai lần liên tiếp → lần nào gửi token liền trước cũng được cấp lại")
+        void refresh_previousTokenLostTwice_stillRecovers() throws Exception {
+            // given — lần refresh đầu và cả lần cứu đầu đều mất phản hồi
+            String tokenOnDevice = registerAndGetRefreshToken("huong_lost_twice");
+            refreshExpectingOk(tokenOnDevice);
+            refreshExpectingOk(tokenOnDevice);
+
+            // when / then
+            refreshExpectingOk(tokenOnDevice);
+        }
+
+        @Test
+        @DisplayName("Token cách hai lượt xoay vòng (máy đã dùng token mới rồi) → 401")
+        void refresh_tokenOlderThanPrevious_returns401() throws Exception {
+            // given — máy đã nhận và dùng token mới, nên token gốc không còn là token liền trước
+            String originalToken = registerAndGetRefreshToken("bob_stale");
+            String secondToken = refreshExpectingOk(originalToken).get("refreshToken").asText();
+            refreshExpectingOk(secondToken);
+
+            // when / then
+            refresh(originalToken).andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        @DisplayName("Phiên đã bị đá → token liền trước cũng bị 401, không cứu được phiên")
+        void refresh_previousTokenOfRevokedSession_returns401() throws Exception {
+            // given
+            String tokenOnDevice = registerAndGetRefreshToken("bob_revoked");
+            refreshExpectingOk(tokenOnDevice);
+            jdbc.update("update refresh_tokens set revoked_at = now(), revoked_reason = 'DEVICE_LIMIT_REACHED' "
+                    + "where user_id = ?", userIdOf("bob_revoked"));
+
+            // when / then
+            refresh(tokenOnDevice).andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        @DisplayName("Hai lượt gửi token liền trước chạy song song → không lỗi 500, vẫn đúng 1 phiên và đúng 1 token mới dùng được")
+        void refresh_concurrentPreviousTokenRescues_leaveOneUsableToken() throws Exception {
+            // Lặp nhiều vòng để hai lượt thật sự chồng lên nhau ít nhất vài lần.
+            for (int round = 0; round < RACE_ROUNDS; round++) {
+                // given — máy đã mất phản hồi của một lượt xoay vòng
+                String username = "rescue_race_" + round;
+                String tokenOnDevice = registerAndGetRefreshToken(username);
+                refreshExpectingOk(tokenOnDevice);
+
+                // when
+                List<MvcResult> rescues = runConcurrently(() -> refresh(tokenOnDevice).andReturn());
+
+                // then
+                var statuses = rescues.stream().map(r -> r.getResponse().getStatus()).toList();
+                assertThat(statuses).as("vòng %d: mỗi lượt chỉ được 200 hoặc 401", round)
+                        .allMatch(s -> s == 200 || s == 401).contains(200);
+                assertThat(sessionCountOf(username)).as("vòng %d: không đẻ phiên mồ côi", round).isEqualTo(1);
+                assertThat(usableTokenCount(rescues)).as("vòng %d: đúng một token được cấp còn dùng được", round)
+                        .isEqualTo(1);
+            }
+        }
+
+        private List<MvcResult> runConcurrently(Callable<MvcResult> request) throws Exception {
+            var pool = Executors.newFixedThreadPool(2);
+            try {
+                var startTogether = new CountDownLatch(1);
+                Callable<MvcResult> gated = () -> {
+                    startTogether.await();
+                    return request.call();
+                };
+                var first = pool.submit(gated);
+                var second = pool.submit(gated);
+                startTogether.countDown();
+                return List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+
+        private long usableTokenCount(List<MvcResult> rescues) throws Exception {
+            long usable = 0;
+            for (var rescue : rescues) {
+                if (rescue.getResponse().getStatus() != 200) continue;
+                String issued = json.readTree(rescue.getResponse().getContentAsString()).get("refreshToken").asText();
+                if (refresh(issued).andReturn().getResponse().getStatus() == 200) usable++;
+            }
+            return usable;
         }
     }
 
@@ -286,13 +376,25 @@ class AuthControllerIT {
                     .andExpect(jsonPath("$.refreshToken").isString());
         }
 
-        private String registerAndGetRefreshToken(String username) throws Exception {
-            var body = Map.of("username", username, "password", "secret123", "displayName", username);
-            var response = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-                            .content(json.writeValueAsString(body)))
-                    .andExpect(status().isOk())
-                    .andReturn();
-            return json.readTree(response.getResponse().getContentAsString()).get("refreshToken").asText();
+        @Test
+        // Token liền trước phải được băm như token_hash — lộ DB/backup không được lộ phiên
+        @DisplayName("Refresh xong → token liền trước cũng chỉ lưu dạng SHA-256")
+        void refresh_storesOnlyHashOfPreviousToken() throws Exception {
+            // given
+            String refreshToken = registerAndGetRefreshToken("carol_previous_hash");
+
+            // when
+            refreshExpectingOk(refreshToken);
+
+            // then
+            assertThat(jdbc.queryForObject(
+                    "select count(*) from refresh_tokens where previous_token_hash = ?", Integer.class, refreshToken))
+                    .as("chuỗi token thật không nằm trong DB").isZero();
+            assertThat(jdbc.queryForObject(
+                    "select count(*) from refresh_tokens "
+                            + "where previous_token_hash = encode(sha256(convert_to(?, 'UTF8')), 'hex')",
+                    Integer.class, refreshToken))
+                    .as("DB giữ bản băm SHA-256 của token liền trước").isEqualTo(1);
         }
     }
 
@@ -323,6 +425,23 @@ class AuthControllerIT {
             mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(refreshBody)))
                     .andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        @DisplayName("Đăng xuất bằng token liền trước (máy mất phản hồi refresh) → phiên đóng, token hiện tại cũng hết dùng được")
+        void logout_withPreviousToken_closesSession() throws Exception {
+            // given — máy chỉ còn giữ token liền trước
+            String tokenOnDevice = registerAndGetRefreshToken("bob_logout_previous");
+            String currentToken = refreshExpectingOk(tokenOnDevice).get("refreshToken").asText();
+
+            // when
+            mvc.perform(post("/api/auth/logout").contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(Map.of("refreshToken", tokenOnDevice))))
+                    .andExpect(status().isOk());
+
+            // then
+            assertThat(sessionCountOf("bob_logout_previous")).isZero();
+            refresh(currentToken).andExpect(status().isUnauthorized());
         }
     }
 
@@ -422,5 +541,33 @@ class AuthControllerIT {
                 .andExpect(status().isOk())
                 .andReturn();
         return json.readTree(resp.getResponse().getContentAsString()).get("token").asText();
+    }
+
+    private String registerAndGetRefreshToken(String username) throws Exception {
+        var body = Map.of("username", username, "password", "secret123", "displayName", username);
+        var response = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return json.readTree(response.getResponse().getContentAsString()).get("refreshToken").asText();
+    }
+
+    private ResultActions refresh(String refreshToken) throws Exception {
+        return mvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("refreshToken", refreshToken))));
+    }
+
+    private JsonNode refreshExpectingOk(String refreshToken) throws Exception {
+        var response = refresh(refreshToken).andExpect(status().isOk()).andReturn();
+        return json.readTree(response.getResponse().getContentAsString());
+    }
+
+    private String userIdOf(String username) {
+        return userJpa.findByUsernameIgnoreCase(username).orElseThrow().getId();
+    }
+
+    private int sessionCountOf(String username) {
+        return jdbc.queryForObject("select count(*) from refresh_tokens where user_id = ?",
+                Integer.class, userIdOf(username));
     }
 }

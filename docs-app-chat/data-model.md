@@ -115,7 +115,8 @@ cũng khoá cùng dòng, nên không thể xoá tệp vừa được gắn vào 
 | Cột | Ghi chú |
 |-----|---------|
 | token_hash | PK. **SHA-256 (hex) của refresh token**. DB không giữ chuỗi token thật (V74) |
-| user_id, expires_at, created_at | tối đa `app.jwt.max-devices` phiên / người; phiên cũ nhất bị đá |
+| previous_token_hash | SHA-256 của refresh token liền trước (V86). Máy mất phản hồi refresh gửi token này để lấy lại đúng phiên đó thay vì bị đăng xuất. NULL = chưa xoay vòng |
+| user_id, expires_at, created_at | tối đa `app.jwt.max-devices` phiên / người; phiên lâu không gia hạn nhất (`expires_at` nhỏ nhất) bị đá |
 
 ## Luật ghi đồng thời
 

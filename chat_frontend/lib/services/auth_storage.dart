@@ -261,23 +261,28 @@ class AuthStorage {
     String? refreshToken,
   }) async {
     _lastWriteFailure = null;
-    final tokenPersisted = await _safeWrite(_tokenKey, token);
-    await _safeWrite(_userIdKey, userId);
-    await _safeWrite(_usernameKey, username);
+    // Refresh token ghi TRƯỚC: máy chủ đã thay token cũ ngay khi refresh, nên app bị
+    // tắt giữa chừng mà mới kịp ghi access token thì lần mở sau cầm refresh token đã
+    // bị thay. Ghi nó trước thì cùng lắm còn access token cũ — hết hạn là tự refresh.
+    var refreshPersisted = true;
     if (refreshToken != null) {
-      await _safeWrite(_refreshTokenKey, refreshToken);
+      refreshPersisted = await _safeWrite(_refreshTokenKey, refreshToken);
     } else {
       await _safeDelete(_refreshTokenKey);
     }
-    if (tokenPersisted) {
+    final tokenPersisted = await _safeWrite(_tokenKey, token);
+    await _safeWrite(_userIdKey, userId);
+    await _safeWrite(_usernameKey, username);
+    if (tokenPersisted && refreshPersisted) {
       sessionPersistenceFailure.value = null;
     } else {
       final failure = _lastWriteFailure;
       DiagLog.log(
-        '[AUTH] KHÔNG lưu được token xuống secure storage — phiên chỉ sống '
-        'trong RAM, đóng app là mất. Đây là gốc của lỗi "đăng nhập xong bị '
-        'văng ra". Trên Windows kiểm tra tệp flutter_secure_storage.dat trong '
-        '%APPDATA%\\<CompanyName>\\<ProductName>. '
+        '[AUTH] KHÔNG lưu được phiên xuống secure storage '
+        '(access token ${tokenPersisted ? "ok" : "LỖI"}, refresh token '
+        '${refreshPersisted ? "ok" : "LỖI"}) — đóng app là mất phiên. Đây là '
+        'gốc của lỗi "đăng nhập xong bị văng ra". Trên Windows kiểm tra tệp '
+        'flutter_secure_storage.dat trong %APPDATA%\\<CompanyName>\\<ProductName>. '
         'code=${failure?.code} message=${failure?.message}',
       );
       sessionPersistenceFailure.value = failure;

@@ -16,6 +16,8 @@ import com.example.chat.user.User;
 import com.example.chat.user.UserDto;
 import com.example.chat.user.UserRepository;
 import com.example.chat.user.UsernameTakenException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,9 +26,12 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     /** Mã lỗi client dùng để hiện thông báo riêng cho tài khoản bị khoá. */
     public static final String ACCOUNT_DEACTIVATED_CODE = "ACCOUNT_DEACTIVATED";
@@ -168,20 +173,39 @@ public class AuthService {
     /**
      * Xoay vòng refresh token trong cùng phiên: mã phiên giữ nguyên nên access token mới
      * vẫn bị kiểm như cũ, và việc gia hạn không chiếm thêm suất thiết bị nào.
+     *
+     * <p>Nhận cả token LIỀN TRƯỚC của phiên (V86): máy gửi nó nghĩa là phản hồi của lượt
+     * xoay vòng gần nhất chưa từng về tới máy. Trả 401 lúc đó là đá người dùng ra màn đăng
+     * nhập chỉ vì một lần mất mạng — và để lại một phiên mồ côi chiếm suất thiết bị.
      */
     @Transactional
     public AuthDtos.AuthResponse refresh(AuthDtos.RefreshRequest req) {
-        var session = refreshTokenRepo.findByToken(req.refreshToken())
-                .orElseThrow(AuthService::invalidRefreshToken);
-
-        if (session.getExpiresAt().isBefore(Instant.now())) {
-            refreshTokenRepo.delete(session);
-            throw invalidRefreshToken();
-        }
-        if (session.isRevoked()) {
-            throw invalidRefreshToken();
+        String presentedToken = req.refreshToken();
+        var current = refreshTokenRepo.findByToken(presentedToken);
+        if (current.isPresent()) {
+            return renewSession(current.get(), newToken ->
+                    refreshTokenRepo.rotate(presentedToken, newToken, refreshTokenExpiry()));
         }
 
+        var lostRotation = refreshTokenRepo.findByPreviousToken(presentedToken).orElseThrow(() -> {
+            log.info("Refresh bị từ chối: token không thuộc phiên nào (đã đăng xuất, đã hết hạn hoặc cũ hơn token liền trước)");
+            return invalidRefreshToken();
+        });
+        var response = renewSession(lostRotation, newToken ->
+                refreshTokenRepo.replaceCurrentToken(lostRotation, newToken, refreshTokenExpiry()));
+        log.warn("Refresh bằng token liền trước — máy chưa nhận được lượt xoay vòng gần nhất, đã cấp lại: user={} session={}",
+                lostRotation.getUserId(), lostRotation.getSessionId());
+        return response;
+    }
+
+    /**
+     * Cấp cặp token mới cho một phiên còn dùng được.
+     *
+     * @param replaceToken đổi refresh token của phiên sang token mới; {@code false} khi
+     *        một lượt refresh song song (hoặc lượt đá phiên) vừa đi trước.
+     */
+    private AuthDtos.AuthResponse renewSession(RefreshTokenEntity session, Predicate<String> replaceToken) {
+        requireRenewable(session);
         var user = userRepo.findById(session.getUserId())
                 .orElseThrow(() -> ApiException.unauthorized("User not found"));
 
@@ -190,11 +214,28 @@ public class AuthService {
         requireActiveAccount(user);
 
         String newRefreshToken = newRefreshToken();
-        if (!refreshTokenRepo.rotate(req.refreshToken(), newRefreshToken, refreshTokenExpiry())) {
-            // Một lượt refresh song song (hoặc lượt đá phiên) vừa đi trước.
+        if (!replaceToken.test(newRefreshToken)) {
+            // App chỉ refresh một luồng mỗi lần, nên dòng này mà xuất hiện thì trên máy có
+            // hai nơi cùng refresh (nhiều isolate / tiến trình) — một nguyên nhân mất phiên khác.
+            log.info("Refresh bị từ chối: một lượt refresh song song đã đổi token của phiên trước user={} session={}",
+                    session.getUserId(), session.getSessionId());
             throw invalidRefreshToken();
         }
         return authResponse(user, session.getSessionId(), newRefreshToken);
+    }
+
+    private void requireRenewable(RefreshTokenEntity session) {
+        if (session.getExpiresAt().isBefore(Instant.now())) {
+            refreshTokenRepo.delete(session);
+            log.info("Refresh bị từ chối: phiên đã hết hạn user={} session={}",
+                    session.getUserId(), session.getSessionId());
+            throw invalidRefreshToken();
+        }
+        if (session.isRevoked()) {
+            log.info("Refresh bị từ chối: phiên đã bị đá ({}) user={} session={}",
+                    session.getRevokedReason(), session.getUserId(), session.getSessionId());
+            throw invalidRefreshToken();
+        }
     }
 
     @Transactional
@@ -244,10 +285,10 @@ public class AuthService {
         }
     }
 
-    /** Mở một phiên đăng nhập mới (một thiết bị mới), đẩy phiên cũ nhất ra nếu đã đủ suất. */
+    /** Mở một phiên đăng nhập mới (một thiết bị mới), đẩy phiên lâu không dùng nhất ra nếu đã đủ suất. */
     private AuthDtos.AuthResponse tokenFor(User user) {
         refreshTokenRepo.lockSessionsOf(user.id());
-        evictOldestSessionsBeyondLimit(user.id());
+        evictLeastRecentlyUsedSessionsBeyondLimit(user.id());
 
         String sessionId = UUID.randomUUID().toString();
         String refreshToken = newRefreshToken();
@@ -258,8 +299,12 @@ public class AuthService {
     /**
      * Chừa đúng một suất cho phiên sắp mở. Phiên bị đẩy chết ngay — filter tra mã phiên
      * ở mỗi request, không đợi access token của nó hết hạn.
+     *
+     * <p>Đẩy phiên lâu không gia hạn nhất chứ không phải phiên đăng nhập sớm nhất: máy
+     * đăng nhập lâu nhất thường là máy dùng hằng ngày (máy tính để bàn), còn phiên bỏ dở
+     * (cài lại app, máy mất token) thì không bao giờ gia hạn nữa.
      */
-    private void evictOldestSessionsBeyondLimit(String userId) {
+    private void evictLeastRecentlyUsedSessionsBeyondLimit(String userId) {
         List<RefreshTokenEntity> activeSessions = refreshTokenRepo.findActiveSessionsOf(userId);
         int excess = activeSessions.size() - jwt.maxDevices() + 1;
         if (excess <= 0) return;

@@ -285,6 +285,57 @@ void main() {
       expect(storage.refreshToken, 'refresh-A');
     });
 
+    test(
+      'Mất phản hồi refresh rồi mở lại app → gửi lại đúng token đang giữ, máy '
+      'chủ (luật V83) cấp lại phiên, không bị đăng xuất',
+      () async {
+        // given — máy chủ giả làm đúng luật V83: nhớ token liền trước của phiên.
+        // Lượt refresh đầu đã xoay vòng trên máy chủ nhưng phản hồi thất lạc.
+        final storage = _FakeAuthStorage.signedInAs('A');
+        var serverCurrent = 'refresh-A';
+        String? serverPrevious;
+        var loseNextResponse = true;
+        final presentedTokens = <String>[];
+        final api = _apiWith(storage, (request) async {
+          if (_isRefresh(request)) {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            final presented = body['refreshToken'] as String;
+            presentedTokens.add(presented);
+            final issued = 'refresh-${presentedTokens.length}';
+            if (presented == serverCurrent) {
+              serverPrevious = serverCurrent;
+              serverCurrent = issued;
+            } else if (presented == serverPrevious) {
+              serverCurrent = issued;
+            } else {
+              return _unauthorized();
+            }
+            if (loseNextResponse) {
+              loseNextResponse = false;
+              throw http.ClientException('mất kết nối khi đang nhận phản hồi');
+            }
+            return _tokenPair('token-$issued', issued);
+          }
+          return request.headers['Authorization'] == 'Bearer token-A'
+              ? _unauthorized()
+              : http.Response('{"ok":true}', 200);
+        });
+
+        // when — lần mở đầu mất phản hồi, lần sau mở lại app
+        await _settle(api.get('/api/me'));
+        final result = await api.get('/api/me');
+
+        // then
+        expect(result, {'ok': true});
+        expect(presentedTokens, [
+          'refresh-A',
+          'refresh-A',
+        ], reason: 'máy gửi lại đúng token nó còn giữ');
+        expect(storage.userId, 'A', reason: 'không bị đăng xuất');
+        expect(storage.refreshToken, serverCurrent);
+      },
+    );
+
     test('Refresh gặp 503 → giữ phiên', () async {
       final storage = _FakeAuthStorage.signedInAs('A');
       final api = _apiWith(storage, (request) async {

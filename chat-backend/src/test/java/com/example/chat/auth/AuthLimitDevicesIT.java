@@ -95,7 +95,7 @@ class AuthLimitDevicesIT {
     class SixthDeviceSignsIn {
 
         @Test
-        @DisplayName("Access token còn hạn của máy đăng nhập sớm nhất → 403 SESSION_REVOKED, lý do DEVICE_LIMIT_REACHED")
+        @DisplayName("Access token còn hạn của máy lâu không dùng nhất (chưa máy nào refresh: máy đăng nhập sớm nhất) → 403 SESSION_REVOKED, lý do DEVICE_LIMIT_REACHED")
         void oldestDevice_accessTokenRejectedAtOnce() throws Exception {
             // given
             List<Device> devices = signInDevices(MAX_DEVICES);
@@ -183,31 +183,37 @@ class AuthLimitDevicesIT {
         }
 
         @Test
-        @DisplayName("Access token mới sau refresh vẫn thuộc phiên cũ; refresh token cũ hết dùng được")
+        @DisplayName("Access token mới sau refresh vẫn thuộc phiên cũ; token gốc hết dùng được khi máy đã dùng token mới")
         void refresh_keepsSessionAndRetiresOldToken() throws Exception {
+            // given
             Device device = signIn();
-
             Device refreshed = deviceFrom(readJson(refresh(device.refreshToken()).andExpect(status().isOk())));
 
+            // when — máy đã nhận token mới và dùng nó
+            refresh(refreshed.refreshToken()).andExpect(status().isOk());
+
+            // then
             callMe(refreshed).andExpect(status().isOk());
             refresh(device.refreshToken()).andExpect(status().isUnauthorized());
             assertThat(activeSessionCount()).isEqualTo(1);
         }
 
         @Test
-        @DisplayName("Máy bị đẩy ra là máy ĐĂNG NHẬP sớm nhất, dù nó vừa refresh")
-        void refreshedOldestDevice_stillEvictedFirst() throws Exception {
-            // given — máy 1 đăng nhập đầu tiên, rồi vừa refresh sau khi 4 máy kia vào
+        // Prod 12/2026: đăng nhập lại trên điện thoại đá mất máy tính đang dùng hằng ngày
+        @DisplayName("Máy bị đẩy ra là máy lâu không dùng nhất, không phải máy đăng nhập sớm nhất mà vẫn đang dùng")
+        void leastRecentlyUsedDevice_evictedFirst() throws Exception {
+            // given — máy 1 đăng nhập đầu tiên nhưng vẫn đang dùng (vừa refresh);
+            // máy 2 bỏ không từ lúc đăng nhập
             List<Device> devices = signInDevices(MAX_DEVICES);
-            Device oldestRefreshed = deviceFrom(readJson(
+            Device earliestButActive = deviceFrom(readJson(
                     refresh(devices.get(0).refreshToken()).andExpect(status().isOk())));
 
             // when
             signIn();
 
             // then
-            callMe(oldestRefreshed).andExpect(status().isForbidden());
-            callMe(devices.get(1)).andExpect(status().isOk());
+            callMe(earliestButActive).andExpect(status().isOk());
+            callMe(devices.get(1)).andExpect(status().isForbidden());
         }
     }
 

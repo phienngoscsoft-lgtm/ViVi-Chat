@@ -96,7 +96,7 @@ Khi `app.auth.ldap.enabled=true`, tên chưa có tài khoản hoặc tài khoả
 
 #### Giới hạn số thiết bị đăng nhập cùng lúc
 
-Mỗi lần đăng nhập (hoặc đăng ký, đổi mật khẩu) mở một **phiên** mới: một dòng `refresh_tokens` có `session_id` riêng, và access token mang mã đó trong claim `sid` (V79). Tối đa `APP_JWT_MAX_DEVICES` phiên sống cùng lúc (mặc định 5). Phiên thứ `N+1` đẩy phiên **đăng nhập sớm nhất** ra qua `SessionRevoker.revokeSessions`:
+Mỗi lần đăng nhập (hoặc đăng ký, đổi mật khẩu) mở một **phiên** mới: một dòng `refresh_tokens` có `session_id` riêng, và access token mang mã đó trong claim `sid` (V79). Tối đa `APP_JWT_MAX_DEVICES` phiên sống cùng lúc (mặc định 5). Phiên thứ `N+1` đẩy phiên **lâu không dùng nhất** ra (gia hạn lâu nhất — `expires_at` nhỏ nhất, vì nó được đặt lại mỗi lượt refresh) qua `SessionRevoker.revokeSessions`. Trước 12/2026 là phiên *đăng nhập sớm nhất*: trên prod, một iPhone mất phiên rồi đăng nhập lại đã đá mất máy tính của chính người đó (đăng nhập lâu nhất nhưng vẫn dùng hằng ngày), trong khi các phiên mồ côi của điện thoại vẫn giữ suất.
 
 1. đánh dấu `refresh_tokens.revoked_at` + `revoked_reason = DEVICE_LIMIT_REACHED` (giữ dòng để máy kia biết lý do; GC dọn khi `expires_at` trôi qua);
 2. gỡ dòng `device_tokens` đăng ký bằng phiên đó, gửi push `security_alert` (reason `DEVICE_LIMIT_REACHED`) tới máy đó;
@@ -105,7 +105,11 @@ Mỗi lần đăng nhập (hoặc đăng ký, đổi mật khẩu) mở một **
 
 `AccountStatusEnforcementFilter` tra `sid` của access token ở mỗi request (cache cùng TTL với `AccountStatusCache`) nên máy bị đẩy nhận `403 SESSION_REVOKED` **ngay**, không đợi access token hết hạn. Phiên không còn dòng nào (đã tự đăng xuất) cũng nhận `403 SESSION_REVOKED` với `revocationReason: null`. Access token phát trước V79 không có `sid` nên không bị kiểm — tự hết hạn theo TTL.
 
-`POST /api/auth/refresh` xoay vòng token **trong cùng phiên** (một câu `UPDATE` đổi `token_hash`, giữ `session_id` và `created_at`) nên không chiếm thêm suất và không làm máy đó "trẻ lại". Hai lượt refresh song song bằng cùng token: chỉ một lượt thắng, lượt kia `401`. Hai lượt đăng nhập song song của cùng người được xếp hàng bằng `pg_advisory_xact_lock` nên không lọt lên `N+1` phiên.
+`POST /api/auth/refresh` xoay vòng token **trong cùng phiên** (một câu `UPDATE` đổi `token_hash`, giữ `session_id` và `created_at`) nên không chiếm thêm suất. Hai lượt refresh song song bằng cùng token: chỉ một lượt thắng, lượt kia `401`. Hai lượt đăng nhập song song của cùng người được xếp hàng bằng `pg_advisory_xact_lock` nên không lọt lên `N+1` phiên.
+
+**Máy mất phản hồi refresh (V86).** Lượt xoay vòng lùi token cũ xuống `previous_token_hash` (bản băm SHA-256, như `token_hash`). Máy gửi lên token liền trước nghĩa là phản hồi của lượt xoay vòng gần nhất chưa về tới máy (mạng chập chờn, iOS treo app, app bị tắt trước khi lưu) → server cấp lại cặp token mới cho **chính phiên đó** thay vì `401`, giữ nguyên `previous_token_hash` để lần này mất phản hồi nữa vẫn thử lại được. Không giới hạn thời gian: máy thường chỉ phát hiện vào lần mở app sau, có khi qua đêm. Token cũ hơn token liền trước (máy đã dùng token mới rồi) vẫn `401`; phiên đã bị đá hoặc hết hạn thì token liền trước cũng `401`. `POST /api/auth/logout` bằng token liền trước cũng đóng đúng phiên đó.
+
+Log để chẩn đoán (dòng access log của `/api/auth/refresh` không có `user`): `WARN Refresh bằng token liền trước … user=… session=…` mỗi lần cứu được một phiên; `INFO Refresh bị từ chối: …` kèm lý do (token lạ, phiên hết hạn, phiên bị đá + `revoked_reason`).
 
 ### GET `/api/me`
 

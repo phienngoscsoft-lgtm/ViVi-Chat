@@ -46,7 +46,7 @@ public class RefreshTokenRepository {
                 resultSet -> null, SESSION_LOCK_KEY_PREFIX + userId);
     }
 
-    /** Phiên chưa bị đá và chưa hết hạn, phiên bắt đầu sớm nhất đứng đầu. */
+    /** Phiên chưa bị đá và chưa hết hạn, phiên lâu không gia hạn nhất đứng đầu. */
     @Transactional(readOnly = true)
     public List<RefreshTokenEntity> findActiveSessionsOf(String userId) {
         return jpa.findActiveSessionsOf(userId, Instant.now());
@@ -73,6 +73,18 @@ public class RefreshTokenRepository {
         return jpa.rotate(hash(oldToken), hash(newToken), expiresAt) == 1;
     }
 
+    /**
+     * Cấp token mới cho phiên mà máy chỉ còn giữ token liền trước: token liền trước vẫn
+     * được giữ, nên nếu phản hồi lần này lại thất lạc máy vẫn còn đường thử lại.
+     *
+     * @return {@code false} khi phiên vừa đổi token (một lượt song song đi trước) hoặc
+     *         vừa bị đá.
+     */
+    @Transactional
+    public boolean replaceCurrentToken(RefreshTokenEntity session, String newToken, Instant expiresAt) {
+        return jpa.replaceCurrentToken(session.getTokenHash(), hash(newToken), expiresAt) == 1;
+    }
+
     /** Đá các phiên nhưng giữ dòng lại để máy bị đá còn được biết lý do. */
     @Transactional
     public void markRevoked(Collection<String> sessionIds, SessionRevocationReason reason) {
@@ -85,9 +97,15 @@ public class RefreshTokenRepository {
         return jpa.findById(hash(token));
     }
 
+    /** Phiên mà {@code token} là token liền trước — máy đã mất lượt xoay vòng gần nhất. */
+    @Transactional(readOnly = true)
+    public Optional<RefreshTokenEntity> findByPreviousToken(String token) {
+        return jpa.findByPreviousTokenHash(hash(token));
+    }
+
     @Transactional
     public void deleteByToken(String token) {
-        jpa.deleteById(hash(token));
+        jpa.deleteByCurrentOrPreviousTokenHash(hash(token));
     }
 
     /** Xoá một phiên đã nạp — dùng khi xoay vòng token hoặc đá thiết bị cũ nhất. */

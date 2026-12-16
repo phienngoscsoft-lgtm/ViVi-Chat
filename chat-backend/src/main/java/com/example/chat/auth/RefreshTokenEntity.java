@@ -25,6 +25,13 @@ public class RefreshTokenEntity {
     @Column(name = "token_hash")
     private String tokenHash;
 
+    /**
+     * Token liền trước của phiên (V86) — máy mất phản hồi lượt xoay vòng gần nhất vẫn
+     * cầm token này. Chỉ đổi qua câu UPDATE của {@link RefreshTokenJpaRepository}.
+     */
+    @Column(name = "previous_token_hash", insertable = false, updatable = false)
+    private String previousTokenHash;
+
     @Column(name = "session_id", nullable = false, updatable = false)
     private String sessionId;
 
@@ -56,6 +63,7 @@ public class RefreshTokenEntity {
     }
 
     public String getTokenHash() { return tokenHash; }
+    public String getPreviousTokenHash() { return previousTokenHash; }
     public String getSessionId() { return sessionId; }
     public String getUserId() { return userId; }
     public Instant getExpiresAt() { return expiresAt; }

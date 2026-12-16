@@ -77,6 +77,33 @@ void main() {
     },
   );
 
+  test(
+    'save ghi refresh token TRƯỚC access token (app bị tắt giữa chừng vẫn còn refresh token mới)',
+    () async {
+      final writtenKeys = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'write') {
+              final args = (call.arguments as Map).cast<String, dynamic>();
+              writtenKeys.add(args['key'] as String);
+            }
+            return null;
+          });
+
+      await AuthStorage().save(
+        token: 'tok-abc',
+        userId: 'u_1',
+        username: 'alice',
+        refreshToken: 'ref-xyz',
+      );
+
+      expect(
+        writtenKeys.indexOf('app_refresh_token'),
+        lessThan(writtenKeys.indexOf('app_jwt')),
+      );
+    },
+  );
+
   test('save và clear đều bump auth notifier (router refresh hook)', () async {
     final notifier = ValueNotifier<int>(0);
     final auth = AuthStorage(notifier: notifier);
@@ -220,6 +247,37 @@ void main() {
       expect(failure!.code, '-25244');
       expect(failure.message, contains('change the owner'));
     });
+
+    test(
+      'ghi refresh token thất bại dù access token ghi được → vẫn phát cảnh báo',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, (call) async {
+              final args = (call.arguments as Map).cast<String, dynamic>();
+              if (call.method == 'write' &&
+                  args['key'] == 'app_refresh_token') {
+                throw PlatformException(code: '-34018', message: 'no keychain');
+              }
+              return null;
+            });
+
+        final auth = AuthStorage();
+        await auth.save(
+          token: 'tok-abc',
+          userId: 'u_1',
+          username: 'alice',
+          refreshToken: 'ref-xyz',
+        );
+
+        expect(
+          sessionPersistenceFailure.value?.code,
+          '-34018',
+          reason:
+              'mất refresh token thì phiên chết khi access token hết hạn — '
+              'im lặng là người dùng bị đăng xuất mà không rõ vì sao',
+        );
+      },
+    );
 
     test('ghi token thành công → gỡ cảnh báo cũ', () async {
       sessionPersistenceFailure.value = const SessionPersistenceFailure(
