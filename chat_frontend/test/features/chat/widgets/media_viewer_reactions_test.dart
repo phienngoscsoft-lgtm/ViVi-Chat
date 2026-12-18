@@ -30,7 +30,9 @@ void main() {
   setUp(() {
     messageRepo = _MockMessageRepository();
     when(() => messageRepo.setReaction(any(), any())).thenAnswer(
-      (_) async => const [MessageReaction(userId: myId, emoji: '👍', ts: 1)],
+      (_) async => const [
+        MessageReaction(userId: myId, emoji: kQuickReactionEmoji, ts: 1),
+      ],
     );
   });
 
@@ -103,7 +105,7 @@ void main() {
     expect(find.byType(ReactionQuickAction), findsOneWidget);
   });
 
-  testWidgets('Chạm nút → thả 👍 cho đúng tin của ảnh đang xem', (
+  testWidgets('Chạm nút → thả tim cho đúng tin của ảnh đang xem', (
     tester,
   ) async {
     final container = await openViewer(tester);
@@ -111,12 +113,14 @@ void main() {
     await tester.tap(find.byType(ReactionQuickLikeButton));
     await tester.pump();
 
-    verify(() => messageRepo.setReaction(messageId, '👍')).called(1);
+    verify(
+      () => messageRepo.setReaction(messageId, kQuickReactionEmoji),
+    ).called(1);
     expect(
       container
           .read(chatInteractionsProvider(channel))
           .reactionOf(messageId, myId),
-      '👍',
+      kQuickReactionEmoji,
       reason: 'Thả trong viewer phải ghi vào cùng state với bong bóng tin',
     );
   });

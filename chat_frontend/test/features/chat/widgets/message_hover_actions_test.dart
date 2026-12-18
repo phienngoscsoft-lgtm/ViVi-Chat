@@ -1,5 +1,5 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/features/chat/widgets/message_hover_actions.dart';
-import 'package:chat_frontend/features/chat/widgets/share_arrow_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
@@ -18,7 +18,7 @@ void main() {
   testWidgets('Tin chuyển tiếp được → có nút chia sẻ', (tester) async {
     await tester.pumpWidget(host(onForward: () {}));
 
-    expect(find.byType(ShareArrowIcon), findsOneWidget);
+    expect(find.byIcon(AppIcons.forward), findsOneWidget);
   });
 
   // Nhắc hẹn không chuyển tiếp được (backend trả FORWARD_NOT_SUPPORTED) →
@@ -29,8 +29,8 @@ void main() {
   ) async {
     await tester.pumpWidget(host());
 
-    expect(find.byType(ShareArrowIcon), findsNothing);
-    expect(find.byIcon(Icons.format_quote), findsOneWidget);
-    expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+    expect(find.byIcon(AppIcons.forward), findsNothing);
+    expect(find.byIcon(AppIcons.reply), findsOneWidget);
+    expect(find.byIcon(AppIcons.more), findsOneWidget);
   });
 }

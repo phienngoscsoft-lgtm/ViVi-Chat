@@ -56,13 +56,13 @@ void main() {
       expect(find.text('22:21'), findsOneWidget);
     });
 
-    testWidgets('Tin giữa cụm (chưa phải tin cuối) → ẩn giờ', (tester) async {
+    testWidgets('Tin giữa cụm → vẫn hiện giờ (kiểu Viber)', (tester) async {
       await tester.pumpWidget(wrap(buildBubble(isClusterTail: false)));
 
-      expect(find.text('22:21'), findsNothing);
+      expect(find.text('22:21'), findsOneWidget);
     });
 
-    testWidgets('Tin giữa cụm nhưng được ghim → vẫn hiện icon ghim, ẩn giờ', (
+    testWidgets('Tin giữa cụm được ghim → hiện cả icon ghim và giờ', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -70,7 +70,7 @@ void main() {
       );
 
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
-      expect(find.text('22:21'), findsNothing);
+      expect(find.text('22:21'), findsOneWidget);
     });
   });
 

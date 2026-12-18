@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/data/appointment_repository.dart';
 import 'package:chat_frontend/data/bookmark_repository.dart';
 import 'package:chat_frontend/data/conversation_repository.dart';
@@ -235,8 +236,10 @@ void main() {
       final avatarReceiptFinder = find.byWidgetPredicate(
         (widget) => widget is AvatarWithPresence && widget.size == 14,
       );
-      // Có đúng 1 AvatarWithPresence làm read receipt cho Bob ở msg_2 (size 14)
-      expect(avatarReceiptFinder, findsOneWidget);
+      // DM kiểu Viber: đã xem hiện bằng ✓✓ cạnh giờ, không còn ảnh nhỏ của Bob
+      // dưới tin.
+      expect(avatarReceiptFinder, findsNothing);
+      expect(find.byIcon(AppIcons.seenTicks), findsWidgets);
     },
   );
 }

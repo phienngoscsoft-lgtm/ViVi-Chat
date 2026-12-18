@@ -240,9 +240,7 @@ void main() {
     final peerWatch = Stopwatch();
     final savedCounts = (chatScreenRebuilds, bubbleRebuilds);
     for (var i = 0; i < rounds; i++) {
-      presence.applyServerPresence({
-        'u_bob': UserPresence(online: i.isEven),
-      });
+      presence.applyServerPresence({'u_bob': UserPresence(online: i.isEven)});
       peerWatch.start();
       await tester.pump();
       peerWatch.stop();

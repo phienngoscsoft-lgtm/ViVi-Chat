@@ -1,3 +1,4 @@
+import 'package:chat_frontend/features/chat/widgets/reaction_picker.dart';
 import 'package:chat_frontend/data/models/attachment.dart';
 import 'package:chat_frontend/features/chat/widgets/message_bubble.dart';
 import 'package:chat_frontend/features/chat/widgets/reaction_burst.dart';
@@ -173,7 +174,7 @@ void main() {
       await tester.pump();
 
       // then
-      expect(selected, '👍');
+      expect(selected, kQuickReactionEmoji);
       expect(find.byType(ReactionBurst), findsOneWidget);
     });
 

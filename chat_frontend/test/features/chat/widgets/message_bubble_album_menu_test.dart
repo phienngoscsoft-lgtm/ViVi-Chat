@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/data/models/attachment.dart';
 import 'package:chat_frontend/data/models/message.dart';
 import 'package:chat_frontend/features/chat/widgets/bubble_anchor.dart';
@@ -174,7 +175,7 @@ void main() {
       await tester.pumpWidget(wrap());
       await hoverTile(tester, 0);
 
-      await tester.tap(find.byIcon(Icons.more_horiz), warnIfMissed: false);
+      await tester.tap(find.byIcon(AppIcons.more), warnIfMissed: false);
       await tester.pump();
 
       expect(menuOpenedFor, ['m0']);
@@ -188,7 +189,7 @@ void main() {
     await tester.pumpWidget(wrap());
     await hoverTile(tester, 1);
 
-    await tester.tap(find.byIcon(Icons.format_quote), warnIfMissed: false);
+    await tester.tap(find.byIcon(AppIcons.reply), warnIfMissed: false);
     await tester.pump();
 
     expect(repliedTo, ['m1']);

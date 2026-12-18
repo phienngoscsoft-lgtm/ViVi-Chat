@@ -167,7 +167,8 @@ class _ReactionQuickActionState extends State<ReactionQuickAction> {
               key: _buttonKey,
               child: ReactionQuickLikeButton(
                 selectedEmoji: widget.mySelectedEmoji,
-                onTap: () => _select(widget.mySelectedEmoji ?? '👍'),
+                onTap: () =>
+                    _select(widget.mySelectedEmoji ?? kQuickReactionEmoji),
               ),
             ),
           ),

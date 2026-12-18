@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../emoji/chomp_emoticon.dart';
 import '../emoji/emoji_only_text.dart';
 import '../outbox/unsent_message_actions.dart';
@@ -109,6 +110,7 @@ class MessageBubble extends StatefulWidget {
     this.mentionNames = const [],
     this.roomMembers = const [],
     this.readers = const [],
+    this.isSeen = false,
     this.appointment,
     this.onViewAppointment,
     this.status = MessageStatus.sent,
@@ -136,6 +138,10 @@ class MessageBubble extends StatefulWidget {
   /// Tin nhắn của mình mới nhất → render "Đã gửi" bên dưới (mock).
   final bool isLastFromMe;
   final List<RoomMember> readers;
+
+  /// Tin của mình đã được người kia (hoặc ít nhất một thành viên nhóm) xem tới
+  /// → dấu ✓✓ cạnh giờ; chưa thì ✓.
+  final bool isSeen;
 
   final String peerDisplayName;
   final String peerSeed;
@@ -510,6 +516,24 @@ class _MessageBubbleState extends State<MessageBubble> {
     return math.min(rowWidth * ratio, cap);
   }
 
+  /// ✓ đã gửi, ✓✓ đã xem, đồng hồ khi đang gửi — đặt ngay sau giờ.
+  Widget _buildDeliveryTick({
+    required bool onSolid,
+    required Color mutedColor,
+  }) {
+    final IconData icon;
+    Color color = mutedColor;
+    if (widget.status == MessageStatus.sending) {
+      icon = AppIcons.sendingClock;
+    } else if (widget.isSeen) {
+      icon = AppIcons.seenTicks;
+      color = onSolid ? AppColors.seenTicksOnSolid : AppColors.brandBlue;
+    } else {
+      icon = AppIcons.sentTick;
+    }
+    return Icon(icon, size: 13, color: color);
+  }
+
   Rect _likeAnchorRect(Rect bubbleRect) {
     if (!_anchorLikeToContent) return bubbleRect;
     return finiteGlobalRectOf(_contentKey.currentContext?.findRenderObject()) ??
@@ -756,7 +780,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                         child: KeyedSubtree(
                           key: _overlayLikeKey,
                           child: HoverLikeButton(
-                            onTap: () => _selectReaction('👍'),
+                            onTap: () => _selectReaction(kQuickReactionEmoji),
                           ),
                         ),
                       ),
@@ -1174,13 +1198,6 @@ class _MessageBubbleState extends State<MessageBubble> {
     final isSending = widget.status == MessageStatus.sending;
     final isFailed = widget.status == MessageStatus.failed;
 
-    // Kiểu Zalo: nhiều tin liên tiếp cùng người gửi chỉ hiện giờ ở tin **cuối
-    // cụm** — các tin trước đó bỏ giờ để cụm gọn, đỡ nhiễu.
-    final showTimestamp = widget.isClusterTail;
-    // Icon ghim / đánh dấu là trạng thái riêng của từng tin nên vẫn hiện dù
-    // tin đó không phải cuối cụm.
-    final showMetaRow = showTimestamp || widget.isPinned || widget.isBookmarked;
-
     // Tên người gửi (ROOM, non-self, đầu cụm) nằm **trong** khung bubble cùng
     // nội dung + giờ. Tin không có khung (ảnh/sticker) vẫn phải đặt tên
     // bên ngoài vì không có gì để ôm.
@@ -1240,7 +1257,9 @@ class _MessageBubbleState extends State<MessageBubble> {
                 selectedEmoji: widget.mySelectedEmoji,
                 // Đang thả emoji nào thì chạm lại chính nó → toggle ở tầng
                 // state hiểu là gỡ. Chưa thả gì → thả nhanh 👍.
-                onTap: () => _selectReaction(widget.mySelectedEmoji ?? '👍'),
+                onTap: () => _selectReaction(
+                  widget.mySelectedEmoji ?? kQuickReactionEmoji,
+                ),
               ),
             ),
           ),
@@ -1263,10 +1282,7 @@ class _MessageBubbleState extends State<MessageBubble> {
     // reaction dán ở đáy.
     final minBubbleWidth = noBubble
         ? reactionsMinWidth
-        : (showTimestamp ? _minBubbleWidth : 0.0).clamp(
-            reactionsMinWidth,
-            double.infinity,
-          );
+        : _minBubbleWidth.clamp(reactionsMinWidth, double.infinity);
     // Trần luôn phải nằm trên sàn: màn hẹp bất thường (hoặc MediaQuery chưa có
     // kích thước) tính ra trần nhỏ hơn cụm reaction thì constraints sẽ không
     // hợp lệ.
@@ -1644,7 +1660,9 @@ class _MessageBubbleState extends State<MessageBubble> {
                   ),
               ],
             ),
-            if (showMetaRow) ...[
+            // Kiểu Viber: tin nào cũng có giờ (và ✓ / ✓✓ với tin của mình) ở
+            // góc dưới phải bong bóng, kể cả giữa cụm.
+            ...[
               const SizedBox(height: 4),
               // Giờ nằm góc dưới phải bong bóng như Viber.
               Row(
@@ -1665,15 +1683,21 @@ class _MessageBubbleState extends State<MessageBubble> {
                     const Icon(Icons.star, size: 11, color: Color(0xFFF5B100)),
                     const SizedBox(width: 2),
                   ],
-                  if (showTimestamp)
-                    Text(
-                      _formatHHmm(widget.timestamp),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: mutedOnBubble,
-                        height: 1.0,
-                      ),
+                  Text(
+                    _formatHHmm(widget.timestamp),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: mutedOnBubble,
+                      height: 1.0,
                     ),
+                  ),
+                  if (widget.isMe && !isFailed) ...[
+                    const SizedBox(width: 3),
+                    _buildDeliveryTick(
+                      onSolid: useSolidBubble,
+                      mutedColor: mutedOnBubble,
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -1715,17 +1739,9 @@ class _MessageBubbleState extends State<MessageBubble> {
         );
       }
 
-      if (widget.isMe && widget.isLastFromMe && widget.readers.isEmpty) {
-        return Padding(
-          padding: EdgeInsets.only(top: 3, right: 4),
-          child: Text(
-            AppLocalizations.of(context)!.sentStatus,
-            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
-          ),
-        );
-      }
-
-      if (widget.readers.isEmpty) return null;
+      // Kiểu Viber: trạng thái gửi / đã xem là dấu ✓ / ✓✓ cạnh giờ trong
+      // bong bóng. Chỉ nhóm còn giữ hàng ảnh người đã xem (biết ai xem).
+      if (widget.readers.isEmpty || !widget.isRoom) return null;
 
       final maxAvatars = 3;
       final displayReaders = widget.readers.take(maxAvatars).toList();

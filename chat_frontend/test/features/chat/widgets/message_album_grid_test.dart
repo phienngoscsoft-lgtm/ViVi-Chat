@@ -392,7 +392,7 @@ void main() {
       await hoverTile(tester, 2);
       await tester.tap(find.byType(ReactionQuickLikeButton));
 
-      expect(reactions, ['m2:👍']);
+      expect(reactions, ['m2:$kQuickReactionEmoji']);
     });
 
     testWidgets(

@@ -14,7 +14,6 @@ import '../my_documents/my_documents_identity.dart';
 import '../../../core/utils/tag_localization.dart';
 import '../../../data/models/user_tag.dart';
 import '../../profile/profile_state.dart';
-import 'conversation_tile.dart';
 
 /// Header pane danh sách: search + 2 action icon + tabs Ưu tiên/Khác + phân loại.
 class ConversationsHeader extends ConsumerWidget {
@@ -359,202 +358,20 @@ class ConversationsHeader extends ConsumerWidget {
             ],
           ),
         ),
-        // Hàng chip lọc kiểu Viber: Ưu tiên / Khác / Phân loại vẫn giữ cách
-        // lọc cũ, chỉ đổi hình thành viên thuốc.
         Container(
           color: AppColors.paneBg,
           padding: const EdgeInsets.fromLTRB(12, 2, 8, 10),
           child: Row(
             children: [
-              _FilterChip(
-                label: l10n.tabPriority,
-                selected: activeTab == ConversationTab.uuTien,
-                onTap: () => ref
-                    .read(conversationUiProvider.notifier)
-                    .setTab(ConversationTab.uuTien),
-              ),
-              const SizedBox(width: _chipGap),
-              _FilterChip(
-                label: l10n.tabOther,
-                selected: activeTab == ConversationTab.khac,
-                showUnreadDot: ref.watch(otherUnreadCountProvider) > 0,
-                onTap: () => ref
-                    .read(conversationUiProvider.notifier)
-                    .setTab(ConversationTab.khac),
-              ),
-              const SizedBox(width: _chipGap),
-              MenuAnchor(
-                style: MenuStyle(
-                  minimumSize: WidgetStateProperty.all(const Size(240, 0)),
-                  maximumSize: WidgetStateProperty.all(
-                    const Size(280, double.infinity),
-                  ),
-                  backgroundColor: WidgetStateProperty.all(Colors.white),
-                  elevation: WidgetStateProperty.all(6),
-                  padding: WidgetStateProperty.all(EdgeInsets.zero),
-                  shape: WidgetStateProperty.all(
-                    RoundedRectangleBorder(
-                      side: const BorderSide(
-                        color: AppColors.divider,
-                        width: 1,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
+              // Kiểu Viber: Tất cả · Chưa đọc · từng thẻ phân loại như thư
+              // mục · Khác (tin từ người lạ) · nút + quản lý thẻ. Cuộn ngang
+              // khi nhiều thẻ.
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: _buildFolderChips(context, ref, tags)),
                 ),
-                builder: (context, controller, child) {
-                  final ui = ref.watch(conversationUiProvider);
-                  final isFilterActive =
-                      ui.filterUnread || ui.selectedFilterTags.isNotEmpty;
-                  String filterText = l10n.classify;
-                  if (ui.filterUnread && ui.selectedFilterTags.isEmpty) {
-                    filterText = l10n.unread;
-                  } else if (!ui.filterUnread &&
-                      ui.selectedFilterTags.length == 1) {
-                    final selectedId = ui.selectedFilterTags.first;
-                    final selectedTag = tags
-                        .where((t) => t.id == selectedId)
-                        .firstOrNull;
-                    filterText = selectedTag == null
-                        ? l10n.filtering
-                        : getLocalizedTagName(context, selectedTag.name);
-                  } else if (isFilterActive) {
-                    filterText = l10n.filtering;
-                  }
-
-                  return _FilterChip(
-                    label: filterText,
-                    selected: isFilterActive,
-                    trailingIcon: AppIcons.dropdown,
-                    onTap: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                  );
-                },
-                menuChildren: [
-                  // --- Theo trạng thái ---
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: Text(
-                      l10n.byStatus,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                  _buildRadioItem(
-                    label: l10n.all,
-                    selected: !ref.watch(
-                      conversationUiProvider.select((s) => s.filterUnread),
-                    ),
-                    onTap: () {
-                      ref
-                          .read(conversationUiProvider.notifier)
-                          .setFilterUnread(false);
-                    },
-                  ),
-                  _buildRadioItem(
-                    label: l10n.unread,
-                    selected: ref.watch(
-                      conversationUiProvider.select((s) => s.filterUnread),
-                    ),
-                    onTap: () {
-                      ref
-                          .read(conversationUiProvider.notifier)
-                          .setFilterUnread(true);
-                    },
-                  ),
-
-                  const Divider(height: 1, color: AppColors.divider),
-
-                  // --- Theo thẻ phân loại ---
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: Text(
-                      l10n.byTags,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                  ...tags.map((tag) {
-                    final isChecked = ref.watch(
-                      conversationUiProvider.select(
-                        (s) => s.selectedFilterTags.contains(tag.id),
-                      ),
-                    );
-                    return _buildCheckboxItem(
-                      label: getLocalizedTagName(context, tag.name),
-                      isChecked: isChecked,
-                      icon: TagIcon(color: tag.color, size: const Size(14, 10)),
-                      onTap: () {
-                        ref
-                            .read(conversationUiProvider.notifier)
-                            .toggleFilterTag(tag.id);
-                      },
-                    );
-                  }),
-                  const Divider(height: 1, color: AppColors.divider),
-
-                  // --- Quản lý thẻ phân loại ---
-                  MenuItemButton(
-                    style: ButtonStyle(
-                      padding: WidgetStateProperty.all(
-                        const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                      ),
-                      backgroundColor: WidgetStateProperty.resolveWith<Color?>((
-                        states,
-                      ) {
-                        if (states.contains(WidgetState.hovered)) {
-                          return AppColors.hover;
-                        }
-                        return Colors.white;
-                      }),
-                      foregroundColor: WidgetStateProperty.all(
-                        AppColors.textPrimary,
-                      ),
-                      overlayColor: WidgetStateProperty.all(Colors.transparent),
-                      elevation: WidgetStateProperty.all(0),
-                      alignment: Alignment.centerLeft,
-                      shape: WidgetStateProperty.all(
-                        const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
-                        ),
-                      ),
-                    ),
-                    onPressed: () => ManageTagsDialog.show(context),
-                    child: Row(
-                      children: [
-                        const SizedBox(
-                          width: 42,
-                        ), // Align với text của checkbox bên trên
-                        Expanded(
-                          child: Text(
-                            l10n.manageTags,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ),
-              const Spacer(),
               MenuAnchor(
                 style: MenuStyle(
                   minimumSize: WidgetStateProperty.all(const Size(180, 0)),
@@ -721,13 +538,95 @@ void _showComingSoon(BuildContext context, String label) {
 
 /// Chip lọc hình viên thuốc ở đầu danh sách (bản máy tính). Đang chọn: nền
 /// xanh rất nhạt + viền màu thương hiệu; chưa chọn: nền xám nhạt, không viền.
+/// Hàng chip thư mục kiểu Viber. Trạng thái lọc vẫn là [conversationUiProvider]
+/// cũ nên chỉ đổi cách chọn, không đổi cách lọc.
+List<Widget> _buildFolderChips(
+  BuildContext context,
+  WidgetRef ref,
+  List<UserTag> tags,
+) {
+  final l10n = AppLocalizations.of(context)!;
+  final ui = ref.watch(conversationUiProvider);
+  final notifier = ref.read(conversationUiProvider.notifier);
+  final isOtherTab = ui.activeTab == ConversationTab.khac;
+  const gap = SizedBox(width: ConversationsHeader._chipGap);
+  return [
+    _FilterChip(
+      label: l10n.all,
+      selected:
+          !isOtherTab && !ui.filterUnread && ui.selectedFilterTags.isEmpty,
+      onTap: () {
+        notifier.setTab(ConversationTab.uuTien);
+        notifier.clearAllFilters();
+      },
+    ),
+    gap,
+    _FilterChip(
+      label: l10n.unread,
+      selected: ui.filterUnread,
+      onTap: () => notifier.setFilterUnread(!ui.filterUnread),
+    ),
+    for (final tag in tags) ...[
+      gap,
+      _FilterChip(
+        label: getLocalizedTagName(context, tag.name),
+        selected: ui.selectedFilterTags.contains(tag.id),
+        onTap: () => notifier.toggleFilterTag(tag.id),
+      ),
+    ],
+    gap,
+    _FilterChip(
+      label: l10n.tabOther,
+      selected: isOtherTab,
+      showUnreadDot: ref.watch(otherUnreadCountProvider) > 0,
+      onTap: () => notifier.setTab(
+        isOtherTab ? ConversationTab.uuTien : ConversationTab.khac,
+      ),
+    ),
+    gap,
+    _AddFolderButton(
+      tooltip: l10n.manageTags,
+      onTap: () => ManageTagsDialog.show(context),
+    ),
+  ];
+}
+
+/// Nút + tròn cuối hàng chip (Viber: tạo thư mục) — ở đây mở quản lý thẻ.
+class _AddFolderButton extends StatelessWidget {
+  const _AddFolderButton({required this.tooltip, required this.onTap});
+
+  final String tooltip;
+  final VoidCallback onTap;
+
+  static const double _size = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.paneAltBg,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: const SizedBox(
+            width: _size,
+            height: _size,
+            child: Icon(AppIcons.add, size: 16, color: AppColors.textPrimary),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _FilterChip extends StatelessWidget {
   const _FilterChip({
     required this.label,
     required this.selected,
     required this.onTap,
     this.showUnreadDot = false,
-    this.trailingIcon,
   });
 
   final String label;
@@ -736,8 +635,6 @@ class _FilterChip extends StatelessWidget {
 
   /// Chấm nhỏ ở góc trên phải khi nhóm này có tin chưa đọc.
   final bool showUnreadDot;
-
-  final IconData? trailingIcon;
 
   static const double _height = 28;
   static const double _unreadDotSize = 8;
@@ -758,10 +655,7 @@ class _FilterChip extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: _height,
-          padding: EdgeInsets.only(
-            left: 12,
-            right: trailingIcon == null ? 12 : 6,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -778,8 +672,6 @@ class _FilterChip extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailingIcon != null)
-                Icon(trailingIcon, size: 18, color: foreground),
             ],
           ),
         ),
@@ -868,108 +760,4 @@ class _TabButton extends StatelessWidget {
       ),
     );
   }
-}
-
-Widget _buildRadioItem({
-  required String label,
-  required bool selected,
-  required VoidCallback onTap,
-}) {
-  return MenuItemButton(
-    style: ButtonStyle(
-      padding: WidgetStateProperty.all(
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-      backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        if (states.contains(WidgetState.hovered)) {
-          return AppColors.hover;
-        }
-        return Colors.white;
-      }),
-      foregroundColor: WidgetStateProperty.all(AppColors.textPrimary),
-      overlayColor: WidgetStateProperty.all(Colors.transparent),
-      elevation: WidgetStateProperty.all(0),
-      alignment: Alignment.centerLeft,
-      shape: WidgetStateProperty.all(
-        const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      ),
-    ),
-    onPressed: onTap,
-    child: Row(
-      children: [
-        Icon(
-          selected ? Icons.radio_button_checked : Icons.radio_button_off,
-          size: 18,
-          color: selected
-              ? AppColors.brandBlue
-              : AppColors.textSecondary.withOpacity(0.5),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-Widget _buildCheckboxItem({
-  required String label,
-  required bool isChecked,
-  required Widget icon,
-  required VoidCallback onTap,
-}) {
-  return MenuItemButton(
-    style: ButtonStyle(
-      padding: WidgetStateProperty.all(
-        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      ),
-      backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-        if (states.contains(WidgetState.hovered)) {
-          return AppColors.hover;
-        }
-        return Colors.white;
-      }),
-      foregroundColor: WidgetStateProperty.all(AppColors.textPrimary),
-      overlayColor: WidgetStateProperty.all(Colors.transparent),
-      elevation: WidgetStateProperty.all(0),
-      alignment: Alignment.centerLeft,
-      shape: WidgetStateProperty.all(
-        const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-      ),
-    ),
-    onPressed: onTap,
-    closeOnActivate: false, // Bắt buộc giữ popup mở để check nhiều ô
-    child: Row(
-      children: [
-        Icon(
-          isChecked ? Icons.check_box : Icons.check_box_outline_blank,
-          size: 18,
-          color: isChecked
-              ? AppColors.brandBlue
-              : AppColors.textSecondary.withOpacity(0.4),
-        ),
-        const SizedBox(width: 8),
-        icon,
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }

@@ -3,7 +3,7 @@ import 'package:chat_frontend/features/chat/widgets/message_bubble.dart';
 import 'package:chat_frontend/features/chat/widgets/message_bubble_sticker.dart';
 import 'package:chat_frontend/features/chat/widgets/reaction_picker.dart';
 import 'package:chat_frontend/features/chat/widgets/reactions_badge.dart';
-import 'package:chat_frontend/features/chat/widgets/thumbs_up_outline_icon.dart';
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
@@ -246,7 +246,7 @@ void main() {
   });
 
   group('Thả nhanh', () {
-    testWidgets('Chạm nút 👍 → báo emoji 👍 cho parent', (tester) async {
+    testWidgets('Chạm nút ♡ → thả tim (như Viber) cho parent', (tester) async {
       final picked = <String>[];
       await tester.pumpWidget(
         wrap(
@@ -261,7 +261,7 @@ void main() {
       await tester.tap(find.byType(ReactionQuickLikeButton));
       await tester.pump();
 
-      expect(picked, ['👍']);
+      expect(picked, [kQuickReactionEmoji]);
     });
 
     testWidgets('Mình đã thả 😠 → nút mang chính 😠, không còn 👍 nét viền', (
@@ -287,7 +287,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(ReactionQuickLikeButton),
-          matching: find.byType(ThumbsUpOutlineIcon),
+          matching: find.byIcon(AppIcons.react),
         ),
         findsNothing,
         reason: 'nút lúc này để gỡ biểu cảm, không phải để thả nhanh 👍',
@@ -334,14 +334,14 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(ReactionQuickLikeButton),
-          matching: find.byType(ThumbsUpOutlineIcon),
+          matching: find.byIcon(AppIcons.react),
         ),
         findsOneWidget,
       );
 
       await tester.tap(find.byType(ReactionQuickLikeButton));
       await tester.pump();
-      expect(picked, ['👍']);
+      expect(picked, [kQuickReactionEmoji]);
     });
 
     testWidgets('Chạm sát đáy nút 👍 (phần tràn ngoài bubble) vẫn ăn tap', (
@@ -364,7 +364,7 @@ void main() {
       await tester.tapAt(Offset(bar.center.dx, bar.bottom - 2));
       await tester.pump();
 
-      expect(picked, ['👍']);
+      expect(picked, [kQuickReactionEmoji]);
     });
   });
 }

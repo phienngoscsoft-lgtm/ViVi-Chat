@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/safe_hover_region.dart';
-import 'share_arrow_icon.dart';
-import 'thumbs_up_outline_icon.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Hàng 3 nút action (quote / forward / more) trong hover toolbar — bố trí
@@ -27,7 +26,7 @@ class HoverActionRow extends StatelessWidget {
 
   /// Chiều cao hàng (= chiều cao 1 nút). Public để parent dùng tính `top`
   /// trong Positioned khi canh giữa theo bubble.
-  static const double height = 22;
+  static const double height = 24;
 
   /// Icon chiếm 60% đường kính nút — phần còn lại là lề trong của vòng tròn.
   static const double _iconSize = height * 0.6;
@@ -41,7 +40,7 @@ class HoverActionRow extends StatelessWidget {
         children: [
           _CircleButton(
             buildIcon: (color) =>
-                Icon(Icons.format_quote, size: _iconSize, color: color),
+                Icon(AppIcons.reply, size: _iconSize, color: color),
             tooltip: AppLocalizations.of(context)!.reply,
             onTap: onReply,
             size: height,
@@ -50,7 +49,7 @@ class HoverActionRow extends StatelessWidget {
             const SizedBox(width: 4),
             _CircleButton(
               buildIcon: (color) =>
-                  ShareArrowIcon(size: _iconSize, color: color),
+                  Icon(AppIcons.forward, size: _iconSize, color: color),
               tooltip: AppLocalizations.of(context)!.share,
               onTap: onForward!,
               size: height,
@@ -59,7 +58,7 @@ class HoverActionRow extends StatelessWidget {
           const SizedBox(width: 4),
           _CircleButton(
             buildIcon: (color) =>
-                Icon(Icons.more_horiz, size: _iconSize, color: color),
+                Icon(AppIcons.more, size: _iconSize, color: color),
             tooltip: AppLocalizations.of(context)!.moreOptions,
             onTap: onMore,
             size: height,
@@ -87,10 +86,9 @@ class HoverLikeButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: _CircleButton(
-        // Giữ hình 👍 của emoji nhưng ở dạng nét viền đơn sắc — icon `thumb_up`
-        // của Material là biểu tượng khác hẳn, nhìn thô so với emoji.
+        // Nút ♡ nét mảnh như Viber: bấm là thả tim, rê để chọn cảm xúc khác.
         buildIcon: (color) =>
-            ThumbsUpOutlineIcon(size: size * 0.6, color: color),
+            Icon(AppIcons.react, size: size * 0.6, color: color),
         tooltip: AppLocalizations.of(context)!.addReaction,
         onTap: onTap,
         size: size,
@@ -139,16 +137,11 @@ class _CircleButtonState extends State<_CircleButton> {
             width: widget.size,
             height: widget.size,
             alignment: Alignment.center,
+            // Viber: nút tròn trắng viền mảnh, không đổ bóng.
             decoration: BoxDecoration(
               color: bgColor,
               shape: BoxShape.circle,
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1A000000),
-                  blurRadius: 3,
-                  offset: Offset(0, 1),
-                ),
-              ],
+              border: Border.all(color: AppColors.divider),
             ),
             child: widget.buildIcon(iconColor),
           ),

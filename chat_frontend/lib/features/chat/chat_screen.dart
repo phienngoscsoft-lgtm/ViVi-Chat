@@ -4443,6 +4443,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final bannerExpanded = _pinnedListExpanded && pinnedItems.length > 1;
 
     final Map<String, List<RoomMember>> messageReaders = {};
+    // Mốc xa nhất mà người khác đã xem tới: mọi tin của mình tới mốc này hiện
+    // ✓✓ (kiểu Viber), không chỉ tin cuối cùng được xem.
+    final seenUpToTs = _membersReadPositions.entries
+        .where((entry) => entry.key != _myId)
+        .map((entry) => entry.value.ts)
+        .fold<int?>(null, (max, ts) => max == null || ts > max ? ts : max);
     if (_isRoom) {
       if (roomMembers != null) {
         for (final member in roomMembers) {
@@ -5025,6 +5031,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                                     isLastFromMe:
                                                         item.isLastFromMe,
                                                     readers: readers,
+                                                    isSeen:
+                                                        isMe &&
+                                                        seenUpToTs != null &&
+                                                        m.ts <= seenUpToTs,
                                                     peerDisplayName:
                                                         _displayName,
                                                     peerSeed: widget.peerId,

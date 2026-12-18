@@ -82,6 +82,9 @@ class AppColors {
 
   /// Khối trích dẫn trong bong bóng đặc: đậm hơn nền bong bóng một bậc
   /// (Viber dùng #6151CB trên nền tím).
+  /// Dấu ✓✓ "đã xem" cạnh giờ trên bong bóng đặc (Viber: xanh trời nhạt).
+  static const Color seenTicksOnSolid = Color(0xFFA9CCFA);
+
   static const Color bubbleMeSolidQuoteBg = Color(0x1F000000);
 
   // Bubble nhạt (tin tệp, bình chọn, thu hồi của mình) — trước theo dải xanh nhạt của Zalo (ZaUI blue-15/blue-20): bubble của

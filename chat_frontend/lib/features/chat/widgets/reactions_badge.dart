@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import 'emoji_image.dart';
 import 'reaction_users_sheet.dart';
-import 'thumbs_up_outline_icon.dart';
 
 /// Chiều cao chung của cụm reaction dán ở mép dưới bubble (badge + nút thả
 /// nhanh). Bubble dùng hằng này để tính phần tràn ra ngoài mép, nên hai bên
@@ -170,7 +170,8 @@ class ReactionQuickLikeButton extends StatelessWidget {
           // Nét viền đơn sắc — nút lúc này là "thả nhanh", không phải một
           // reaction đã có, nên không tô màu như emoji trong badge kế bên.
           child: myEmoji == null
-              ? const ThumbsUpOutlineIcon(
+              ? const Icon(
+                  AppIcons.react,
                   size: 14,
                   color: AppColors.textSecondary,
                 )

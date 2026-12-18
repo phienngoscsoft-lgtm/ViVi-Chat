@@ -6,9 +6,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/safe_hover_region.dart';
 import 'emoji_image.dart';
 
-/// Bộ 6 emoji reaction (Zalo style): 👍 ❤️ 😆 😮 😢 😠.
-/// Tách thành const để mọi nơi (picker / badge / context menu) cùng tham chiếu.
-const List<String> kReactionEmojis = ['👍', '❤️', '😆', '😮', '😢', '😠'];
+/// Bộ 6 emoji reaction theo thứ tự thanh chọn của Viber: tim đứng đầu, rồi
+/// cười, ngạc nhiên, buồn, giận, thích. Tách thành const để mọi nơi (picker /
+/// badge / context menu) cùng tham chiếu.
+const List<String> kReactionEmojis = ['❤️', '😆', '😮', '😢', '😠', '👍'];
+
+/// Bấm một lần vào nút ♡ cạnh tin là thả tim ngay (như Viber).
+const String kQuickReactionEmoji = '❤️';
 
 /// Cỡ emoji trong picker — nhỉnh hơn badge (20) vì đây là chỗ để chọn.
 const double _emojiSize = 24;

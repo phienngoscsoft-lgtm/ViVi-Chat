@@ -48,4 +48,14 @@ abstract final class AppIcons {
   static const IconData microphone = PhosphorIconsLight.microphone;
   static const IconData send = PhosphorIconsFill.paperPlaneRight;
   static const IconData delete = PhosphorIconsLight.trash;
+
+  // Nút cạnh bong bóng khi rê chuột (♡ thả cảm xúc, ↪ chuyển tiếp)
+  static const IconData react = PhosphorIconsLight.heart;
+  static const IconData reply = PhosphorIconsLight.arrowBendUpLeft;
+  static const IconData forward = PhosphorIconsLight.arrowBendUpRight;
+
+  // Trạng thái tin của mình, cạnh giờ trong bong bóng (✓ / ✓✓ như Viber)
+  static const IconData sendingClock = PhosphorIconsLight.clock;
+  static const IconData sentTick = PhosphorIconsBold.check;
+  static const IconData seenTicks = PhosphorIconsBold.checks;
 }

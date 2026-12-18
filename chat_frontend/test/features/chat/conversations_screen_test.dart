@@ -356,13 +356,12 @@ void main() {
 
       // Khởi đầu: list hội thoại có Bob, không có TabBar search.
       expect(find.text('Bob Trần'), findsOneWidget);
-      expect(find.text('Tất cả'), findsNothing);
+      expect(find.text('Liên hệ'), findsNothing);
 
       await tester.tap(find.byType(TextField));
       await tester.pumpAndSettle();
 
       // Sau khi bấm: 4 tab + nút Đóng hiện ra, list cũ bị thay thế.
-      expect(find.text('Tất cả'), findsOneWidget);
       expect(find.text('Liên hệ'), findsOneWidget);
       expect(find.text('Tin nhắn'), findsOneWidget);
       expect(find.text('File'), findsOneWidget);
@@ -391,12 +390,12 @@ void main() {
 
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
-    expect(find.text('Tất cả'), findsOneWidget);
+    expect(find.text('Liên hệ'), findsOneWidget);
 
     await tester.tap(find.text('Đóng'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tất cả'), findsNothing);
+    expect(find.text('Liên hệ'), findsNothing);
     expect(find.text('Bob Trần'), findsOneWidget);
   });
 
@@ -445,7 +444,7 @@ void main() {
       // then — menu giữ đủ mục như trước
       expect(find.text('Ghim hội thoại'), findsOneWidget);
       expect(find.text('Chuyển sang mục Khác'), findsOneWidget);
-      expect(find.text('Phân loại'), findsNWidgets(2));
+      expect(find.text('Phân loại'), findsOneWidget);
       expect(find.text('Đánh dấu chưa đọc'), findsOneWidget);
       expect(find.text('Thêm vào nhóm'), findsOneWidget);
       expect(find.text('Tắt thông báo'), findsOneWidget);
