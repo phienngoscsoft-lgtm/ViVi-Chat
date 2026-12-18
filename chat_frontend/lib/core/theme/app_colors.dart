@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Brand — màu Mega (#0077C3)
+  // Brand — xanh thương hiệu ViVi Chat (#0077C3)
   static const Color brandBlue = Color(0xFF0077C3);
   static const Color brandBlueDark = Color(0xFF0045AD);
   static const Color brandBlueSoft = Color(0xFFE5F0FF);
 
-  // Rail trái — màu Mega (#0077C3)
+  // Rail trái — xanh thương hiệu (#0077C3)
   static const Color railBg = Color(0xFF0077C3);
   static const Color railIcon = Color(0xFFFFFFFF);
   static const Color railIconMuted = Color(0xCCFFFFFF);
