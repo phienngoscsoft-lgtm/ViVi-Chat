@@ -41,12 +41,13 @@ go run . --config=../centrifugo-config/config.json
 
 ```bash
 cd chat-backend
-./mvnw spring-boot:run     # nếu có wrapper, hoặc:
-mvn spring-boot:run
+SERVER_PORT=9080 MANAGEMENT_SERVER_PORT=9081 mvn spring-boot:run
 ```
 
-- Cổng: 8080
-- Health: http://localhost:8080/api/health
+- Cổng: 9080 — các file `chat_frontend/env/dev*.json` đều trỏ cổng này. Mặc định
+  trong `application.yml` (và `make backend`) vẫn là 8080, nhưng 8080 hay bị dịch vụ
+  khác chiếm; chạy ở 8080 thì phải truyền `--dart-define=API_BASE_URL=http://localhost:8080`.
+- Health: http://localhost:9080/api/health
 
 ## Bước 4 — Chạy Flutter
 
@@ -108,7 +109,7 @@ thì không gọi được API lẫn realtime.
 `localhost` về máy dev, rồi chạy với `env/dev.json`:
 
 ```bash
-adb -s <device-id> reverse tcp:8080 tcp:8080
+adb -s <device-id> reverse tcp:9080 tcp:9080
 adb -s <device-id> reverse tcp:8000 tcp:8000
 adb -s <device-id> reverse tcp:9000 tcp:9000
 cd chat_frontend && flutter run -d <device-id> --dart-define-from-file=env/dev.json

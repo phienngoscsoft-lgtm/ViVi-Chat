@@ -259,8 +259,8 @@ App đọc 2 biến khi build/run (xem [chat_frontend/lib/core/env.dart](../chat
 
 | File | Trỏ tới backend | Dùng cho |
 |------|-----------------|----------|
-| [env/dev.json](../chat_frontend/env/dev.json) | `http://localhost:8080` | Web, Desktop, **iOS Simulator** (chung máy với backend) |
-| [env/dev-android.json](../chat_frontend/env/dev-android.json) | `http://10.0.2.2:8080` | **Máy ảo Android** (10.0.2.2 = "localhost của máy host") |
+| [env/dev.json](../chat_frontend/env/dev.json) | `http://localhost:9080` | Web, Desktop, **iOS Simulator** (chung máy với backend) |
+| [env/dev-android.json](../chat_frontend/env/dev-android.json) | `http://10.0.2.2:9080` | **Máy ảo Android** (10.0.2.2 = "localhost của máy host") |
 | [env/prod.json](../chat_frontend/env/prod.json) | `https://chat.sync.greentomatoes.online` | Mọi bản build release trỏ server thật |
 
 Mọi lệnh bên dưới chỉ khác nhau ở `--dart-define-from-file=<file>`.
