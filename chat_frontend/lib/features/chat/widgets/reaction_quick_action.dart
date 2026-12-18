@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/safe_hover_region.dart';
+import 'overlay_anchor.dart';
+import 'reaction_burst.dart';
 import 'reaction_picker.dart';
 import 'reactions_badge.dart';
 
@@ -120,6 +122,13 @@ class _ReactionQuickActionState extends State<ReactionQuickAction> {
   }
 
   void _select(String emoji) {
+    // Đo nút trước khi đóng picker: pháo hoa bắn từ chính nút thả nhanh.
+    celebrateReactionIfAdded(
+      context,
+      pickedEmoji: emoji,
+      currentEmoji: widget.mySelectedEmoji,
+      origin: finiteGlobalRectOf(_buttonKey.currentContext?.findRenderObject()),
+    );
     _onButton = false;
     _onPicker = false;
     _hideNow();

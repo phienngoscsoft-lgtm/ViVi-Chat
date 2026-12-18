@@ -34,6 +34,7 @@ import 'message_bubble_call.dart';
 import 'link_preview_card.dart';
 import 'message_hover_actions.dart';
 import 'overlay_anchor.dart';
+import 'reaction_burst.dart';
 import 'reaction_picker.dart';
 import 'share_arrow_icon.dart';
 import 'reaction_users_sheet.dart';
@@ -315,6 +316,9 @@ class _MessageBubbleState extends State<MessageBubble> {
   /// nút khỏi lớp phủ và để lại một `MouseRegion` không con → vùng đỏ giữa
   /// khung chat.
   final GlobalKey _inlineLikeKey = GlobalKey();
+
+  /// Nút ❤️ thả nhanh (mobile) — để pháo hoa bắn đúng từ nút.
+  final GlobalKey _heartButtonKey = GlobalKey();
 
   /// Key của phần nội dung (không tính dòng giờ) — nút thả nhanh neo theo đây
   /// khi tin không có khung bubble (ảnh/video/sticker).
@@ -748,10 +752,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                         child: KeyedSubtree(
                           key: _overlayLikeKey,
                           child: HoverLikeButton(
-                            onTap: () {
-                              _dismissAll();
-                              widget.onReactionSelect?.call('👍');
-                            },
+                            onTap: () => _selectReaction('👍'),
                           ),
                         ),
                       ),
@@ -836,9 +837,7 @@ class _MessageBubbleState extends State<MessageBubble> {
     final overlayRect = finiteGlobalRectOf(overlay.context.findRenderObject());
     // Tin đã có cảm xúc thì nút 👍 nằm trong cụm reaction (cây chính); chưa có
     // thì nút nằm trong lớp phủ. Đọc cái nào đang thật sự trên màn hình.
-    final likeRect =
-        finiteGlobalRectOf(_inlineLikeKey.currentContext?.findRenderObject()) ??
-        finiteGlobalRectOf(_overlayLikeKey.currentContext?.findRenderObject());
+    final likeRect = _likeButtonRect();
     if (overlayRect == null || likeRect == null) return null;
 
     final likeLocal = likeRect.shift(-overlayRect.topLeft);
@@ -889,10 +888,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                     _setHover(() => _onPicker = hovered),
                 child: ReactionPicker(
                   selectedEmoji: widget.mySelectedEmoji,
-                  onSelect: (emoji) {
-                    _dismissAll();
-                    widget.onReactionSelect?.call(emoji);
-                  },
+                  onSelect: _selectReaction,
                 ),
               ),
             ),
@@ -959,6 +955,26 @@ class _MessageBubbleState extends State<MessageBubble> {
     if (_toolbarEntry == null) _detachScrollSync();
   }
 
+  /// Rect screen-global của nút 👍 đang hiện. Tin đã có cảm xúc thì nút nằm
+  /// trong cụm reaction (cây chính); chưa có thì nằm trong lớp phủ.
+  Rect? _likeButtonRect() =>
+      finiteGlobalRectOf(_inlineLikeKey.currentContext?.findRenderObject()) ??
+      finiteGlobalRectOf(_overlayLikeKey.currentContext?.findRenderObject());
+
+  /// Mọi đường thả cảm xúc trên bubble đổ về đây. Pháo hoa bắn từ [origin]
+  /// (mặc định nút 👍 — cũng là chỗ cụm reaction hiện ra). Đo rect TRƯỚC
+  /// [_dismissAll] vì nút 👍 lớp phủ rời cây ngay khi lớp phủ đóng.
+  void _selectReaction(String emoji, {Rect? origin}) {
+    celebrateReactionIfAdded(
+      context,
+      pickedEmoji: emoji,
+      currentEmoji: widget.mySelectedEmoji,
+      origin: origin ?? _likeButtonRect(),
+    );
+    _dismissAll();
+    widget.onReactionSelect?.call(emoji);
+  }
+
   /// Dùng khi user vừa chọn 1 action / emoji — ẩn ngay tất cả, không chờ
   /// timer, để UX phản hồi tức thì.
   void _dismissAll() {
@@ -1020,8 +1036,14 @@ class _MessageBubbleState extends State<MessageBubble> {
   Widget _buildQuickHeartButton() => MouseRegion(
     cursor: SystemMouseCursors.click,
     child: GestureDetector(
-      onTap: () => widget.onReactionSelect?.call('❤️'),
+      onTap: () => _selectReaction(
+        '❤️',
+        origin: finiteGlobalRectOf(
+          _heartButtonKey.currentContext?.findRenderObject(),
+        ),
+      ),
       child: Container(
+        key: _heartButtonKey,
         width: _heartButtonSize,
         height: _heartButtonSize,
         decoration: const BoxDecoration(
@@ -1195,12 +1217,9 @@ class _MessageBubbleState extends State<MessageBubble> {
               key: _inlineLikeKey,
               child: ReactionQuickLikeButton(
                 selectedEmoji: widget.mySelectedEmoji,
-                onTap: () {
-                  _dismissAll();
-                  // Đang thả emoji nào thì chạm lại chính nó → toggle ở tầng
-                  // state hiểu là gỡ. Chưa thả gì → thả nhanh 👍.
-                  widget.onReactionSelect!(widget.mySelectedEmoji ?? '👍');
-                },
+                // Đang thả emoji nào thì chạm lại chính nó → toggle ở tầng
+                // state hiểu là gỡ. Chưa thả gì → thả nhanh 👍.
+                onTap: () => _selectReaction(widget.mySelectedEmoji ?? '👍'),
               ),
             ),
           ),

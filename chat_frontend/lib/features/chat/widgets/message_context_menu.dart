@@ -16,6 +16,7 @@ import '../../../services/file_downloader.dart';
 import '../../../services/image_clipboard.dart';
 import '../state/chat_interactions_state.dart';
 import 'bubble_anchor.dart';
+import 'reaction_burst.dart';
 import 'copy_image_action.dart';
 import 'message_action_item.dart';
 import 'message_action_overlay.dart';
@@ -176,11 +177,22 @@ Future<void> showMessageContextMenu(
       selectedEmoji: interactions.reactionOf(message.id, myUserId),
       // Tin đã thu hồi không còn nội dung để bày tỏ cảm xúc.
       showReactions: !message.isRecalled && !isSelfStore,
-      onReact: (emoji) => controller.toggleMyReaction(
-        messageId: message.id,
-        myUserId: myUserId,
-        emoji: emoji,
-      ),
+      onReact: (emoji) {
+        // Lớp phủ đã đóng, bubble về chỗ cũ: pháo hoa nổ ngay trên bubble.
+        if (context.mounted) {
+          celebrateReactionIfAdded(
+            context,
+            pickedEmoji: emoji,
+            currentEmoji: interactions.reactionOf(message.id, myUserId),
+            origin: anchor.rect,
+          );
+        }
+        controller.toggleMyReaction(
+          messageId: message.id,
+          myUserId: myUserId,
+          emoji: emoji,
+        );
+      },
       actions: _mobileActionItems(
         l10n: l10n,
         isMe: isMe,
