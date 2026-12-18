@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Sinh toàn bộ logo / icon ViVi Chat cho mọi nền tảng từ một nguồn hình học.
 
+Logo: bong bóng chat trắng, bên trong là Chùa Một Cột (Hà Nội) — mái đầu đao,
+gian thờ trên một cột đá giữa hồ, vầng trăng vàng trên nóc.
+
 Vì sao là script thay vì file thiết kế: máy dev không có sẵn trình render SVG,
-và logo chỉ gồm vài hình cơ bản (bong bóng chat + chữ "Vi"), nên vẽ thẳng bằng
-Pillow ở độ phân giải cao rồi thu nhỏ cho từng kích thước. Muốn chỉnh logo →
-sửa hằng số bên dưới rồi chạy lại:
+và logo chỉ gồm vài hình cơ bản, nên vẽ thẳng bằng Pillow ở độ phân giải cao
+rồi thu nhỏ cho từng kích thước. Muốn chỉnh logo → sửa hằng số / hàm vẽ bên
+dưới rồi chạy lại:
 
     cd chat_frontend && python3 tool/generate_brand_assets.py
 """
@@ -31,17 +34,59 @@ BLACK = (0, 0, 0)
 BUBBLE_CENTER = (0.5, 0.48)
 BUBBLE_RADIUS = 0.30
 BUBBLE_TAIL = [(0.39, 0.75), (0.20, 0.80), (0.235, 0.62)]
-GLYPH_STROKE = 0.068
-GLYPH_V = [(0.355, 0.375), (0.445, 0.585), (0.535, 0.375)]
-GLYPH_I_STEM = [(0.645, 0.475), (0.645, 0.585)]
-GLYPH_I_DOT = (0.645, 0.375)
+# Hình chùa được phác trong toạ độ gốc rồi phóng quanh tâm bong bóng cho vừa lòng.
+PAGODA_SCALE = 1.2
 # Khung bao của bong bóng (kể cả đuôi) — dùng để căn giữa khi chỉ cần dấu logo.
 MARK_BOUNDS = (0.20, 0.18, 0.80, 0.80)
+CURVE_STEPS = 48
 
 
 def _px(point, size, scale=1.0, offset=(0.0, 0.0)):
     x, y = point
     return ((x * scale + offset[0]) * size, (y * scale + offset[1]) * size)
+
+
+class _Pen:
+    """Vẽ lên mask theo toạ độ phác của hình chùa (đã tính phóng/dời vị trí)."""
+
+    def __init__(self, mask, scale, offset):
+        self.draw = ImageDraw.Draw(mask)
+        self.size = mask.width
+        self.scale = scale * PAGODA_SCALE
+        self.offset = offset
+        self.base_scale = scale
+
+    def point(self, x, y):
+        cx, cy = BUBBLE_CENTER
+        sketched = (cx + (x - cx) * PAGODA_SCALE, cy + (y - cy) * PAGODA_SCALE)
+        return _px(sketched, self.size, self.base_scale, self.offset)
+
+    def length(self, value):
+        return value * self.scale * self.size
+
+    def curve(self, start, control, end):
+        """Đường cong Bézier bậc hai, trả về danh sách điểm pixel."""
+        points = []
+        for step in range(CURVE_STEPS + 1):
+            t = step / CURVE_STEPS
+            x = (1 - t) ** 2 * start[0] + 2 * (1 - t) * t * control[0] + t ** 2 * end[0]
+            y = (1 - t) ** 2 * start[1] + 2 * (1 - t) * t * control[1] + t ** 2 * end[1]
+            points.append(self.point(x, y))
+        return points
+
+    def rect(self, x0, y0, x1, y1, fill=255):
+        self.draw.rectangle((*self.point(x0, y0), *self.point(x1, y1)), fill=fill)
+
+    def polygon(self, points, fill=255):
+        self.draw.polygon(points, fill=fill)
+
+    def circle(self, cx, cy, radius, fill=255):
+        x, y = self.point(cx, cy)
+        r = self.length(radius)
+        self.draw.ellipse((x - r, y - r, x + r, y + r), fill=fill)
+
+    def stroke(self, points, width, fill=255):
+        _thick_polyline(self.draw, points, self.length(width), fill)
 
 
 def _thick_polyline(draw, points, width, fill):
@@ -53,6 +98,8 @@ def _thick_polyline(draw, points, width, fill):
     radius = width / 2
     for (x1, y1), (x2, y2) in zip(points, points[1:]):
         length = math.hypot(x2 - x1, y2 - y1)
+        if length == 0:
+            continue
         nx, ny = -(y2 - y1) / length * radius, (x2 - x1) / length * radius
         draw.polygon(
             [(x1 + nx, y1 + ny), (x2 + nx, y2 + ny), (x2 - nx, y2 - ny), (x1 - nx, y1 - ny)],
@@ -62,8 +109,46 @@ def _thick_polyline(draw, points, width, fill):
         draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=fill)
 
 
+def _draw_curved_roof(pen, left, right, y_bottom, y_top, flick):
+    """Mái đầu đao: mép dưới thẳng, hai đầu hất cong lên, sườn mái lõm."""
+    tip_y = y_bottom - flick * 0.8
+    tip_left, tip_right = (left - flick, tip_y), (right + flick, tip_y)
+    inset = (right - left) * 0.2
+    ridge_left, ridge_right = (left + inset, y_top), (right - inset, y_top)
+    outline = pen.curve(tip_left, (left, y_bottom), (left + flick * 1.5, y_bottom))
+    outline += pen.curve((right - flick * 1.5, y_bottom), (right, y_bottom), tip_right)
+    outline += pen.curve(tip_right, ((tip_right[0] + ridge_right[0]) / 2, tip_y), ridge_right)
+    outline += pen.curve(ridge_left, ((tip_left[0] + ridge_left[0]) / 2, tip_y), tip_left)
+    pen.polygon(outline)
+
+
+def _draw_ripples(pen, left, right, y, amplitude, width, humps):
+    span = (right - left) / humps
+    points = []
+    for hump in range(humps):
+        start = left + hump * span
+        points += pen.curve((start, y), (start + span / 2, y - amplitude * 2), (start + span, y))
+    pen.stroke(points, width)
+
+
+def _draw_pagoda(pen):
+    """Chùa Một Cột: mái, gian thờ có song cửa, sàn, con-sơn, cột đá, mặt hồ."""
+    _draw_curved_roof(pen, left=0.375, right=0.625, y_bottom=0.43, y_top=0.36, flick=0.045)
+    pen.rect(0.405, 0.425, 0.595, 0.495)
+    for x in (0.445, 0.485, 0.515, 0.555):  # song cửa — khoét lại thành màu bong bóng
+        pen.rect(x - 0.006, 0.44, x + 0.006, 0.485, fill=0)
+    pen.rect(0.385, 0.495, 0.615, 0.515)
+    pen.polygon([pen.point(0.42, 0.515), pen.point(0.58, 0.515), pen.point(0.52, 0.55), pen.point(0.48, 0.55)])
+    pen.rect(0.48, 0.54, 0.52, 0.62)
+    _draw_ripples(pen, 0.37, 0.63, 0.635, amplitude=0.012, width=0.016, humps=4)
+
+
+def _draw_moon(pen):
+    pen.circle(0.5, 0.325, 0.022)
+
+
 def _draw_mark(image, bubble_fill, glyph_fill, dot_fill, scale=1.0, offset=(0, 0)):
-    """Bong bóng chat + chữ "Vi" bên trong.
+    """Bong bóng chat + Chùa Một Cột bên trong.
 
     glyph_fill/dot_fill = None nghĩa là đục trong suốt (bản đơn sắc cho splash/tray).
     """
@@ -75,17 +160,11 @@ def _draw_mark(image, bubble_fill, glyph_fill, dot_fill, scale=1.0, offset=(0, 0
     draw.polygon([_px(p, size, scale, offset) for p in BUBBLE_TAIL], fill=bubble_fill)
 
     glyph = Image.new("L", image.size, 0)
-    glyph_draw = ImageDraw.Draw(glyph)
-    dot = Image.new("L", image.size, 0)
-    dot_draw = ImageDraw.Draw(dot)
-    stroke = GLYPH_STROKE * scale * size
-    _thick_polyline(glyph_draw, [_px(p, size, scale, offset) for p in GLYPH_V], stroke, 255)
-    _thick_polyline(glyph_draw, [_px(p, size, scale, offset) for p in GLYPH_I_STEM], stroke, 255)
-    dx, dy = _px(GLYPH_I_DOT, size, scale, offset)
-    dot_radius = stroke * 0.6
-    dot_draw.ellipse((dx - dot_radius, dy - dot_radius, dx + dot_radius, dy + dot_radius), fill=255)
+    _draw_pagoda(_Pen(glyph, scale, offset))
+    moon = Image.new("L", image.size, 0)
+    _draw_moon(_Pen(moon, scale, offset))
 
-    for mask, fill in ((glyph, glyph_fill), (dot, dot_fill)):
+    for mask, fill in ((glyph, glyph_fill), (moon, dot_fill)):
         if fill is None:
             image.putalpha(Image.composite(Image.new("L", image.size, 0), image.getchannel("A"), mask))
         else:
@@ -149,7 +228,7 @@ def build_rounded_icon(inset_ratio, corner_ratio):
 
 
 def build_mono_mark(color, fill_ratio):
-    """Bong bóng một màu, chữ đục trong suốt — splash (trắng) và tray (đen)."""
+    """Bong bóng một màu, hình chùa đục trong suốt — splash (trắng) và tray (đen)."""
     image = Image.new("RGBA", (MASTER_SIZE, MASTER_SIZE), (0, 0, 0, 0))
     scale, offset = _mark_fitting(fill_ratio)
     _draw_mark(image, color, None, None, scale=scale, offset=offset)
@@ -157,7 +236,7 @@ def build_mono_mark(color, fill_ratio):
 
 
 def build_color_mark():
-    """Bong bóng xanh, chữ trắng, nền trong suốt — logo rời (assets/app_logo.png)."""
+    """Bong bóng xanh, chùa trắng, nền trong suốt — logo rời (assets/app_logo.png)."""
     image = Image.new("RGBA", (MASTER_SIZE, MASTER_SIZE), (0, 0, 0, 0))
     scale, offset = _mark_fitting(0.96)
     _draw_mark(image, BRAND_BLUE, WHITE, ACCENT_AMBER, scale=scale, offset=offset)
