@@ -58,7 +58,8 @@ class ChatHeader extends ConsumerWidget {
   /// chat_screen (DM lấy peer.avatar, room lấy room.avatar).
   final Avatar? avatar;
 
-  static const double height = 64;
+  /// Cao như đầu khung chat của Viber desktop (~70px).
+  static const double height = 70;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -347,7 +348,7 @@ extension _ChatHeaderAvatar on ChatHeader {
       displayName: displayName,
       seed: peerId,
       avatar: avatar,
-      size: 40,
+      size: 48,
       isOnline: isOnline,
     );
     if (isSelfStore) return image;
@@ -422,14 +423,15 @@ class _HeaderIcon extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Tooltip(
         message: tooltip,
+        // Nút tròn, biểu tượng xám nét mảnh; đang bật thì tô màu thương hiệu.
         child: Material(
           color: active
               ? AppColors.brandBlue.withValues(alpha: 0.12)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+          shape: const CircleBorder(),
           child: InkWell(
             mouseCursor: WidgetStateMouseCursor.clickable,
-            borderRadius: BorderRadius.circular(8),
+            customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
               width: _size,
@@ -439,7 +441,7 @@ class _HeaderIcon extends StatelessWidget {
                 size: _iconSize,
                 color:
                     color ??
-                    (active ? AppColors.brandBlue : AppColors.textPrimary),
+                    (active ? AppColors.brandBlue : AppColors.chromeIcon),
               ),
             ),
           ),

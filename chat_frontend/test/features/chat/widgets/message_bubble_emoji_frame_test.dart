@@ -40,7 +40,7 @@ void main() {
   }
 
   group('Khung bubble của tin chỉ có emoji', () {
-    testWidgets('Một emoji preset (👍) của mình → vẫn có nền bubble + viền', (
+    testWidgets('Một emoji preset (👍) của mình → vẫn có nền bubble đặc', (
       tester,
     ) async {
       await tester.pumpWidget(wrap(buildBubble(text: '👍')));
@@ -48,11 +48,10 @@ void main() {
       final decoration = frameDecorationOf(tester);
       expect(
         decoration.color,
-        AppColors.bubbleMe,
+        AppColors.bubbleMeSolid,
         reason:
             'icon phải nằm trong khung như tin chữ, không để nền trong suốt',
       );
-      expect(decoration.border, isNotNull);
     });
 
     testWidgets('Chuỗi nhiều emoji của người khác → nền bubble của peer', (

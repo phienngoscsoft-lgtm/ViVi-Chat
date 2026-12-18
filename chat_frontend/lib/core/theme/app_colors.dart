@@ -16,7 +16,7 @@ class AppColors {
   // Rail trái — nền trắng như cột trái của Viber; mục đang chọn tô xanh nhạt.
   static const Color railBg = paneBg;
   static const Color railIcon = brandBlue;
-  static const Color railIconMuted = Color(0xFF6B7A90);
+  static const Color railIconMuted = chromeIcon;
   static const Color railActiveBg = brandBlueSoft;
 
   // Pane content
@@ -39,9 +39,14 @@ class AppColors {
   static const Color unreadBadge = brandBlue;
   static const Color unreadBadgeMuted = Color(0xFFC5C5C5);
 
+  /// Biểu tượng nét mảnh xám trên các thanh công cụ (thanh trái, đầu khung
+  /// chat) — như Viber: biểu tượng phụ xám, chỉ trạng thái đang bật mới tô
+  /// màu thương hiệu.
+  static const Color chromeIcon = Color(0xFF6B7A90);
+
   /// Icon hàng nút của composer — đậm hơn [textSecondary] để không chìm vào
   /// nền trắng, nhạt hơn [textPrimary] để không tranh chỗ với nội dung tin.
-  static const Color composerIcon = Color(0xFF44536E);
+  static const Color composerIcon = chromeIcon;
 
   // Text
   static const Color textPrimary = Color(0xFF081C36);
@@ -61,6 +66,18 @@ class AppColors {
   static const Color danger = Color(0xFFD93025);
   static const Color onlineGreen = Color(0xFF22C55E);
   static const Color verifiedBlue = Color(0xFF1877F2);
+
+  /// Bong bóng tin chữ của mình: nền màu thương hiệu đặc, chữ trắng (kiểu
+  /// Viber). Tin tệp / bình chọn / thu hồi của mình vẫn dùng [bubbleMe] nhạt
+  /// vì nội dung bên trong các thẻ đó được vẽ cho nền sáng.
+  static const Color bubbleMeSolid = brandBlue;
+  static const Color onBubbleMeSolid = textInverse;
+
+  /// Chữ phụ (giờ, nhãn chuyển tiếp, đoạn trích) trên [bubbleMeSolid].
+  static const Color onBubbleMeSolidMuted = Color(0xC7FFFFFF);
+
+  /// Khối trích dẫn trong bong bóng đặc: đậm hơn nền bong bóng một bậc.
+  static const Color bubbleMeSolidQuoteBg = Color(0x29000000);
 
   // Bubble — theo dải xanh nhạt của Zalo (ZaUI blue-15/blue-20): bubble của
   // mình nền xanh rất nhạt + viền mảnh đậm hơn một nấc; bubble người khác nền

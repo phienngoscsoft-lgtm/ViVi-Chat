@@ -451,8 +451,8 @@ class _MessageBubbleState extends State<MessageBubble> {
   /// một câu trả lời cực ngắn ("ok") sẽ ép nó co lại chỉ còn dấu "…".
   static const double _minQuoteWidth = 160;
 
-  /// Bo góc bubble theo phong cách Zalo: tròn đều 4 góc, không tail.
-  static const double _bubbleRadius = 12;
+  /// Bo góc bubble như Viber (~15px): tròn đều 4 góc, không tail.
+  static const double _bubbleRadius = 15;
 
   /// Cụm ảnh (album) không nhận cảm xúc ở tầng cụm — mỗi ô lưới tự lo phần
   /// đó — nhưng vẫn cần hàng nút trả lời / chuyển tiếp, nên toolbar không
@@ -1145,6 +1145,23 @@ class _MessageBubbleState extends State<MessageBubble> {
         isContactCard ||
         isLocationCard;
 
+    // Kiểu Viber: tin chữ của mình nền màu thương hiệu đặc, chữ trắng. Chỉ áp
+    // cho tin chữ thuần — thẻ tệp, bình chọn, xem trước liên kết vẽ nội dung
+    // cho nền sáng nên vẫn giữ bong bóng nhạt.
+    final useSolidBubble =
+        widget.isMe &&
+        !noBubble &&
+        !widget.isRecalled &&
+        !hasAttachment &&
+        !hasLinkPreview &&
+        widget.contentType == 'text';
+    final bodyTextStyle = useSolidBubble
+        ? _bubbleTextStyle.copyWith(color: AppColors.onBubbleMeSolid)
+        : _bubbleTextStyle;
+    final mutedOnBubble = useSolidBubble
+        ? AppColors.onBubbleMeSolidMuted
+        : AppColors.textSecondary;
+
     // Nhắc hẹn là sự kiện chung của cuộc trò chuyện (ai cũng thấy cùng một
     // lịch hẹn) nên đặt giữa khung chat thay vì dán về phía người gửi — bỏ
     // luôn avatar để thẻ nằm đúng tâm.
@@ -1277,23 +1294,30 @@ class _MessageBubbleState extends State<MessageBubble> {
         decoration: BoxDecoration(
           color: noBubble
               ? Colors.transparent
+              : useSolidBubble
+              ? AppColors.bubbleMeSolid
               : (widget.isMe ? AppColors.bubbleMe : AppColors.bubblePeer),
-          // Zalo bo tròn đều 4 góc, không có đuôi (tail).
+          // Bo tròn đều 4 góc, không có đuôi (tail).
           borderRadius: BorderRadius.circular(noBubble ? 6 : _bubbleRadius),
           border: widget.isSelected
-              ? Border.all(color: AppColors.brandBlue, width: 2)
+              ? Border.all(
+                  color: useSolidBubble
+                      ? AppColors.brandBlueDark
+                      : AppColors.brandBlue,
+                  width: 2,
+                )
               : widget.isPinned
-              ? Border.all(color: AppColors.brandBlue.withValues(alpha: 0.4))
-              : noBubble
+              ? Border.all(
+                  color: useSolidBubble
+                      ? AppColors.brandBlueDark
+                      : AppColors.brandBlue.withValues(alpha: 0.4),
+                )
+              // Kiểu Viber: bong bóng trắng nổi trên nền chat xám ấm, không
+              // cần viền. Chỉ bong bóng nhạt của mình (thẻ tệp…) giữ viền vì
+              // nền xanh rất nhạt gần trùng nền chat.
+              : (noBubble || useSolidBubble || !widget.isMe)
               ? null
-              // Zalo dùng viền mảnh thay cho shadow để tách bubble khỏi nền.
-              : Border.all(
-                  color: widget.isMe
-                      ? AppColors.bubbleMeBorder
-                      : widget.isRoom
-                      ? AppColors.bubbleRoomPeerBorder
-                      : AppColors.bubblePeerBorder,
-                ),
+              : Border.all(color: AppColors.bubbleMeBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1362,7 +1386,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                               Icon(
                                 Icons.shortcut,
                                 size: 11,
-                                color: AppColors.textSecondary,
+                                color: mutedOnBubble,
                               ),
                               SizedBox(width: 2),
                               Text(
@@ -1370,7 +1394,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontStyle: FontStyle.italic,
-                                  color: AppColors.textSecondary,
+                                  color: mutedOnBubble,
                                 ),
                               ),
                             ],
@@ -1382,6 +1406,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                           StretchToContentWidth(
                             child: _ReplyQuotePanel(
                               ref: widget.replyTo!,
+                              onSolidBubble: useSolidBubble,
                               mentionNames: widget.mentionNames,
                               // Snippet server chụp sẵn đã dịch `<@userId>`,
                               // nhưng snippet vá tại chỗ (tin cũ, snippet rỗng)
@@ -1547,7 +1572,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                             child: FormattedMessageText(
                               text: _bubbleText,
                               format: widget.format,
-                              base: _bubbleTextStyle,
+                              base: bodyTextStyle,
                               mentionNames: widget.mentionNames,
                               roomMembers: widget.roomMembers,
                             ),
@@ -1616,10 +1641,12 @@ class _MessageBubbleState extends State<MessageBubble> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.isPinned) ...[
-                    const Icon(
+                    Icon(
                       Icons.push_pin,
                       size: 11,
-                      color: AppColors.brandBlue,
+                      color: useSolidBubble
+                          ? AppColors.onBubbleMeSolid
+                          : AppColors.brandBlue,
                     ),
                     const SizedBox(width: 2),
                   ],
@@ -1630,9 +1657,9 @@ class _MessageBubbleState extends State<MessageBubble> {
                   if (showTimestamp)
                     Text(
                       _formatHHmm(widget.timestamp),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: mutedOnBubble,
                         height: 1.0,
                       ),
                     ),
@@ -2124,9 +2151,14 @@ class _ReplyQuotePanel extends StatelessWidget {
     this.onTap,
     this.mentionNames = const [],
     this.roomMembers = const [],
+    this.onSolidBubble = false,
   });
 
   final ReplyToRef ref;
+
+  /// Nằm trong bong bóng đặc màu thương hiệu: khối nền đậm hơn một bậc, vạch
+  /// và chữ trắng (kiểu Viber).
+  final bool onSolidBubble;
   final void Function(String parentMessageId)? onTap;
   final List<String> mentionNames;
   final List<RoomMember> roomMembers;
@@ -2148,10 +2180,18 @@ class _ReplyQuotePanel extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 7, 10, 8),
-        decoration: const BoxDecoration(
-          color: Color(0x14000000),
+        decoration: BoxDecoration(
+          color: onSolidBubble
+              ? AppColors.bubbleMeSolidQuoteBg
+              : const Color(0x14000000),
+          borderRadius: BorderRadius.circular(6),
           border: Border(
-            left: BorderSide(color: AppColors.brandBlue, width: 3),
+            left: BorderSide(
+              color: onSolidBubble
+                  ? AppColors.onBubbleMeSolid
+                  : AppColors.brandBlue,
+              width: 3,
+            ),
           ),
         ),
         child: Column(
@@ -2163,10 +2203,12 @@ class _ReplyQuotePanel extends StatelessWidget {
                 senderName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.brandBlue,
+                  color: onSolidBubble
+                      ? AppColors.onBubbleMeSolid
+                      : AppColors.brandBlue,
                   height: 1.3,
                 ),
               ),
@@ -2179,7 +2221,9 @@ class _ReplyQuotePanel extends StatelessWidget {
                   base: TextStyle(
                     fontSize: 12.5,
                     fontStyle: isRecalled ? FontStyle.italic : FontStyle.normal,
-                    color: AppColors.textSecondary,
+                    color: onSolidBubble
+                        ? AppColors.onBubbleMeSolidMuted
+                        : AppColors.textSecondary,
                     height: 1.3,
                   ),
                   mentionNames: mentionNames,

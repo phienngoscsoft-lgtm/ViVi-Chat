@@ -16,15 +16,16 @@ class DateSeparator extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Center(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
-            color: const Color(0xFFCBD1D8),
-            borderRadius: BorderRadius.circular(12),
+            // Xám ấm hợp với nền chat #F3F2F0 (nhãn ngày của Viber).
+            color: const Color(0xFFBAB8BB),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               color: AppColors.textInverse,
               fontWeight: FontWeight.w500,
             ),

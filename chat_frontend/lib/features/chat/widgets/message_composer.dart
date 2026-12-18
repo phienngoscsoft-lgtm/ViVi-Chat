@@ -174,6 +174,13 @@ class MessageComposer extends ConsumerStatefulWidget {
 enum _PickerAnchor { emojiButton, composerTopLeft }
 
 class MessageComposerState extends ConsumerState<MessageComposer> {
+  /// Viền ô nhập dạng viên thuốc, không nét — nền [AppColors.paneAltBg]
+  /// tự tách ô khỏi nền trắng của composer.
+  static const OutlineInputBorder _inputPillBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.all(Radius.circular(20)),
+    borderSide: BorderSide.none,
+  );
+
   late final RichComposerController _ctrl;
   final FocusNode _focus = FocusNode();
   bool _hasText = false;
@@ -924,14 +931,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
             onTap: widget.enabled ? widget.onQuickLike : null,
             tooltip: l10n.quickLikeTooltip,
           )
-        : IconButton(
+        : _SolidSendButton(
             tooltip: l10n.send,
-            icon: Icon(
-              Icons.send,
-              color: (_hasText || _draftFiles.isNotEmpty) && widget.enabled
-                  ? AppColors.brandBlue
-                  : AppColors.textSecondary,
-            ),
             onPressed: (_hasText || _draftFiles.isNotEmpty) && widget.enabled
                 ? _submit
                 : null,
@@ -1764,8 +1765,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                       )
                     : Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
+                          horizontal: 8,
+                          vertical: 6,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -1829,13 +1830,18 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                                 ),
                                               )
                                             : l10n.inputMessageHint,
-                                        filled: false,
-                                        border: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
+                                        // Kiểu Viber: ô nhập là viên thuốc
+                                        // xám nhạt, không viền.
+                                        filled: true,
+                                        fillColor: AppColors.paneAltBg,
+                                        isDense: true,
+                                        border: _inputPillBorder,
+                                        enabledBorder: _inputPillBorder,
+                                        focusedBorder: _inputPillBorder,
+                                        disabledBorder: _inputPillBorder,
                                         contentPadding:
                                             const EdgeInsets.symmetric(
-                                              horizontal: 8,
+                                              horizontal: 14,
                                               vertical: 10,
                                             ),
                                         // Bộ đếm chỉ hiện khi sắp chạm trần; xem
@@ -1892,13 +1898,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                       : null,
                                 ),
                               ] else ...[
-                                IconButton(
+                                _SolidSendButton(
                                   tooltip: l10n.send,
-                                  icon: const Icon(
-                                    Icons.send,
-                                    color: AppColors.brandBlue,
-                                    size: 24,
-                                  ),
                                   onPressed: widget.enabled ? _submit : null,
                                 ),
                               ],
@@ -1997,6 +1998,51 @@ class _DisabledBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Nút gửi tròn đặc màu thương hiệu, mũi tên trắng (kiểu Viber). Khi chưa có
+/// gì để gửi thì nhạt màu và không bấm được.
+class _SolidSendButton extends StatelessWidget {
+  const _SolidSendButton({required this.tooltip, required this.onPressed});
+
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  static const double _diameter = 36;
+  static const double _iconSize = 18;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    return Padding(
+      padding: const EdgeInsets.only(left: 6, bottom: 2),
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: enabled ? AppColors.brandBlue : AppColors.paneAltBg,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            mouseCursor: enabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            onTap: onPressed,
+            child: SizedBox(
+              width: _diameter,
+              height: _diameter,
+              child: Icon(
+                Icons.send,
+                size: _iconSize,
+                color: enabled
+                    ? AppColors.textInverse
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

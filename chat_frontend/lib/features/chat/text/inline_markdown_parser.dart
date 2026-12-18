@@ -303,9 +303,10 @@ List<InlineSpan> _parseWithPattern(
         TextSpan(
           text: link,
           style: base.merge(
-            const TextStyle(
-              color: AppColors.brandBlue,
+            TextStyle(
+              color: _accentOn(base),
               decoration: TextDecoration.underline,
+              decorationColor: _accentOn(base),
             ),
           ),
         ),
@@ -319,10 +320,7 @@ List<InlineSpan> _parseWithPattern(
         TextSpan(
           text: '@$displayName',
           style: base.merge(
-            const TextStyle(
-              color: AppColors.brandBlue,
-              fontWeight: FontWeight.w600,
-            ),
+            TextStyle(color: _accentOn(base), fontWeight: FontWeight.w600),
           ),
         ),
       );
@@ -331,10 +329,7 @@ List<InlineSpan> _parseWithPattern(
         TextSpan(
           text: mention,
           style: base.merge(
-            const TextStyle(
-              color: AppColors.brandBlue,
-              fontWeight: FontWeight.w600,
-            ),
+            TextStyle(color: _accentOn(base), fontWeight: FontWeight.w600),
           ),
         ),
       );
@@ -348,3 +343,10 @@ List<InlineSpan> _parseWithPattern(
   }
   return spans;
 }
+
+/// Màu link / tên được nhắc. Trên bong bóng đặc màu thương hiệu chữ đã là
+/// trắng — tô link xanh sẽ chìm vào nền, nên giữ trắng và dựa vào gạch chân /
+/// chữ đậm để phân biệt.
+Color _accentOn(TextStyle base) => base.color == AppColors.onBubbleMeSolid
+    ? AppColors.onBubbleMeSolid
+    : AppColors.brandBlue;
