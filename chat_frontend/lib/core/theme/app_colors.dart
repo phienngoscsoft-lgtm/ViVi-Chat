@@ -2,18 +2,22 @@ import 'package:flutter/material.dart';
 
 /// Bảng màu của app. Cách phối theo Viber desktop (xem
 /// docs-app-chat/giao-dien-viber.md): mảng lớn trắng hoặc xám, màu thương hiệu
-/// chỉ dùng cho điểm nhấn (mục đang chọn, dấu chưa đọc, nút chính). Màu thương
-/// hiệu vẫn là xanh ViVi, không dùng tím của Viber.
+/// chỉ dùng cho điểm nhấn (mục đang chọn, dấu chưa đọc, nút chính, bong bóng
+/// của mình). Màu chính là tím kiểu Viber; logo ViVi vẫn giữ màu riêng.
+///
+/// Tên `brandBlue*` giữ lại từ thời màu chính là xanh #0077C3 để khỏi phải
+/// đổi hàng trăm chỗ dùng — đọc là "màu chính".
 /// Tách thành class để khi cần dark mode chỉ cần thêm một biến thể song song.
 class AppColors {
   AppColors._();
 
-  // Brand — xanh thương hiệu ViVi Chat (#0077C3)
-  static const Color brandBlue = Color(0xFF0077C3);
-  static const Color brandBlueDark = Color(0xFF0045AD);
-  static const Color brandBlueSoft = Color(0xFFE5F0FF);
+  // Màu chính — tím kiểu Viber (#7360F2). Muốn quay lại xanh ViVi thì đổi ba
+  // giá trị này về 0xFF0077C3 / 0xFF0045AD / 0xFFE5F0FF.
+  static const Color brandBlue = Color(0xFF7360F2);
+  static const Color brandBlueDark = Color(0xFF5A48D0);
+  static const Color brandBlueSoft = Color(0xFFF1EFFC);
 
-  // Rail trái — nền trắng như cột trái của Viber; mục đang chọn tô xanh nhạt.
+  // Rail trái — nền trắng như cột trái của Viber; mục đang chọn tô nhạt màu chính.
   static const Color railBg = paneBg;
   static const Color railIcon = brandBlue;
   static const Color railIconMuted = chromeIcon;
@@ -76,14 +80,15 @@ class AppColors {
   /// Chữ phụ (giờ, nhãn chuyển tiếp, đoạn trích) trên [bubbleMeSolid].
   static const Color onBubbleMeSolidMuted = Color(0xC7FFFFFF);
 
-  /// Khối trích dẫn trong bong bóng đặc: đậm hơn nền bong bóng một bậc.
-  static const Color bubbleMeSolidQuoteBg = Color(0x29000000);
+  /// Khối trích dẫn trong bong bóng đặc: đậm hơn nền bong bóng một bậc
+  /// (Viber dùng #6151CB trên nền tím).
+  static const Color bubbleMeSolidQuoteBg = Color(0x1F000000);
 
-  // Bubble — theo dải xanh nhạt của Zalo (ZaUI blue-15/blue-20): bubble của
+  // Bubble nhạt (tin tệp, bình chọn, thu hồi của mình) — trước theo dải xanh nhạt của Zalo (ZaUI blue-15/blue-20): bubble của
   // mình nền xanh rất nhạt + viền mảnh đậm hơn một nấc; bubble người khác nền
   // trắng + viền xám nhạt. Zalo dùng viền thay cho shadow.
-  static const Color bubbleMe = Color(0xFFE5F1FF);
-  static const Color bubbleMeBorder = Color(0xFFCFE5FF);
+  static const Color bubbleMe = Color(0xFFF1EFFC);
+  static const Color bubbleMeBorder = Color(0xFFDCD6FB);
   static const Color bubblePeer = paneBg;
   static const Color bubblePeerBorder = divider;
 

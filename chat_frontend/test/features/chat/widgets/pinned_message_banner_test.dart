@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_colors.dart';
 import 'package:chat_frontend/features/chat/widgets/pinned_message_banner.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -167,7 +168,7 @@ void main() {
   });
 
   group('Tin nhắn đã ghim', () {
-    testWidgets('Giữ nhãn "Tin nhắn" + biểu tượng bong bóng chat màu xanh', (
+    testWidgets('Giữ nhãn "Tin nhắn" + biểu tượng bong bóng chat màu chính', (
       tester,
     ) async {
       await pumpBanner(tester, items: [message]);
@@ -176,7 +177,7 @@ void main() {
       expect(find.byIcon(Icons.chat_bubble_outline), findsOneWidget);
       expect(
         leadingIconColor(tester, Icons.chat_bubble_outline),
-        const Color(0xFF0068FF),
+        AppColors.brandBlue,
       );
       // Tin nhắn vẫn giữ tiền tố tên người gửi.
       expect(find.text('Thành viên: Họp lúc 3h chiều'), findsOneWidget);

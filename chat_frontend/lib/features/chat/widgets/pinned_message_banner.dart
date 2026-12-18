@@ -8,7 +8,7 @@ import '../../../l10n/app_localizations.dart';
 /// riêng để nhận ra ngay khi lướt, theo cách Zalo phân biệt.
 enum PinnedItemKind {
   /// Tin nhắn đã ghim (feature 025) — chạm để nhảy tới tin gốc.
-  message(Icons.chat_bubble_outline, Color(0xFF0068FF)),
+  message(Icons.chat_bubble_outline, AppColors.brandBlue),
 
   /// Ghi chú đã ghim (feature 027) — chạm để mở hộp thoại xem ghi chú.
   note(Icons.description_outlined, Color(0xFFEA6A2A)),

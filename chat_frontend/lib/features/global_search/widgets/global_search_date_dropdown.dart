@@ -333,7 +333,7 @@ class _DateField extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(
-            color: active ? const Color(0xFF0068FF) : const Color(0xFFE4E6EB),
+            color: active ? AppColors.brandBlue : const Color(0xFFE4E6EB),
             width: active ? 1.5 : 1,
           ),
           borderRadius: BorderRadius.circular(6),
@@ -559,7 +559,7 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = isStart || isEnd;
     final bg = selected
-        ? const Color(0xFF0068FF)
+        ? AppColors.brandBlue
         : inRange
         ? const Color(0xFFE8F2FF)
         : Colors.transparent;

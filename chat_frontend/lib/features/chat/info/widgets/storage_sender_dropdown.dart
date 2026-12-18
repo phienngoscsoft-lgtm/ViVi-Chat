@@ -397,7 +397,7 @@ class _DropdownTile extends StatelessWidget {
               ),
             ),
             if (selected)
-              const Icon(Icons.check, size: 16, color: Color(0xFF0068FF)),
+              const Icon(Icons.check, size: 16, color: AppColors.brandBlue),
           ],
         ),
       ),
