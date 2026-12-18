@@ -137,6 +137,8 @@ class _HeroImage extends StatelessWidget {
 
   final UserSummary peer;
 
+  static const double _presetAvatarSize = 150;
+
   @override
   Widget build(BuildContext context) {
     final url = ViewableProfileImage.avatarUrlOf(peer.avatar);
@@ -155,6 +157,21 @@ class _HeroImage extends StatelessWidget {
         ),
       ),
     );
+    // Ảnh đại diện dạng hình có sẵn (không có URL ảnh chụp): vẽ to ở giữa
+    // trên nền nhạt thay vì mất hẳn ảnh người đó chọn.
+    if (url == null && peer.avatar != null) {
+      return ColoredBox(
+        color: AppColors.brandBlueSoft,
+        child: Center(
+          child: AvatarWithPresence(
+            displayName: peer.displayName,
+            seed: peer.id,
+            avatar: peer.avatar,
+            size: _presetAvatarSize,
+          ),
+        ),
+      );
+    }
     if (url == null) return fallback;
     return CachedNetworkImage(
       imageUrl: url,
