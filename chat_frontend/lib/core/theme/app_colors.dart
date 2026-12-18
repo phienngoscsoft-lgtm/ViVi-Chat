@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Bảng màu lấy cảm hứng từ Zalo PC để tạo cảm giác quen thuộc cho người dùng VN.
+/// Bảng màu của app. Cách phối theo Viber desktop (xem
+/// docs-app-chat/giao-dien-viber.md): mảng lớn trắng hoặc xám, màu thương hiệu
+/// chỉ dùng cho điểm nhấn (mục đang chọn, dấu chưa đọc, nút chính). Màu thương
+/// hiệu vẫn là xanh ViVi, không dùng tím của Viber.
 /// Tách thành class để khi cần dark mode chỉ cần thêm một biến thể song song.
 class AppColors {
   AppColors._();
@@ -10,18 +13,31 @@ class AppColors {
   static const Color brandBlueDark = Color(0xFF0045AD);
   static const Color brandBlueSoft = Color(0xFFE5F0FF);
 
-  // Rail trái — xanh thương hiệu (#0077C3)
-  static const Color railBg = Color(0xFF0077C3);
-  static const Color railIcon = Color(0xFFFFFFFF);
-  static const Color railIconMuted = Color(0xCCFFFFFF);
-  static const Color railActiveBg = Color(0x33FFFFFF);
+  // Rail trái — nền trắng như cột trái của Viber; mục đang chọn tô xanh nhạt.
+  static const Color railBg = paneBg;
+  static const Color railIcon = brandBlue;
+  static const Color railIconMuted = Color(0xFF6B7A90);
+  static const Color railActiveBg = brandBlueSoft;
 
   // Pane content
   static const Color paneBg = Color(0xFFFFFFFF);
-  static const Color paneAltBg = Color(0xFFF7F8FA);
+  static const Color paneAltBg = Color(0xFFF6F6F6);
   static const Color hover = Color(0xFFF1F2F4);
-  static const Color selected = Color(0xFFE5F0FF);
+  static const Color selected = Color(0xFFECF4FF);
   static const Color divider = Color(0xFFEBECF0);
+
+  /// Nền mặc định của khung chat — xám ấm, để bong bóng trắng nổi lên mà
+  /// không cần viền.
+  static const Color chatBg = Color(0xFFF3F2F0);
+
+  /// Chip lọc đang chọn ở đầu danh sách: nền xanh rất nhạt + viền màu
+  /// thương hiệu. Chip chưa chọn dùng [paneAltBg], không viền.
+  static const Color chipSelectedBg = brandBlueSoft;
+
+  /// Vòng số tin chưa đọc trong danh sách. Cuộc trò chuyện đã tắt thông báo
+  /// dùng [unreadBadgeMuted] để không giành sự chú ý.
+  static const Color unreadBadge = brandBlue;
+  static const Color unreadBadgeMuted = Color(0xFFC5C5C5);
 
   /// Icon hàng nút của composer — đậm hơn [textSecondary] để không chìm vào
   /// nền trắng, nhạt hơn [textPrimary] để không tranh chỗ với nội dung tin.

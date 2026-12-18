@@ -35,6 +35,6 @@ class FormattedTextPalette {
   static const List<Color> backgroundsUnderText = [
     Color(0xFFE5F1FF), // AppColors.bubbleMe
     Color(0xFFFFFFFF), // AppColors.bubblePeer / ô soạn
-    Color(0xFFF7F8FA), // AppColors.paneAltBg
+    Color(0xFFF6F6F6), // AppColors.paneAltBg
   ];
 }

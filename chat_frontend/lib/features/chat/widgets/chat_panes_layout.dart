@@ -29,7 +29,8 @@ class ChatPanesLayout extends StatelessWidget {
     this.onDismissSidePanel,
   });
 
-  static const double sidebarWidth = 340;
+  /// Cột danh sách rộng như cột trái của Viber desktop.
+  static const double sidebarWidth = 300;
   static const double sidePanelWidth = 330;
 
   final PaneLayout paneLayout;
@@ -57,13 +58,16 @@ class ChatPanesLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final remainingWidth = constraints.maxWidth - NavRail.width;
+        // Rail nền trắng nên luôn có vạch 1px ngăn với cột kế bên.
+        final remainingWidth =
+            constraints.maxWidth - NavRail.width - _dividerWidth;
         final sidebarOnly =
             _singlePane && showSidebarInSinglePane && sidebar != null;
         final showSidebar = sidebar != null && (!_singlePane || sidebarOnly);
         final layout = Row(
           children: [
             KeyedSubtree(key: const ValueKey('nav-rail'), child: navRail),
+            _divider('nav-rail-divider'),
             if (showSidebar)
               SizedBox(
                 key: const ValueKey('sidebar'),
@@ -131,6 +135,11 @@ class ChatPanesLayout extends StatelessWidget {
     );
   }
 
-  static Widget _divider(String key) =>
-      VerticalDivider(key: ValueKey(key), width: 1, color: AppColors.divider);
+  static const double _dividerWidth = 1;
+
+  static Widget _divider(String key) => VerticalDivider(
+    key: ValueKey(key),
+    width: _dividerWidth,
+    color: AppColors.divider,
+  );
 }

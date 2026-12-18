@@ -660,7 +660,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
         RepaintBoundary(
           key: _rowKey,
           child: Material(
-            color: widget.selected ? AppColors.selected : AppColors.paneBg,
+            color: AppColors.paneBg,
             child: GestureDetector(
               onLongPressStart: (details) {
                 if (isSwipeActionsSupportedPlatform) {
@@ -672,153 +672,33 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
                 });
                 _menuController.open(position: _tapPosition);
               },
-              child: InkWell(
-                mouseCursor: WidgetStateMouseCursor.clickable,
-                onTap: widget.onTap,
-                onSecondaryTapDown: (details) {
-                  setState(() {
-                    _tapPosition = details.localPosition;
-                  });
-                  _menuController.open(position: _tapPosition);
-                },
-                hoverColor: AppColors.hover,
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: widget.selected
-                        ? const Border(
-                            left: BorderSide(
-                              color: AppColors.brandBlue,
-                              width: 3,
-                            ),
-                          )
-                        : null,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Feature 030 — Kho cá nhân có biểu tượng riêng thay vì
-                      // avatar chữ cái: nó không phải một người, và người dùng
-                      // nhận ra nó bằng hình dạng nhanh hơn đọc chữ.
-                      if (widget.conversation.isSelf)
-                        const _MyDocumentsAvatar()
-                      else
-                        AvatarWithPresence(
-                          displayName: _title(context),
-                          seed: _avatarSeed,
-                          avatar: widget.conversation.avatar,
-                          isOnline: _isOnline,
-                          isVerified: widget.conversation.isVerified,
-                        ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    _title(context),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: _hasUnread
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                if (widget.pinned) ...[
-                                  const Icon(
-                                    Icons.push_pin,
-                                    size: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                Text(
-                                  _formatRelativeTime(
-                                    context,
-                                    widget.conversation.lastMessage.dateTime,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: _hasUnread
-                                        ? AppColors.brandBlue
-                                        : AppColors.textSecondary,
-                                    fontWeight: _hasUnread
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      if (assignedTag != null) ...[
-                                        TagIcon(
-                                          color: assignedTag.color,
-                                          size: const Size(14, 10),
-                                        ),
-                                        const SizedBox(width: 6),
-                                      ],
-                                      Expanded(
-                                        child: widget.isTyping
-                                            ? Text(
-                                                l10n.isTyping,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 13,
-                                                  color: AppColors.brandBlue,
-                                                  fontStyle: FontStyle.italic,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              )
-                                            : _LastMessagePreview(
-                                                text: _preview(context),
-                                                isUnread: _hasUnread,
-                                                showMentionPrefix:
-                                                    _hasUnread &&
-                                                    widget.hasUnreadMention,
-                                              ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                if (widget.conversation.isMutedNow()) ...[
-                                  const Icon(
-                                    Icons.notifications_off_outlined,
-                                    size: 14,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                _TrailingBadge(
-                                  unreadCount: widget.conversation.unreadCount,
-                                  muted: widget.conversation.isMutedNow(),
-                                  hasUnreadMention:
-                                      _hasUnread && widget.hasUnreadMention,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+              // Ô chọn thụt vào hai bên và bo góc như danh sách của Viber, nên
+              // vùng bấm (và vệt hover) nằm gọn trong ô chứ không tràn sát mép.
+              child: Padding(
+                padding: _rowInset,
+                child: InkWell(
+                  mouseCursor: WidgetStateMouseCursor.clickable,
+                  borderRadius: _rowRadius,
+                  onTap: widget.onTap,
+                  onSecondaryTapDown: (details) {
+                    setState(() {
+                      // Menu neo theo cả dòng, còn toạ độ này tính trong ô đã
+                      // thụt vào — cộng lại phần thụt để menu mở đúng chỗ bấm.
+                      _tapPosition = details.localPosition + _rowInset.topLeft;
+                    });
+                    _menuController.open(position: _tapPosition);
+                  },
+                  hoverColor: AppColors.hover,
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      color: widget.selected ? AppColors.selected : null,
+                      borderRadius: _rowRadius,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 10,
+                    ),
+                    child: _buildRowContent(context, l10n, assignedTag),
                   ),
                 ),
               ),
@@ -826,6 +706,169 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Lề quanh ô của một dòng: thụt vào hai bên để ô chọn không chạm mép cột.
+  static const EdgeInsets _rowInset = EdgeInsets.symmetric(
+    horizontal: 4,
+    vertical: 1,
+  );
+  static const BorderRadius _rowRadius = BorderRadius.all(Radius.circular(10));
+
+  /// Đủ chỗ cho tên + 2 dòng xem trước, để mọi dòng cao bằng nhau dù tin cuối
+  /// ngắn hay dài.
+  static const double _contentMinHeight = 52;
+
+  Widget _buildRowContent(
+    BuildContext context,
+    AppLocalizations l10n,
+    UserTag? assignedTag,
+  ) {
+    final isMuted = widget.conversation.isMutedNow();
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _contentMinHeight),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Feature 030 — Kho cá nhân có biểu tượng riêng thay vì avatar chữ
+          // cái: nó không phải một người, và người dùng nhận ra nó bằng hình
+          // dạng nhanh hơn đọc chữ.
+          if (widget.conversation.isSelf)
+            const _MyDocumentsAvatar()
+          else
+            AvatarWithPresence(
+              displayName: _title(context),
+              seed: _avatarSeed,
+              avatar: widget.conversation.avatar,
+              isOnline: _isOnline,
+              isVerified: widget.conversation.isVerified,
+            ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildTitleLine(context, isMuted),
+                const SizedBox(height: 2),
+                _buildPreviewLine(context, l10n, assignedTag),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          _buildTrailingColumn(context, isMuted),
+        ],
+      ),
+    );
+  }
+
+  /// Tên đậm; loa gạch ngay sau tên khi đã tắt thông báo (như Viber).
+  Widget _buildTitleLine(BuildContext context, bool isMuted) {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            _title(context),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: _hasUnread ? FontWeight.w700 : FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        if (isMuted) ...[
+          const SizedBox(width: 4),
+          const Icon(
+            Icons.notifications_off_outlined,
+            size: 13,
+            color: AppColors.textSecondary,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPreviewLine(
+    BuildContext context,
+    AppLocalizations l10n,
+    UserTag? assignedTag,
+  ) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (assignedTag != null) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: TagIcon(color: assignedTag.color, size: const Size(14, 10)),
+          ),
+          const SizedBox(width: 6),
+        ],
+        Expanded(
+          child: widget.isTyping
+              ? Text(
+                  l10n.isTyping,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.brandBlue,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w500,
+                  ),
+                )
+              : _LastMessagePreview(
+                  text: _preview(context),
+                  isUnread: _hasUnread,
+                  showMentionPrefix: _hasUnread && widget.hasUnreadMention,
+                ),
+        ),
+      ],
+    );
+  }
+
+  /// Cột phải: giờ ở trên (đổi màu thương hiệu khi có tin chưa đọc), vòng số
+  /// chưa đọc ở dưới.
+  Widget _buildTrailingColumn(BuildContext context, bool isMuted) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.pinned) ...[
+              const Icon(
+                Icons.push_pin,
+                size: 12,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              _formatRelativeTime(
+                context,
+                widget.conversation.lastMessage.dateTime,
+              ),
+              style: TextStyle(
+                fontSize: 11,
+                color: _hasUnread
+                    ? AppColors.brandBlue
+                    : AppColors.textSecondary,
+                fontWeight: _hasUnread ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        _TrailingBadge(
+          unreadCount: widget.conversation.unreadCount,
+          muted: isMuted,
+          hasUnreadMention: _hasUnread && widget.hasUnreadMention,
+        ),
+      ],
     );
   }
 
@@ -1011,7 +1054,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
   }
 }
 
-/// Dòng xem trước tin cuối dưới tên hội thoại: một hàng, dài thì cắt "…".
+/// Dòng xem trước tin cuối dưới tên hội thoại: tối đa hai hàng, dài thì cắt "…".
 ///
 /// Emoticon `:v` được vẽ thành biểu tượng như trong bong bóng chat, thay vì
 /// hiện nguyên chữ.
@@ -1053,7 +1096,7 @@ class _LastMessagePreview extends StatelessWidget {
           ),
         ],
       ),
-      maxLines: 1,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: style,
     );
@@ -1071,20 +1114,25 @@ class _TrailingBadge extends StatelessWidget {
   final bool muted;
   final bool hasUnreadMention;
 
+  static const double _badgeSize = 18;
+
   @override
   Widget build(BuildContext context) {
     if (unreadCount > 0) {
       final label = unreadCount > 99 ? '99+' : '$unreadCount';
+      // Tắt thông báo thì vòng số xám, trừ khi có tin nhắc tới mình.
       final badgeColor = (muted && !hasUnreadMention)
-          ? AppColors.textSecondary
-          : AppColors.unreadRed;
+          ? AppColors.unreadBadgeMuted
+          : AppColors.unreadBadge;
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        constraints: const BoxConstraints(minWidth: 20, minHeight: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        constraints: const BoxConstraints(
+          minWidth: _badgeSize,
+          minHeight: _badgeSize,
+        ),
         decoration: BoxDecoration(
           color: badgeColor,
-          borderRadius: BorderRadius.circular(10),
-          // Bỏ bo tròn hoàn toàn nếu muốn hình chữ nhật, ở đây dùng bo 10 để ra hình capsule hoặc tròn
+          borderRadius: BorderRadius.circular(_badgeSize / 2),
         ),
         alignment: Alignment.center,
         child: Text(
@@ -1097,7 +1145,8 @@ class _TrailingBadge extends StatelessWidget {
         ),
       );
     }
-    return const SizedBox(width: 14);
+    // Giữ chỗ bằng vòng số để giờ không nhảy lên xuống giữa các dòng.
+    return const SizedBox(height: _badgeSize);
   }
 }
 

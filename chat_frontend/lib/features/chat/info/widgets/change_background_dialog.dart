@@ -9,7 +9,7 @@ import '../../../../core/l10n/current_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatBackgroundStyle {
-  static const Color _defaultColor = Color(0xFFEBECF0);
+  static const Color _defaultColor = AppColors.chatBg;
 
   final String key;
   final String name;

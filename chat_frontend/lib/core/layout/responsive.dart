@@ -11,7 +11,7 @@ class Breakpoints {
   static const double touchWide = 900;
   static const double touchSidePanel = 1024;
 
-  /// NavRail 64 + danh sách 340 + khung chat tối thiểu ~396. Hẹp hơn thì chỉ
+  /// NavRail 64 + danh sách 300 + khung chat tối thiểu ~436. Hẹp hơn thì chỉ
   /// hiện một trong hai: danh sách hoặc nội dung cuộc trò chuyện.
   static const double desktopSinglePaneBelow = 800;
 

@@ -20,7 +20,7 @@ import '../state/sidebar_tab_state.dart';
 import 'avatar_with_presence.dart';
 import '../../profile/two_factor/two_factor_settings_dialog.dart';
 
-/// Rail điều hướng bên trái — tương đương cột module của Zalo PC.
+/// Rail điều hướng bên trái — cột module, nền trắng như cột trái của Viber.
 /// Hiện chỉ "Tin nhắn" hoạt động; các icon còn lại là placeholder mock
 /// để giữ đúng cảm giác layout, sẽ kích hoạt khi có feature tương ứng.
 class NavRail extends ConsumerWidget {
@@ -208,7 +208,7 @@ class _UserAvatarButton extends ConsumerWidget {
               width: 36,
               height: 36,
               decoration: const BoxDecoration(
-                color: Colors.white24,
+                color: AppColors.paneAltBg,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -230,14 +230,14 @@ class _UserAvatarButton extends ConsumerWidget {
       width: 36,
       height: 36,
       decoration: const BoxDecoration(
-        color: Colors.white24,
+        color: AppColors.paneAltBg,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
       child: Text(
         initial,
         style: const TextStyle(
-          color: Colors.white,
+          color: AppColors.textSecondary,
           fontWeight: FontWeight.w600,
           fontSize: 14,
         ),
@@ -431,7 +431,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 32, height: 1, color: Colors.white24);
+    return Container(width: 32, height: 1, color: AppColors.divider);
   }
 }
 
@@ -450,6 +450,8 @@ class _RailIcon extends StatelessWidget {
   final bool active;
   final int badgeCount;
 
+  static const double _activeTileSize = 44;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(
@@ -457,31 +459,39 @@ class _RailIcon extends StatelessWidget {
       child: InkWell(
         mouseCursor: WidgetStateMouseCursor.clickable,
         onTap: onTap,
-        child: Container(
+        child: SizedBox(
           width: NavRail.width,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: active ? AppColors.railActiveBg : Colors.transparent,
-            border: active
-                ? const Border(left: BorderSide(color: Colors.white, width: 3))
-                : null,
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(
-                icon,
-                color: active ? AppColors.railIcon : AppColors.railIconMuted,
-                size: 24,
+          height: 52,
+          child: Center(
+            // Mục đang chọn là một ô bo tròn nền nhạt quanh biểu tượng, như nút
+            // thư mục đang chọn của Viber — không dùng vạch dọc ở mép.
+            child: Container(
+              width: _activeTileSize,
+              height: _activeTileSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active ? AppColors.railActiveBg : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
               ),
-              if (badgeCount > 0)
-                Positioned(
-                  right: -6,
-                  top: -4,
-                  child: _UnreadBadge(count: badgeCount),
-                ),
-            ],
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    icon,
+                    color: active
+                        ? AppColors.railIcon
+                        : AppColors.railIconMuted,
+                    size: 24,
+                  ),
+                  if (badgeCount > 0)
+                    Positioned(
+                      right: -6,
+                      top: -4,
+                      child: _UnreadBadge(count: badgeCount),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -501,7 +511,7 @@ class _UnreadBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
       decoration: BoxDecoration(
-        color: AppColors.unreadRed,
+        color: AppColors.unreadBadge,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: AppColors.railBg, width: 1.5),
       ),

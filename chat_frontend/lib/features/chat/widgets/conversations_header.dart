@@ -358,29 +358,30 @@ class ConversationsHeader extends ConsumerWidget {
             ],
           ),
         ),
+        // Hàng chip lọc kiểu Viber: Ưu tiên / Khác / Phân loại vẫn giữ cách
+        // lọc cũ, chỉ đổi hình thành viên thuốc.
         Container(
           color: AppColors.paneBg,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.fromLTRB(12, 2, 8, 10),
           child: Row(
             children: [
-              _TabButton(
+              _FilterChip(
                 label: l10n.tabPriority,
-                active: activeTab == ConversationTab.uuTien,
+                selected: activeTab == ConversationTab.uuTien,
                 onTap: () => ref
                     .read(conversationUiProvider.notifier)
                     .setTab(ConversationTab.uuTien),
               ),
-              const SizedBox(width: 20),
-              _TabButton(
+              const SizedBox(width: _chipGap),
+              _FilterChip(
                 label: l10n.tabOther,
-                active: activeTab == ConversationTab.khac,
-                unreadCount: ref.watch(otherUnreadCountProvider),
-                showAsDot: true,
+                selected: activeTab == ConversationTab.khac,
+                showUnreadDot: ref.watch(otherUnreadCountProvider) > 0,
                 onTap: () => ref
                     .read(conversationUiProvider.notifier)
                     .setTab(ConversationTab.khac),
               ),
-              const Spacer(),
+              const SizedBox(width: _chipGap),
               MenuAnchor(
                 style: MenuStyle(
                   minimumSize: WidgetStateProperty.all(const Size(240, 0)),
@@ -420,8 +421,10 @@ class ConversationsHeader extends ConsumerWidget {
                     filterText = l10n.filtering;
                   }
 
-                  return InkWell(
-                    mouseCursor: WidgetStateMouseCursor.clickable,
+                  return _FilterChip(
+                    label: filterText,
+                    selected: isFilterActive,
+                    trailingIcon: Icons.keyboard_arrow_down,
                     onTap: () {
                       if (controller.isOpen) {
                         controller.close();
@@ -429,36 +432,6 @@ class ConversationsHeader extends ConsumerWidget {
                         controller.open();
                       }
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            filterText,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: isFilterActive
-                                  ? FontWeight.bold
-                                  : FontWeight.w500,
-                              color: isFilterActive
-                                  ? AppColors.brandBlue
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 18,
-                            color: isFilterActive
-                                ? AppColors.brandBlue
-                                : AppColors.textSecondary,
-                          ),
-                        ],
-                      ),
-                    ),
                   );
                 },
                 menuChildren: [
@@ -580,6 +553,7 @@ class ConversationsHeader extends ConsumerWidget {
                   ),
                 ],
               ),
+              const Spacer(),
               MenuAnchor(
                 style: MenuStyle(
                   minimumSize: WidgetStateProperty.all(const Size(180, 0)),
@@ -671,10 +645,13 @@ class ConversationsHeader extends ConsumerWidget {
             ],
           ),
         ),
-        const Divider(height: 1),
+        // Không kẻ vạch dưới đầu danh sách: như Viber, các vùng tách nhau bằng
+        // khoảng trắng chứ không bằng đường kẻ.
       ],
     );
   }
+
+  static const double _chipGap = 8;
 
   Future<void> _confirmMarkAllAsRead(
     BuildContext context,
@@ -739,6 +716,95 @@ class ConversationsHeader extends ConsumerWidget {
 void _showComingSoon(BuildContext context, String label) {
   final l10n = AppLocalizations.of(context)!;
   AppToast.show(context, l10n.featureComingSoon(label));
+}
+
+/// Chip lọc hình viên thuốc ở đầu danh sách (bản máy tính). Đang chọn: nền
+/// xanh rất nhạt + viền màu thương hiệu; chưa chọn: nền xám nhạt, không viền.
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.showUnreadDot = false,
+    this.trailingIcon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// Chấm nhỏ ở góc trên phải khi nhóm này có tin chưa đọc.
+  final bool showUnreadDot;
+
+  final IconData? trailingIcon;
+
+  static const double _height = 28;
+  static const double _unreadDotSize = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? AppColors.brandBlue : AppColors.textPrimary;
+    final chip = Material(
+      color: selected ? AppColors.chipSelectedBg : AppColors.paneAltBg,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected ? AppColors.brandBlue : Colors.transparent,
+        ),
+      ),
+      child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Container(
+          height: _height,
+          padding: EdgeInsets.only(
+            left: 12,
+            right: trailingIcon == null ? 12 : 6,
+          ),
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: foreground,
+                  ),
+                ),
+              ),
+              if (trailingIcon != null)
+                Icon(trailingIcon, size: 18, color: foreground),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!showUnreadDot) return chip;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        chip,
+        Positioned(
+          top: -1,
+          right: -1,
+          child: Container(
+            width: _unreadDotSize,
+            height: _unreadDotSize,
+            decoration: BoxDecoration(
+              color: AppColors.unreadBadge,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.paneBg, width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _TabButton extends StatelessWidget {
