@@ -107,35 +107,30 @@ void main() {
   });
 
   group('Trần chiều rộng bubble trên máy tính', () {
-    testWidgets(
-      'Khung chat 1100 → bubble chiếm ~3/4 khung, rộng hơn hẳn nửa khung',
-      (tester) async {
-        // given — khung chat cỡ màn PC thường
-        useScreen(tester, width: 1100, platform: TargetPlatform.macOS);
+    testWidgets('Khung chat 1100 → tin dài bó trong trần 360 như Viber', (
+      tester,
+    ) async {
+      // given — khung chat cỡ màn PC thường
+      useScreen(tester, width: 1100, platform: TargetPlatform.macOS);
 
-        // when
-        await tester.pumpWidget(wrap(buildBubble(isMe: true)));
+      // when
+      await tester.pumpWidget(wrap(buildBubble(isMe: true)));
 
-        // then
-        final width = bubbleRect(tester).width;
-        debugDefaultTargetPlatformOverride = null;
-        expect(
-          width,
-          greaterThan(1100 / 2 + 100),
-          reason: 'tin dài không được bó trong nửa khung chat',
-        );
-        expect(width, lessThanOrEqualTo(1100 * 0.8));
-      },
-    );
+      // then
+      final width = bubbleRect(tester).width;
+      debugDefaultTargetPlatformOverride = null;
+      expect(width, lessThanOrEqualTo(360));
+      expect(width, greaterThan(300), reason: 'tin dài vẫn kéo tới gần trần');
+    });
 
-    testWidgets('Khung chat rất rộng → không vượt trần 760', (tester) async {
+    testWidgets('Khung chat rất rộng → không vượt trần 360', (tester) async {
       useScreen(tester, width: 2400, platform: TargetPlatform.macOS);
 
       await tester.pumpWidget(wrap(buildBubble(isMe: true)));
 
       final width = bubbleRect(tester).width;
       debugDefaultTargetPlatformOverride = null;
-      expect(width, lessThanOrEqualTo(760));
+      expect(width, lessThanOrEqualTo(360));
     });
 
     testWidgets('Trần tính theo bề ngang khung chat, không theo cả cửa sổ', (

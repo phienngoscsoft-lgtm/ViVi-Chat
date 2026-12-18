@@ -447,6 +447,10 @@ class _MessageBubbleState extends State<MessageBubble> {
   /// thường, tin dài bị bẻ thành cột hẹp; Zalo PC để bubble chiếm ~3/4 khung.
   static const double _desktopBubbleWidthRatio = 0.75;
 
+  /// Trần bề rộng bubble trên máy tính, như Viber desktop (~360px): tin dài
+  /// xuống dòng thành cột gọn thay vì kéo ngang khung chat.
+  static const double _desktopMaxBubbleWidth = 360;
+
   /// Sàn bề rộng cho khung trích dẫn. Trích dẫn bám theo bề rộng nội dung nên
   /// một câu trả lời cực ngắn ("ok") sẽ ép nó co lại chỉ còn dấu "…".
   static const double _minQuoteWidth = 160;
@@ -500,10 +504,10 @@ class _MessageBubbleState extends State<MessageBubble> {
     // Chưa có kích thước thật (size zero trong một số widget test) → giữ trần
     // cố định thay vì bóp bubble xuống gần 0.
     if (rowWidth <= _minBubbleWidth) return _maxBubbleWidth;
-    final ratio = usesMobileUi(context)
-        ? _mobileBubbleWidthRatio
-        : _desktopBubbleWidthRatio;
-    return math.min(rowWidth * ratio, _maxBubbleWidth);
+    final isMobile = usesMobileUi(context);
+    final ratio = isMobile ? _mobileBubbleWidthRatio : _desktopBubbleWidthRatio;
+    final cap = isMobile ? _maxBubbleWidth : _desktopMaxBubbleWidth;
+    return math.min(rowWidth * ratio, cap);
   }
 
   Rect _likeAnchorRect(Rect bubbleRect) {
@@ -1290,7 +1294,8 @@ class _MessageBubbleState extends State<MessageBubble> {
         // giờ, nới nữa thì thẻ giãn ra ngay khi có người thả cảm xúc.
         padding: noBubble
             ? const EdgeInsets.fromLTRB(4, 2, 4, 4)
-            : const EdgeInsets.fromLTRB(14, 16, 14, 16),
+            // Đệm gọn như Viber (~10px).
+            : const EdgeInsets.fromLTRB(12, 9, 12, 9),
         decoration: BoxDecoration(
           color: noBubble
               ? Colors.transparent
@@ -1319,8 +1324,12 @@ class _MessageBubbleState extends State<MessageBubble> {
               ? null
               : Border.all(color: AppColors.bubbleMeBorder),
         ),
+        // Căn phải để dòng giờ nằm góc dưới phải bong bóng (kiểu Viber);
+        // nội dung thường rộng hơn dòng giờ nên vẫn chiếm trọn bề ngang.
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: noBubble
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
             // Nội dung chính tách riêng khỏi dòng giờ: cụm reaction và nút thả
@@ -1636,9 +1645,11 @@ class _MessageBubbleState extends State<MessageBubble> {
               ],
             ),
             if (showMetaRow) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
+              // Giờ nằm góc dưới phải bong bóng như Viber.
               Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   if (widget.isPinned) ...[
                     Icon(

@@ -10,7 +10,6 @@ import 'package:chat_frontend/features/chat/widgets/draft_attachments_preview.da
 import 'package:chat_frontend/features/chat/widgets/gif_inline_bar.dart';
 import 'package:chat_frontend/features/chat/widgets/mention_suggestions.dart';
 import 'package:chat_frontend/features/chat/widgets/message_composer.dart';
-import 'package:chat_frontend/features/chat/widgets/quick_like_button.dart';
 import 'package:chat_frontend/features/chat/widgets/unified_composer_picker.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 import 'package:chat_frontend/services/clipboard_service.dart';
@@ -63,64 +62,32 @@ void main() {
     );
   }
 
-  group('Trailing action: Like ↔ Send', () {
-    testWidgets('Ô rỗng + onQuickLike != null → hiện QuickLikeButton (👍)', (
-      tester,
-    ) async {
+  group('Nút tròn bên phải: Micro ↔ Gửi (kiểu Viber)', () {
+    testWidgets('Ô rỗng → nút micro, không có nút gửi', (tester) async {
       await pumpComposer(tester, onQuickLike: () {});
-      expect(find.byType(QuickLikeButton), findsOneWidget);
+      expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
       expect(find.byIcon(Icons.send), findsNothing);
     });
 
-    testWidgets('Gõ text → ẩn QuickLikeButton, hiện Send', (tester) async {
-      await pumpComposer(tester, onQuickLike: () {});
+    testWidgets('Gõ text → micro đổi thành nút gửi', (tester) async {
+      await pumpComposer(tester);
       await tester.enterText(find.byType(TextField), 'xin chào');
       await tester.pump();
-      expect(find.byType(QuickLikeButton), findsNothing);
+      expect(find.byIcon(Icons.mic_none_rounded), findsNothing);
       expect(find.byIcon(Icons.send), findsOneWidget);
     });
 
-    testWidgets('Xoá text rỗng lại → QuickLikeButton trở về', (tester) async {
-      await pumpComposer(tester, onQuickLike: () {});
+    testWidgets('Xoá text rỗng lại → micro trở về', (tester) async {
+      await pumpComposer(tester);
       await tester.enterText(find.byType(TextField), 'xin chào');
       await tester.pump();
-      expect(find.byType(QuickLikeButton), findsNothing);
-
       await tester.enterText(find.byType(TextField), '');
       await tester.pump();
-      expect(find.byType(QuickLikeButton), findsOneWidget);
-    });
-
-    testWidgets('onQuickLike=null (peer chưa có tin) → luôn Send, không 👍', (
-      tester,
-    ) async {
-      await pumpComposer(tester, onQuickLike: null);
-      expect(find.byType(QuickLikeButton), findsNothing);
-      expect(find.byIcon(Icons.send), findsOneWidget);
+      expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
     });
   });
 
-  group('Quick-like wiring', () {
-    testWidgets('Tap QuickLikeButton → composer gọi onQuickLike', (
-      tester,
-    ) async {
-      var liked = 0;
-      await pumpComposer(tester, onQuickLike: () => liked++);
-      await tester.tap(find.byType(QuickLikeButton));
-      await tester.pump();
-      expect(liked, 1);
-    });
-
-    testWidgets('Composer disabled → tap QuickLikeButton bị bỏ qua', (
-      tester,
-    ) async {
-      var liked = 0;
-      await pumpComposer(tester, enabled: false, onQuickLike: () => liked++);
-      await tester.tap(find.byType(QuickLikeButton));
-      await tester.pump();
-      expect(liked, 0);
-    });
-
+  group('Bảng chọn emoji', () {
     testWidgets('Tap emoji button -> show picker and log coordinates', (
       tester,
     ) async {

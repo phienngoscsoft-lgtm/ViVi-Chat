@@ -33,15 +33,18 @@ class ComposerActionRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Nằm cùng dòng với ô nhập nên chỉ chiếm đúng bề ngang các nút.
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         for (final a in actions)
           IconButton(
             key: a.key,
             tooltip: a.tooltip,
+            visualDensity: VisualDensity.compact,
             icon: Icon(
               a.icon,
-              size: 23,
+              size: 22,
               color: a.active ? AppColors.brandBlue : AppColors.composerIcon,
             ),
             style: a.active

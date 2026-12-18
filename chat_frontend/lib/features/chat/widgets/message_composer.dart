@@ -33,7 +33,6 @@ import 'mention_suggestions.dart';
 import 'rich_composer_controller.dart';
 import '../text/rich_composer/composer_format_state.dart';
 import '../../../data/models/message_text_format.dart';
-import 'quick_like_button.dart';
 import 'recording_indicator.dart';
 import 'swipe_down_dismiss_panel.dart';
 import 'unified_composer_picker.dart';
@@ -174,13 +173,6 @@ class MessageComposer extends ConsumerStatefulWidget {
 enum _PickerAnchor { emojiButton, composerTopLeft }
 
 class MessageComposerState extends ConsumerState<MessageComposer> {
-  /// Viền ô nhập dạng viên thuốc, không nét — nền [AppColors.paneAltBg]
-  /// tự tách ô khỏi nền trắng của composer.
-  static const OutlineInputBorder _inputPillBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(20)),
-    borderSide: BorderSide.none,
-  );
-
   late final RichComposerController _ctrl;
   final FocusNode _focus = FocusNode();
   bool _hasText = false;
@@ -924,14 +916,17 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
   /// chat thay vì chiếm chỗ trong composer.
   Widget _buildTrailingAction() {
     final l10n = AppLocalizations.of(context)!;
-    final showLike =
-        !_hasText && _draftFiles.isEmpty && widget.onQuickLike != null;
-    final sendOrLike = showLike
-        ? QuickLikeButton(
-            onTap: widget.enabled ? widget.onQuickLike : null,
-            tooltip: l10n.quickLikeTooltip,
+    // Kiểu Viber: ô trống thì nút tròn bên phải là micro (ghi âm), có chữ
+    // thì thành nút gửi.
+    final showMic = !_hasText && _draftFiles.isEmpty;
+    final sendOrLike = showMic
+        ? _SolidRoundButton(
+            icon: Icons.mic_none_rounded,
+            tooltip: l10n.voiceMessage,
+            onPressed: widget.enabled ? startVoiceRecording : null,
           )
-        : _SolidSendButton(
+        : _SolidRoundButton(
+            icon: Icons.send,
             tooltip: l10n.send,
             onPressed: (_hasText || _draftFiles.isNotEmpty) && widget.enabled
                 ? _submit
@@ -972,6 +967,61 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
             ),
           ),
         sendOrLike,
+      ],
+    );
+  }
+
+  /// Hàng biểu tượng nét mảnh nằm cùng dòng, bên trái ô nhập (kiểu Viber
+  /// desktop). Danh thiếp nằm trong menu "···"; ghi âm là nút tròn bên phải.
+  Widget _buildDesktopInlineActions(AppLocalizations l10n) {
+    return ComposerActionRail(
+      actions: [
+        ComposerAction(
+          key: _stickerBtnKey,
+          // Mặt cười giống Zalo nhưng có dấu "+" để không trùng
+          // hệt nút emoji ở cuối ô nhập (hai nút mở hai tab khác
+          // nhau của cùng bảng chọn).
+          icon: Icons.add_reaction_outlined,
+          tooltip: widget.onPickSticker == null
+              ? l10n.stickerComingSoon
+              : l10n.sticker,
+          active: _showPicker && _activePickerTab == PickerTab.sticker,
+          onTap: widget.onPickSticker == null
+              ? () => _showComingSoon(l10n.sticker)
+              : () => _toggleUnifiedPicker(
+                  PickerTab.sticker,
+                  anchor: _PickerAnchor.composerTopLeft,
+                ),
+        ),
+        ComposerAction(
+          icon: Icons.image_outlined,
+          tooltip: widget.onPickImages == null
+              ? l10n.imagesComingSoon
+              : _galleryLabel(l10n),
+          onTap:
+              widget.onPickImages ?? () => _showComingSoon(_galleryLabel(l10n)),
+        ),
+        ComposerAction(
+          icon: Icons.attach_file,
+          tooltip: widget.onPickFile == null
+              ? l10n.attachFileComingSoon
+              : l10n.attachFile,
+          onTap: widget.onPickFile ?? () => _showComingSoon(l10n.attachFile),
+        ),
+        ComposerAction(
+          icon: Icons.text_format,
+          tooltip: l10n.formatText,
+          active: _showFormatPanel,
+          onTap: _toggleFormatPanel,
+        ),
+        ComposerAction(
+          key: _moreBtnKey,
+          icon: Icons.more_horiz,
+          tooltip: widget.onMore == null
+              ? l10n.moreOptionsComingSoon
+              : l10n.moreOptions,
+          onTap: widget.onMore ?? () => _showComingSoon(l10n.moreOptions),
+        ),
       ],
     );
   }
@@ -1622,80 +1672,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                       });
                     },
                   ),
-                if (!isMobileLayout) ...[
-                  ComposerActionRail(
-                    actions: [
-                      ComposerAction(
-                        key: _stickerBtnKey,
-                        // Mặt cười giống Zalo nhưng có dấu "+" để không trùng
-                        // hệt nút emoji ở cuối ô nhập (hai nút mở hai tab khác
-                        // nhau của cùng bảng chọn).
-                        icon: Icons.add_reaction_outlined,
-                        tooltip: widget.onPickSticker == null
-                            ? l10n.stickerComingSoon
-                            : l10n.sticker,
-                        active:
-                            _showPicker &&
-                            _activePickerTab == PickerTab.sticker,
-                        onTap: widget.onPickSticker == null
-                            ? () => _showComingSoon(l10n.sticker)
-                            : () => _toggleUnifiedPicker(
-                                PickerTab.sticker,
-                                anchor: _PickerAnchor.composerTopLeft,
-                              ),
-                      ),
-                      ComposerAction(
-                        icon: Icons.image_outlined,
-                        tooltip: widget.onPickImages == null
-                            ? l10n.imagesComingSoon
-                            : _galleryLabel(l10n),
-                        onTap:
-                            widget.onPickImages ??
-                            () => _showComingSoon(_galleryLabel(l10n)),
-                      ),
-                      ComposerAction(
-                        icon: Icons.attach_file,
-                        tooltip: widget.onPickFile == null
-                            ? l10n.attachFileComingSoon
-                            : l10n.attachFile,
-                        onTap:
-                            widget.onPickFile ??
-                            () => _showComingSoon(l10n.attachFile),
-                      ),
-                      // Zalo để danh thiếp ngay trong hàng nút chứ không giấu
-                      // sau "..." — vẫn giữ cả hai lối vào, menu "..." không đổi.
-                      ComposerAction(
-                        icon: Icons.contact_page_outlined,
-                        tooltip: l10n.shareContact,
-                        onTap:
-                            widget.onPickContact ??
-                            () => _showComingSoon(l10n.shareContact),
-                      ),
-                      ComposerAction(
-                        icon: Icons.text_format,
-                        tooltip: l10n.formatText,
-                        active: _showFormatPanel,
-                        onTap: _toggleFormatPanel,
-                      ),
-                      ComposerAction(
-                        icon: Icons.mic_none_outlined,
-                        tooltip: l10n.voiceMessage,
-                        onTap: startVoiceRecording,
-                      ),
-                      ComposerAction(
-                        key: _moreBtnKey,
-                        icon: Icons.more_horiz,
-                        tooltip: widget.onMore == null
-                            ? l10n.moreOptionsComingSoon
-                            : l10n.moreOptions,
-                        onTap:
-                            widget.onMore ??
-                            () => _showComingSoon(l10n.moreOptions),
-                      ),
-                    ],
-                  ),
-                  if (_showFormatPanel) _buildFormatToolbar(isMobileLayout),
-                ],
+                if (!isMobileLayout && _showFormatPanel)
+                  _buildFormatToolbar(isMobileLayout),
                 // Mobile không có hàng nút trên đầu composer nên thanh định
                 // dạng bám ngay trên ô soạn, mở từ ô "Aa" của lưới tiện ích.
                 if (isMobileLayout && _showFormatPanel)
@@ -1771,6 +1749,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
+                            if (!isMobileLayout)
+                              _buildDesktopInlineActions(l10n),
                             if (isMobileLayout)
                               IconButton(
                                 key: _emojiBtnKey,
@@ -1830,15 +1810,14 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                                 ),
                                               )
                                             : l10n.inputMessageHint,
-                                        // Kiểu Viber: ô nhập là viên thuốc
-                                        // xám nhạt, không viền.
-                                        filled: true,
-                                        fillColor: AppColors.paneAltBg,
+                                        // Kiểu Viber: ô nhập nằm thẳng trên
+                                        // nền trắng của composer, không khung.
+                                        filled: false,
                                         isDense: true,
-                                        border: _inputPillBorder,
-                                        enabledBorder: _inputPillBorder,
-                                        focusedBorder: _inputPillBorder,
-                                        disabledBorder: _inputPillBorder,
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        disabledBorder: InputBorder.none,
                                         contentPadding:
                                             const EdgeInsets.symmetric(
                                               horizontal: 14,
@@ -1898,7 +1877,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                       : null,
                                 ),
                               ] else ...[
-                                _SolidSendButton(
+                                _SolidRoundButton(
+                                  icon: Icons.send,
                                   tooltip: l10n.send,
                                   onPressed: widget.enabled ? _submit : null,
                                 ),
@@ -2003,16 +1983,21 @@ class _DisabledBanner extends StatelessWidget {
   }
 }
 
-/// Nút gửi tròn đặc màu thương hiệu, mũi tên trắng (kiểu Viber). Khi chưa có
-/// gì để gửi thì nhạt màu và không bấm được.
-class _SolidSendButton extends StatelessWidget {
-  const _SolidSendButton({required this.tooltip, required this.onPressed});
+/// Nút tròn đặc màu chính, biểu tượng trắng (nút gửi / micro kiểu Viber).
+/// Khi không bấm được thì nhạt màu.
+class _SolidRoundButton extends StatelessWidget {
+  const _SolidRoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
 
+  final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
 
   static const double _diameter = 36;
-  static const double _iconSize = 18;
+  static const double _iconSize = 19;
 
   @override
   Widget build(BuildContext context) {
@@ -2034,7 +2019,7 @@ class _SolidSendButton extends StatelessWidget {
               width: _diameter,
               height: _diameter,
               child: Icon(
-                Icons.send,
+                icon,
                 size: _iconSize,
                 color: enabled
                     ? AppColors.textInverse

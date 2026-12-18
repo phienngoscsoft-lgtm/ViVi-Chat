@@ -441,7 +441,9 @@ void main() {
 
       expect(
         (picker.center.dx - like.center.dx).abs(),
-        lessThan(8),
+        // Bong bóng gọn (đệm 12px) đẩy nút 👍 sát mép hơn nên picker có thể
+        // bị kẹp vào lề vài px.
+        lessThan(12),
         reason: 'tâm picker phải trùng tâm nút 👍 khi màn còn đủ chỗ',
       );
       expect(
