@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../services/auth_storage.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../state/sender_profiles_state.dart';
@@ -1160,28 +1161,38 @@ class _OptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = enabled ? Colors.black87 : Colors.black26;
+    // Kiểu Viber: dòng cao ~44px, chữ 14px, biểu tượng xám nét mảnh.
+    final fg = enabled
+        ? AppColors.textSecondary
+        : AppColors.textSecondary.withValues(alpha: 0.45);
     return InkWell(
       mouseCursor: WidgetStateMouseCursor.clickable,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: fg),
+            Icon(icon, size: 20, color: fg),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
                 style: TextStyle(
-                  fontSize: 16,
-                  color: enabled ? Colors.black : Colors.black38,
+                  fontSize: 14,
+                  color: enabled
+                      ? AppColors.textPrimary
+                      : AppColors.textPrimary.withValues(alpha: 0.4),
                   fontWeight: FontWeight.w400,
                 ),
               ),
             ),
             if (showChevron)
-              const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
+              const Icon(
+                AppIcons.chevronRight,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
           ],
         ),
       ),

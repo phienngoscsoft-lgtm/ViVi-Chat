@@ -35,6 +35,12 @@ abstract final class AppIcons {
   static const IconData info = PhosphorIconsLight.info;
   static const IconData infoActive = PhosphorIconsFill.info;
 
+  // Bảng Info
+  static const IconData expand = PhosphorIconsLight.caretDown;
+  static const IconData collapse = PhosphorIconsLight.caretUp;
+  static const IconData edit = PhosphorIconsLight.pencilSimple;
+  static const IconData chevronRight = PhosphorIconsLight.caretRight;
+
   // Dòng danh sách
   static const IconData pinned = PhosphorIconsFill.pushPin;
   static const IconData muted = PhosphorIconsLight.bellSlash;

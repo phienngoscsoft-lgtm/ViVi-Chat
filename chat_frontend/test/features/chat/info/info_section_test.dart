@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,8 +27,8 @@ void main() {
 
       expect(find.text('Ảnh/Video'), findsOneWidget);
       expect(find.text('CHILD_CONTENT'), findsOneWidget);
-      expect(find.byIcon(Icons.expand_less), findsOneWidget);
-      expect(find.byIcon(Icons.expand_more), findsNothing);
+      expect(find.byIcon(AppIcons.collapse), findsOneWidget);
+      expect(find.byIcon(AppIcons.expand), findsNothing);
     });
 
     testWidgets('Khi expanded=false ẩn child + chevron down', (tester) async {
@@ -50,7 +51,7 @@ void main() {
 
       expect(find.text('File'), findsOneWidget);
       expect(find.text('CHILD_CONTENT'), findsNothing);
-      expect(find.byIcon(Icons.expand_more), findsOneWidget);
+      expect(find.byIcon(AppIcons.expand), findsOneWidget);
     });
 
     testWidgets('Tap header gọi onToggle', (tester) async {

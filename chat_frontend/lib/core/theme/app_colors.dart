@@ -82,6 +82,9 @@ class AppColors {
 
   /// Khối trích dẫn trong bong bóng đặc: đậm hơn nền bong bóng một bậc
   /// (Viber dùng #6151CB trên nền tím).
+  /// Bảng Info kiểu Viber: dải xám ngăn các nhóm dòng.
+  static const Color infoSectionGap = Color(0xFFF5F6FA);
+
   /// Dấu ✓✓ "đã xem" cạnh giờ trên bong bóng đặc (Viber: xanh trời nhạt).
   static const Color seenTicksOnSolid = Color(0xFFA9CCFA);
 

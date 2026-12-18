@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../data/models/user_summary.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../profile/peer_profile_dialog.dart';
+import '../../../profile/widgets/viewable_profile_image.dart';
 import '../../widgets/avatar_with_presence.dart';
 import 'edit_nickname_dialog.dart';
 
-/// Header hồ sơ đối tượng chat — Feature 013.
-/// Avatar lớn (tròn) + tên hiển thị + @username + icon "đổi tên gợi nhớ"
-/// (Feature 016 active).
+/// Header hồ sơ đối tượng chat — Feature 013, dạng khối ảnh lớn kiểu Viber:
+/// ảnh đại diện phủ ngang + tên, @username, trạng thái chữ trắng + nút "đổi
+/// tên gợi nhớ" (Feature 016).
 class InfoHeader extends ConsumerWidget {
   const InfoHeader({
     super.key,
@@ -45,81 +48,119 @@ class InfoHeader extends ConsumerWidget {
     );
   }
 
+  /// Cao của khối ảnh đầu bảng, như Viber desktop (~245px).
+  static const double heroHeight = 245;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+    final subtitle = ['@${peer.username}', ?presenceText].join(' · ');
+    // Kiểu Viber: ảnh đại diện phủ hết bề ngang, tên chữ trắng đè lên góc
+    // dưới trái, nút phụ ở góc dưới phải. Bấm vào ảnh mở hồ sơ.
+    return SizedBox(
+      height: heroHeight,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
           MouseRegion(
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
               onTap: () => PeerProfileDialog.show(context, peerId: peer.id),
-              child: AvatarWithPresence(
-                displayName: peer.displayName,
-                seed: peer.id,
-                avatar: peer.avatar,
-                size: 80,
-                isOnline: isOnline,
-              ),
+              child: _HeroImage(peer: peer),
             ),
           ),
-          const SizedBox(height: 12),
-          // Row [ghost spacer | name | gap | edit button]: ghost spacer bên
-          // trái cân với (gap + edit button) bên phải → tên căn giữa **thật**
-          // theo trục Column center, không bị icon đẩy lệch trái như trước.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(width: _EditNicknameButton.size + 8),
-              Flexible(
-                child: Text(
-                  peer.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
+          // Dải tối mờ dần ở đáy để chữ trắng đọc được trên mọi ảnh.
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.55, 1],
+                  colors: [Color(0x00000000), Color(0x8C000000)],
                 ),
               ),
-              const SizedBox(width: 8),
-              _EditNicknameButton(
-                enabled: canEditNickname,
-                onTap: canEditNickname
-                    ? () => _showEditNicknameDialog(context, ref)
-                    : () => AppToast.show(context, l10n.needFirstMessage),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '@${peer.username}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
             ),
           ),
-          if (presenceText != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              presenceText!,
-              style: TextStyle(
-                fontSize: 12,
-                // Xanh thương hiệu chỉ dành cho "đang hoạt động"; mốc truy cập
-                // đã qua là thông tin phụ, không nên tranh sự chú ý.
-                color: isOnline ? AppColors.brandBlue : AppColors.textSecondary,
-              ),
+          Positioned(
+            left: 16,
+            right: 16 + _EditNicknameButton.size + 8,
+            bottom: 14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  peer.displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textInverse,
+                    height: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.onBubbleMeSolidMuted,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
+          Positioned(
+            right: 12,
+            bottom: 14,
+            child: _EditNicknameButton(
+              enabled: canEditNickname,
+              onTap: canEditNickname
+                  ? () => _showEditNicknameDialog(context, ref)
+                  : () => AppToast.show(context, l10n.needFirstMessage),
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Ảnh đại diện cỡ lớn phủ khối đầu bảng; chưa có ảnh thì nền màu riêng của
+/// người đó kèm chữ cái đầu to.
+class _HeroImage extends StatelessWidget {
+  const _HeroImage({required this.peer});
+
+  final UserSummary peer;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = ViewableProfileImage.avatarUrlOf(peer.avatar);
+    final fallback = ColoredBox(
+      color: AvatarWithPresence.colorForSeed(peer.id),
+      child: Center(
+        child: Text(
+          peer.displayName.isEmpty
+              ? '?'
+              : peer.displayName.characters.first.toUpperCase(),
+          style: const TextStyle(
+            fontSize: 96,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textInverse,
+          ),
+        ),
+      ),
+    );
+    if (url == null) return fallback;
+    return CachedNetworkImage(
+      imageUrl: url,
+      fit: BoxFit.cover,
+      placeholder: (_, _) => fallback,
+      errorWidget: (_, _, _) => fallback,
     );
   }
 }
@@ -146,7 +187,8 @@ class _EditNicknameButton extends StatelessWidget {
     return Tooltip(
       message: enabled ? l10n.editNicknameTooltip : l10n.needFirstMessage,
       child: Material(
-        color: AppColors.paneAltBg,
+        // Nút tròn trắng nổi trên ảnh (góc dưới phải khối đầu bảng).
+        color: AppColors.paneBg,
         shape: const CircleBorder(),
         child: InkWell(
           mouseCursor: WidgetStateMouseCursor.clickable,
@@ -156,7 +198,7 @@ class _EditNicknameButton extends StatelessWidget {
             width: size,
             height: size,
             child: Icon(
-              Icons.edit_outlined,
+              AppIcons.edit,
               size: 14,
               color: enabled
                   ? AppColors.textSecondary

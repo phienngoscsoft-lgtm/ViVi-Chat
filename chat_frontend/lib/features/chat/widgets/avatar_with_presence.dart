@@ -50,7 +50,11 @@ class AvatarWithPresence extends StatelessWidget {
     Color(0xFF6366F1),
   ];
 
-  Color get _bgColor {
+  Color get _bgColor => colorForSeed(seed);
+
+  /// Màu nền chữ cái đầu cho người/nhóm chưa có ảnh — dùng chung cho chỗ vẽ
+  /// ảnh lớn (đầu bảng Info) để cùng một người luôn cùng một màu.
+  static Color colorForSeed(String seed) {
     final hash = seed.codeUnits.fold<int>(
       0,
       (a, b) => (a * 31 + b) & 0x7fffffff,

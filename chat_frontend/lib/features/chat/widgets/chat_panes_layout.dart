@@ -31,7 +31,9 @@ class ChatPanesLayout extends StatelessWidget {
 
   /// Cột danh sách rộng như cột trái của Viber desktop.
   static const double sidebarWidth = 300;
-  static const double sidePanelWidth = 330;
+
+  /// Bảng Info bên phải rộng như Viber desktop (~300px).
+  static const double sidePanelWidth = 300;
 
   final PaneLayout paneLayout;
   final Widget navRail;

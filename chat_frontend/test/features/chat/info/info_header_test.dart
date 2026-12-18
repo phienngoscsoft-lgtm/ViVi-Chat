@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/data/models/user_summary.dart';
 import 'package:chat_frontend/features/chat/info/widgets/info_header.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
@@ -37,7 +38,7 @@ void main() {
         // thì PUT nickname sẽ 403, nên nút bị làm mờ và chỉ giải thích
         await tester.pumpWidget(_wrap(canEditNickname: false));
 
-        await tester.tap(find.byIcon(Icons.edit_outlined));
+        await tester.tap(find.byIcon(AppIcons.edit));
         await tester.pump();
 
         expect(find.text(_needFirstMessage), findsOneWidget);
@@ -54,7 +55,7 @@ void main() {
     ) async {
       await tester.pumpWidget(_wrap(canEditNickname: true));
 
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(find.byIcon(AppIcons.edit));
       await tester.pumpAndSettle();
 
       expect(find.byType(AlertDialog), findsOneWidget);
