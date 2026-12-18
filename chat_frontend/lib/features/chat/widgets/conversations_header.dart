@@ -65,8 +65,9 @@ class ConversationsHeader extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Kiểu Viber: đầu danh sách nền trắng, ô tìm kiếm xám nhạt bo tròn.
           Container(
-            color: AppColors.brandBlue,
+            color: AppColors.paneBg,
             child: SafeArea(
               bottom: false,
               child: Padding(
@@ -81,36 +82,36 @@ class ConversationsHeader extends ConsumerWidget {
                           child: AbsorbPointer(
                             child: TextField(
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                                 fontSize: 15,
                               ),
                               decoration: InputDecoration(
                                 hintText: l10n.search,
                                 hintStyle: const TextStyle(
-                                  color: Colors.white70,
+                                  color: AppColors.textSecondary,
                                   fontSize: 15,
                                 ),
                                 prefixIcon: const Icon(
                                   AppIcons.search,
                                   size: 20,
-                                  color: Colors.white70,
+                                  color: AppColors.textSecondary,
                                 ),
                                 filled: true,
-                                fillColor: Colors.white.withValues(alpha: 0.18),
+                                fillColor: AppColors.paneAltBg,
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(
                                   vertical: 8,
                                 ),
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(20),
                                   borderSide: BorderSide.none,
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(20),
                                   borderSide: BorderSide.none,
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(20),
                                   borderSide: BorderSide.none,
                                 ),
                               ),
@@ -146,7 +147,7 @@ class ConversationsHeader extends ConsumerWidget {
                           icon: const Icon(
                             AppIcons.add,
                             size: 26,
-                            color: Colors.white,
+                            color: AppColors.brandBlue,
                           ),
                           onPressed: () {
                             if (controller.isOpen) {

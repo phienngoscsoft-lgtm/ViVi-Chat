@@ -88,14 +88,12 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
       };
     }
 
-    final systemOverlayStyle = SystemUiOverlayStyle(
+    // Đầu danh sách nền trắng (kiểu Viber) nên biểu tượng thanh trạng thái
+    // luôn tối.
+    const systemOverlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: (wide || searchOpen)
-          ? Brightness.dark
-          : Brightness.light,
-      statusBarBrightness: (wide || searchOpen)
-          ? Brightness.light
-          : Brightness.dark,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(

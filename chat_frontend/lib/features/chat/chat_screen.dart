@@ -4531,8 +4531,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
 
     final isMobileLayout = usesMobileUi(context);
-    final useLightStatusBarIcons =
-        isMobileLayout && !interactions.selectionMode;
 
     // Feature 030 — Khác null nghĩa là thanh tab của kho đang chọn một loại nội
     // dung: dòng thời gian, banner và khung soạn tin nhường chỗ cho lưới nội
@@ -4540,14 +4538,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final selfStoreSection = isMobileLayout ? _selfStoreSection : null;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
+      // Đầu khung chat nền trắng (kiểu Viber) nên biểu tượng thanh trạng thái
+      // luôn tối.
+      value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: useLightStatusBarIcons
-            ? Brightness.light
-            : Brightness.dark,
-        statusBarBrightness: useLightStatusBarIcons
-            ? Brightness.dark
-            : Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
       ),
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{

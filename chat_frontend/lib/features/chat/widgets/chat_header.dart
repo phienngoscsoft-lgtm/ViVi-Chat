@@ -103,12 +103,12 @@ class ChatHeader extends ConsumerWidget {
         return Container(
           height: height,
           decoration: BoxDecoration(
-            color: isMobileLayout ? AppColors.brandBlue : AppColors.paneBg,
-            border: isMobileLayout
-                ? null
-                : const Border(
-                    bottom: BorderSide(color: AppColors.divider, width: 1),
-                  ),
+            // Kiểu Viber: đầu khung chat nền trắng trên cả điện thoại, biểu
+            // tượng tô màu chính, tên chữ tối.
+            color: AppColors.paneBg,
+            border: const Border(
+              bottom: BorderSide(color: AppColors.divider, width: 1),
+            ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -119,7 +119,7 @@ class ChatHeader extends ConsumerWidget {
                   icon: const Icon(
                     AppIcons.back,
                     size: 22,
-                    color: Colors.white,
+                    color: AppColors.brandBlue,
                   ),
                   onPressed: () => context.go('/conversations'),
                 )
@@ -145,9 +145,7 @@ class ChatHeader extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: isMobileLayout ? 18 : 16,
                         fontWeight: FontWeight.w600,
-                        color: isMobileLayout
-                            ? Colors.white
-                            : AppColors.textPrimary,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -167,9 +165,7 @@ class ChatHeader extends ConsumerWidget {
                             '|',
                             style: TextStyle(
                               fontSize: 12,
-                              color: isMobileLayout
-                                  ? Colors.white.withValues(alpha: 0.4)
-                                  : AppColors.divider,
+                              color: AppColors.divider,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -188,13 +184,13 @@ class ChatHeader extends ConsumerWidget {
                 _HeaderIcon(
                   icon: AppIcons.voiceCall,
                   tooltip: AppLocalizations.of(context)!.voiceCallTooltip,
-                  color: isMobileLayout ? Colors.white : null,
+                  color: isMobileLayout ? AppColors.brandBlue : null,
                   onTap: () => _startCall(context, video: false),
                 ),
                 _HeaderIcon(
                   icon: AppIcons.videoCall,
                   tooltip: AppLocalizations.of(context)!.videoCallTooltip,
-                  color: isMobileLayout ? Colors.white : null,
+                  color: isMobileLayout ? AppColors.brandBlue : null,
                   onTap: () => _startCall(context, video: true),
                 ),
               ],
@@ -206,7 +202,7 @@ class ChatHeader extends ConsumerWidget {
                           ? AppLocalizations.of(context)!.closeSearch
                           : AppLocalizations.of(context)!.search),
                 active: isMobileLayout ? searchOpen : searchActive,
-                color: isMobileLayout ? Colors.white : null,
+                color: isMobileLayout ? AppColors.brandBlue : null,
                 onTap: () => _toggleSearchPane(context, ref, canSideBySide),
               ),
               _HeaderIcon(
@@ -219,7 +215,7 @@ class ChatHeader extends ConsumerWidget {
                           ? AppLocalizations.of(context)!.groupInfo
                           : AppLocalizations.of(context)!.conversationInfo),
                 active: infoActive,
-                color: isMobileLayout ? Colors.white : null,
+                color: isMobileLayout ? AppColors.brandBlue : null,
                 onTap: () => _toggleInfoPanel(context, ref, canSideBySide),
               ),
             ],
@@ -262,9 +258,7 @@ class ChatHeader extends ConsumerWidget {
     required bool canSideBySide,
     required bool isMobileLayout,
   }) {
-    final secondaryColor = isMobileLayout
-        ? Colors.white.withValues(alpha: 0.8)
-        : AppColors.textSecondary;
+    const secondaryColor = AppColors.textSecondary;
     final label = Text(
       presenceText,
       maxLines: 1,
@@ -279,11 +273,7 @@ class ChatHeader extends ConsumerWidget {
       borderRadius: BorderRadius.circular(6),
       // Con trỏ dạng bàn tay khi rê chuột (web/desktop) để báo hiệu bấm được.
       mouseCursor: SystemMouseCursors.click,
-      // Highlight nền khi hover: trên header xanh (mobile) dùng lớp trắng mờ,
-      // header sáng (desktop) dùng xám nhạt.
-      hoverColor: isMobileLayout
-          ? Colors.white.withValues(alpha: 0.16)
-          : AppColors.brandBlue.withValues(alpha: 0.10),
+      hoverColor: AppColors.brandBlue.withValues(alpha: 0.10),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
         child: Row(
