@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/models/user.dart';
 import '../../profile/account_info_modal.dart';
@@ -44,7 +45,9 @@ class NavRail extends ConsumerWidget {
       const _Divider(),
       const SizedBox(height: 8),
       _RailIcon(
-        icon: Icons.chat_bubble,
+        icon: activeTab == SidebarTab.chat
+            ? AppIcons.chatsActive
+            : AppIcons.chats,
         tooltip: l10n.messages,
         active: activeTab == SidebarTab.chat,
         onTap: () {
@@ -55,7 +58,7 @@ class NavRail extends ConsumerWidget {
       ),
       // [TẠM ẨN Danh bạ] Bỏ comment để hiện lại icon Danh bạ trên rail.
       // _RailIcon(
-      //   icon: Icons.contacts_outlined,
+      //   icon: AppIcons.contacts,
       //   tooltip: l10n.contactsComingSoon,
       //   onTap: () => _showComingSoon(context, l10n.contactsComingSoon),
       // ),
@@ -64,7 +67,7 @@ class NavRail extends ConsumerWidget {
     final bottomItems = <Widget>[
       if (ref.watch(isAdminProvider))
         _RailIcon(
-          icon: Icons.admin_panel_settings_outlined,
+          icon: AppIcons.admin,
           tooltip: AppLocalizations.of(context)!.adminScreenTitle,
           active: activeTab == SidebarTab.admin,
           // Không điều hướng: cột nội dung tự đổi sang pane quản lý, còn URL
@@ -74,7 +77,7 @@ class NavRail extends ConsumerWidget {
               ref.read(sidebarTabProvider.notifier).state = SidebarTab.admin,
         ),
       _RailIcon(
-        icon: Icons.star_border,
+        icon: AppIcons.saved,
         tooltip: l10n.importantMessages,
         active: activeTab == SidebarTab.bookmarks,
         onTap: () {
@@ -96,14 +99,14 @@ class NavRail extends ConsumerWidget {
       // [TẠM ẨN Lịch làm việc & Nhiệm vụ] Bỏ comment (kèm import ở đầu file)
       // để hiện lại icon Công việc trên rail.
       // _RailIcon(
-      //   icon: Icons.work_outline,
+      //   icon: AppIcons.work,
       //   tooltip: l10n.workCalendar,
       //   onTap: () => Navigator.of(
       //     context,
       //   ).push(MaterialPageRoute(builder: (_) => const WorkCalendarScreen())),
       // ),
       _RailIcon(
-        icon: Icons.settings_outlined,
+        icon: AppIcons.settings,
         tooltip: l10n.settings,
         onTap: () => SettingsDialog.show(context),
       ),
@@ -303,7 +306,7 @@ class _UserAvatarButton extends ConsumerWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.person_outline,
+                AppIcons.profile,
                 size: 18,
                 color: AppColors.textPrimary,
               ),
@@ -324,7 +327,7 @@ class _UserAvatarButton extends ConsumerWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.settings_outlined,
+                AppIcons.settings,
                 size: 18,
                 color: AppColors.textPrimary,
               ),
@@ -347,7 +350,7 @@ class _UserAvatarButton extends ConsumerWidget {
             child: Row(
               children: [
                 const Icon(
-                  Icons.lock_outline,
+                  AppIcons.lock,
                   size: 18,
                   color: AppColors.textPrimary,
                 ),
@@ -368,7 +371,7 @@ class _UserAvatarButton extends ConsumerWidget {
           child: Row(
             children: [
               const Icon(
-                Icons.verified_user_outlined,
+                AppIcons.verified,
                 size: 18,
                 color: AppColors.textPrimary,
               ),
@@ -389,7 +392,7 @@ class _UserAvatarButton extends ConsumerWidget {
           height: 40,
           child: Row(
             children: [
-              const Icon(Icons.logout, size: 18, color: AppColors.unreadRed),
+              const Icon(AppIcons.logout, size: 18, color: AppColors.unreadRed),
               const SizedBox(width: 12),
               Text(
                 l10n.logout,

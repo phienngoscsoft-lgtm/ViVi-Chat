@@ -1,0 +1,51 @@
+import 'package:flutter/widgets.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
+
+/// Bộ biểu tượng giao diện chính, nét mảnh bo tròn cho gần cảm giác Viber
+/// desktop (xem docs-app-chat/giao-dien-viber.md: "biểu tượng nét mảnh, màu
+/// xám"). Dùng Phosphor bản Light — không chép biểu tượng của Viber.
+///
+/// Gom tên theo ý nghĩa ở một chỗ để đổi cả bộ chỉ cần sửa file này. Trạng
+/// thái "đang bật" dùng bản Fill của cùng biểu tượng.
+abstract final class AppIcons {
+  // Thanh điều hướng trái
+  static const IconData chats = PhosphorIconsLight.chatCircle;
+  static const IconData chatsActive = PhosphorIconsFill.chatCircle;
+  static const IconData saved = PhosphorIconsLight.star;
+  static const IconData work = PhosphorIconsLight.briefcase;
+  static const IconData contacts = PhosphorIconsLight.addressBook;
+  static const IconData settings = PhosphorIconsLight.gearSix;
+  static const IconData admin = PhosphorIconsLight.shieldCheck;
+  static const IconData profile = PhosphorIconsLight.user;
+  static const IconData logout = PhosphorIconsLight.signOut;
+  static const IconData lock = PhosphorIconsLight.lock;
+  static const IconData verified = PhosphorIconsLight.sealCheck;
+
+  // Đầu danh sách, đầu khung chat
+  static const IconData search = PhosphorIconsLight.magnifyingGlass;
+  static const IconData addContact = PhosphorIconsLight.userPlus;
+  static const IconData addGroup = PhosphorIconsLight.usersThree;
+  static const IconData members = PhosphorIconsLight.users;
+  static const IconData more = PhosphorIconsLight.dotsThree;
+  static const IconData dropdown = PhosphorIconsLight.caretDown;
+  static const IconData add = PhosphorIconsLight.plus;
+  static const IconData back = PhosphorIconsLight.arrowLeft;
+  static const IconData voiceCall = PhosphorIconsLight.phone;
+  static const IconData videoCall = PhosphorIconsLight.videoCamera;
+  static const IconData info = PhosphorIconsLight.info;
+  static const IconData infoActive = PhosphorIconsFill.info;
+
+  // Dòng danh sách
+  static const IconData pinned = PhosphorIconsFill.pushPin;
+  static const IconData muted = PhosphorIconsLight.bellSlash;
+
+  // Ô gõ
+  static const IconData sticker = PhosphorIconsLight.sticker;
+  static const IconData image = PhosphorIconsLight.image;
+  static const IconData attachFile = PhosphorIconsLight.paperclip;
+  static const IconData textFormat = PhosphorIconsLight.textAa;
+  static const IconData emoji = PhosphorIconsLight.smiley;
+  static const IconData microphone = PhosphorIconsLight.microphone;
+  static const IconData send = PhosphorIconsFill.paperPlaneRight;
+  static const IconData delete = PhosphorIconsLight.trash;
+}

@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/features/chat/widgets/composer_more_panel.dart';
 import 'package:chat_frontend/features/chat/widgets/message_composer.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
@@ -56,7 +57,7 @@ void main() {
 
   testWidgets('Vuốt xuống trên lưới tiện ích → lưới đóng lại', (tester) async {
     await pumpComposer(tester);
-    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
     expect(find.byType(ComposerMorePanel), findsOneWidget);
 
@@ -74,7 +75,7 @@ void main() {
     'Vuốt xuống bắt đầu ngay trên một ô tiện ích → lưới vẫn đóng',
     (tester) async {
       await pumpComposer(tester);
-      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.tap(find.byIcon(AppIcons.more));
       await tester.pumpAndSettle();
 
       await tester.timedDrag(
@@ -93,7 +94,7 @@ void main() {
     'Vuốt hơi chéo (ngón tay thật ít khi thẳng) → lưới vẫn đóng',
     (tester) async {
       await pumpComposer(tester);
-      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.tap(find.byIcon(AppIcons.more));
       await tester.pumpAndSettle();
 
       await tester.timedDrag(
@@ -114,7 +115,7 @@ void main() {
       final composerKey = GlobalKey<MessageComposerState>();
       await pumpComposer(tester, size: const Size(1400, 900), key: composerKey);
 
-      await tester.tap(find.byIcon(Icons.text_format));
+      await tester.tap(find.byIcon(AppIcons.textFormat));
       await tester.pumpAndSettle();
 
       expect(composerKey.currentState!.openPanelHeight, 0);

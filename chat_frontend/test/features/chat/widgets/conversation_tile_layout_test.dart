@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/core/theme/app_colors.dart';
 import 'package:chat_frontend/data/models/conversation_summary.dart';
 import 'package:chat_frontend/data/models/user_presence.dart';
@@ -118,7 +119,7 @@ void main() {
       // then
       expect(badgeColorOf(tester, '3'), AppColors.unreadBadgeMuted);
       expect(
-        find.byIcon(Icons.notifications_off_outlined),
+        find.byIcon(AppIcons.muted),
         findsOneWidget,
         reason: 'loa gạch hiện ngay sau tên khi đã tắt thông báo',
       );

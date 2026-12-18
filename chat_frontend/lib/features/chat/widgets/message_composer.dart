@@ -14,6 +14,7 @@ import '../../../data/models/attachment.dart';
 import '../../../core/chat/message_limits.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../data/models/gif_item.dart';
 import '../../../data/models/sticker.dart';
@@ -921,12 +922,12 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
     final showMic = !_hasText && _draftFiles.isEmpty;
     final sendOrLike = showMic
         ? _SolidRoundButton(
-            icon: Icons.mic_none_rounded,
+            icon: AppIcons.microphone,
             tooltip: l10n.voiceMessage,
             onPressed: widget.enabled ? startVoiceRecording : null,
           )
         : _SolidRoundButton(
-            icon: Icons.send,
+            icon: AppIcons.send,
             tooltip: l10n.send,
             onPressed: (_hasText || _draftFiles.isNotEmpty) && widget.enabled
                 ? _submit
@@ -944,7 +945,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
             )
           : null,
       icon: Icon(
-        Icons.emoji_emotions_outlined,
+        AppIcons.emoji,
         size: 22,
         color: (_showPicker && _activePickerTab == PickerTab.emoji)
             ? AppColors.brandBlue
@@ -981,7 +982,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
           // Mặt cười giống Zalo nhưng có dấu "+" để không trùng
           // hệt nút emoji ở cuối ô nhập (hai nút mở hai tab khác
           // nhau của cùng bảng chọn).
-          icon: Icons.add_reaction_outlined,
+          icon: AppIcons.sticker,
           tooltip: widget.onPickSticker == null
               ? l10n.stickerComingSoon
               : l10n.sticker,
@@ -994,7 +995,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                 ),
         ),
         ComposerAction(
-          icon: Icons.image_outlined,
+          icon: AppIcons.image,
           tooltip: widget.onPickImages == null
               ? l10n.imagesComingSoon
               : _galleryLabel(l10n),
@@ -1002,21 +1003,21 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
               widget.onPickImages ?? () => _showComingSoon(_galleryLabel(l10n)),
         ),
         ComposerAction(
-          icon: Icons.attach_file,
+          icon: AppIcons.attachFile,
           tooltip: widget.onPickFile == null
               ? l10n.attachFileComingSoon
               : l10n.attachFile,
           onTap: widget.onPickFile ?? () => _showComingSoon(l10n.attachFile),
         ),
         ComposerAction(
-          icon: Icons.text_format,
+          icon: AppIcons.textFormat,
           tooltip: l10n.formatText,
           active: _showFormatPanel,
           onTap: _toggleFormatPanel,
         ),
         ComposerAction(
           key: _moreBtnKey,
-          icon: Icons.more_horiz,
+          icon: AppIcons.more,
           tooltip: widget.onMore == null
               ? l10n.moreOptionsComingSoon
               : l10n.moreOptions,
@@ -1699,7 +1700,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                           children: [
                             IconButton(
                               icon: const Icon(
-                                Icons.delete_outline,
+                                AppIcons.delete,
                                 color: AppColors.unreadRed,
                               ),
                               tooltip: AppLocalizations.of(
@@ -1730,7 +1731,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                             const SizedBox(width: 16),
                             IconButton(
                               icon: const Icon(
-                                Icons.send,
+                                AppIcons.send,
                                 color: AppColors.brandBlue,
                               ),
                               tooltip: AppLocalizations.of(
@@ -1760,7 +1761,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                           _toggleUnifiedPicker(PickerTab.emoji)
                                     : null,
                                 icon: Icon(
-                                  Icons.emoji_emotions_outlined,
+                                  AppIcons.emoji,
                                   size: 24,
                                   color:
                                       (_showPicker &&
@@ -1846,7 +1847,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                 IconButton(
                                   key: _moreBtnKey,
                                   tooltip: l10n.moreOptions,
-                                  icon: const Icon(Icons.more_horiz, size: 24),
+                                  icon: const Icon(AppIcons.more, size: 24),
                                   color: _showMorePanel
                                       ? AppColors.brandBlue
                                       : AppColors.textSecondary,
@@ -1856,7 +1857,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                 ),
                                 IconButton(
                                   icon: const Icon(
-                                    Icons.mic_none_outlined,
+                                    AppIcons.microphone,
                                     size: 24,
                                   ),
                                   color: AppColors.textSecondary,
@@ -1866,7 +1867,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                   icon: Icon(
                                     _showImagePicker
                                         ? Icons.image
-                                        : Icons.image_outlined,
+                                        : AppIcons.image,
                                     size: 24,
                                   ),
                                   color: _showImagePicker
@@ -1878,7 +1879,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                 ),
                               ] else ...[
                                 _SolidRoundButton(
-                                  icon: Icons.send,
+                                  icon: AppIcons.send,
                                   tooltip: l10n.send,
                                   onPressed: widget.enabled ? _submit : null,
                                 ),

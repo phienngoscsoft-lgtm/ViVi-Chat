@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'dart:async';
 
 import 'package:chat_frontend/data/models/user.dart';
@@ -99,9 +100,9 @@ void main() {
         );
 
         // when — sang tab Tin nhắn đánh dấu rồi quay lại tab Tin nhắn
-        await tester.tap(find.byIcon(Icons.star_border));
+        await tester.tap(find.byIcon(AppIcons.saved));
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(Icons.chat_bubble));
+        await tester.tap(find.byIcon(AppIcons.chats));
         await tester.pumpAndSettle();
 
         // then — URL không bị thay bằng danh sách, màn chào mừng không hiện
@@ -119,7 +120,7 @@ void main() {
           initialLocation: '/chat/u_alice',
         );
 
-        await tester.tap(find.byIcon(Icons.admin_panel_settings_outlined));
+        await tester.tap(find.byIcon(AppIcons.admin));
         await tester.pumpAndSettle();
 
         expect(_currentPath(router), '/chat/u_alice');
@@ -138,7 +139,7 @@ void main() {
         router.go('/conversations');
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byIcon(Icons.chat_bubble));
+        await tester.tap(find.byIcon(AppIcons.chatsActive));
         await tester.pumpAndSettle();
 
         expect(_currentPath(router), '/conversations');
@@ -154,11 +155,11 @@ void main() {
           tester.element(find.byType(NavRail)),
         );
 
-        await tester.tap(find.byIcon(Icons.star_border));
+        await tester.tap(find.byIcon(AppIcons.saved));
         await tester.pumpAndSettle();
         expect(container.read(sidebarTabProvider), SidebarTab.bookmarks);
 
-        await tester.tap(find.byIcon(Icons.chat_bubble));
+        await tester.tap(find.byIcon(AppIcons.chats));
         await tester.pumpAndSettle();
         expect(container.read(sidebarTabProvider), SidebarTab.chat);
       }),

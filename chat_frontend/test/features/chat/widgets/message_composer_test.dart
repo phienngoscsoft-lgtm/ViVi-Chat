@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'dart:io';
 
 import 'package:chat_frontend/core/chat/message_limits.dart';
@@ -65,16 +66,16 @@ void main() {
   group('Nút tròn bên phải: Micro ↔ Gửi (kiểu Viber)', () {
     testWidgets('Ô rỗng → nút micro, không có nút gửi', (tester) async {
       await pumpComposer(tester, onQuickLike: () {});
-      expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.send), findsNothing);
+      expect(find.byIcon(AppIcons.microphone), findsOneWidget);
+      expect(find.byIcon(AppIcons.send), findsNothing);
     });
 
     testWidgets('Gõ text → micro đổi thành nút gửi', (tester) async {
       await pumpComposer(tester);
       await tester.enterText(find.byType(TextField), 'xin chào');
       await tester.pump();
-      expect(find.byIcon(Icons.mic_none_rounded), findsNothing);
-      expect(find.byIcon(Icons.send), findsOneWidget);
+      expect(find.byIcon(AppIcons.microphone), findsNothing);
+      expect(find.byIcon(AppIcons.send), findsOneWidget);
     });
 
     testWidgets('Xoá text rỗng lại → micro trở về', (tester) async {
@@ -83,7 +84,7 @@ void main() {
       await tester.pump();
       await tester.enterText(find.byType(TextField), '');
       await tester.pump();
-      expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
+      expect(find.byIcon(AppIcons.microphone), findsOneWidget);
     });
   });
 
@@ -93,7 +94,7 @@ void main() {
     ) async {
       await pumpComposer(tester, onQuickLike: () {});
       // Tap emoji button
-      await tester.tap(find.byIcon(Icons.emoji_emotions_outlined));
+      await tester.tap(find.byIcon(AppIcons.emoji));
       await tester.pumpAndSettle();
     });
   });
@@ -110,13 +111,13 @@ void main() {
         // Đo cả nút chứ không chỉ riêng glyph icon — bảng neo theo nút.
         final emojiButton = tester.getRect(
           find.ancestor(
-            of: find.byIcon(Icons.emoji_emotions_outlined),
+            of: find.byIcon(AppIcons.emoji),
             matching: find.byType(IconButton),
           ),
         );
 
         // when
-        await tester.tap(find.byIcon(Icons.emoji_emotions_outlined));
+        await tester.tap(find.byIcon(AppIcons.emoji));
         await tester.pumpAndSettle();
 
         // then
@@ -142,7 +143,7 @@ void main() {
         await pumpComposer(tester, onQuickLike: () {});
         final composer = tester.getRect(find.byType(MessageComposer));
 
-        await tester.tap(find.byIcon(Icons.add_reaction_outlined));
+        await tester.tap(find.byIcon(AppIcons.sticker));
         // Không pumpAndSettle: tab sticker quay vòng chờ tải bộ sticker nên
         // khung hình không bao giờ đứng yên.
         await tester.pump();
@@ -336,7 +337,7 @@ void main() {
     Future<void> send(WidgetTester tester) async {
       // Nút gửi chỉ thay nút Like sau khi khung soạn vẽ lại với text mới.
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.send));
+      await tester.tap(find.byIcon(AppIcons.send));
       await tester.pump();
     }
 
@@ -560,7 +561,7 @@ void main() {
 
       expect(find.byType(GifInlineBar), findsOneWidget);
       expect(find.byIcon(Icons.close), findsOneWidget);
-      expect(find.byIcon(Icons.send), findsNothing);
+      expect(find.byIcon(AppIcons.send), findsNothing);
     });
 
     testWidgets('Gõ "@gift" (từ thường bắt đầu bằng @gif) → vẫn là tin nhắn', (
@@ -572,7 +573,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(GifInlineBar), findsNothing);
-      expect(find.byIcon(Icons.send), findsOneWidget);
+      expect(find.byIcon(AppIcons.send), findsOneWidget);
     });
 
     testWidgets('Gõ tiếp sau lệnh → dải GIF nhận đúng từ khoá tìm', (
@@ -671,7 +672,7 @@ void main() {
         );
 
         // when — mở lưới tiện ích
-        await tester.tap(find.byIcon(Icons.more_horiz));
+        await tester.tap(find.byIcon(AppIcons.more));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
 
@@ -789,7 +790,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'xin chào');
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.send));
+      await tester.tap(find.byIcon(AppIcons.send));
       await tester.pump();
 
       expect(sentTexts, ['xin chào']);
@@ -869,7 +870,7 @@ void main() {
       await tester.pump();
       expect(composerText(tester), 'hí hí 🙂');
 
-      await tester.tap(find.byIcon(Icons.send));
+      await tester.tap(find.byIcon(AppIcons.send));
       await tester.pump();
 
       expect(sentTexts, ['hí hí 🙂']);
@@ -898,7 +899,7 @@ void main() {
       await tester.pump();
       expect(find.byType(ChompEmoticon), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.send));
+      await tester.tap(find.byIcon(AppIcons.send));
       await tester.pump();
 
       expect(sentTexts, ['haha :v']);
@@ -1214,7 +1215,7 @@ void main() {
 
       expect(composerText(tester), 'gửi riêng cho An');
       expect(
-        find.byIcon(Icons.send),
+        find.byIcon(AppIcons.send),
         findsOneWidget,
         reason: 'Có nháp thì nút gửi phải sẵn, không phải nút 👍',
       );
@@ -1274,7 +1275,7 @@ void main() {
         await openConversation(tester, 'u_an');
         await tester.enterText(find.byType(TextField), 'đã gửi rồi');
         await tester.pump();
-        await tester.tap(find.byIcon(Icons.send));
+        await tester.tap(find.byIcon(AppIcons.send));
         await tester.pump();
         expect(sentTexts, ['đã gửi rồi']);
 

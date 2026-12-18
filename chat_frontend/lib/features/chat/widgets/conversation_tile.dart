@@ -8,6 +8,7 @@ import '../../../services/auth_storage.dart';
 
 import '../../../core/text/inline_format_delimiters.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../data/models/conversation_summary.dart';
 import '../../../data/models/user_tag.dart';
@@ -276,7 +277,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
           child: Row(
             children: [
               Icon(
-                widget.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+                widget.pinned ? AppIcons.pinned : Icons.push_pin_outlined,
                 size: 18,
                 color: AppColors.textPrimary,
               ),
@@ -487,7 +488,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
             child: Row(
               children: [
                 const Icon(
-                  Icons.notifications_off_outlined,
+                  AppIcons.muted,
                   size: 18,
                   color: AppColors.textPrimary,
                 ),
@@ -781,11 +782,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
         ),
         if (isMuted) ...[
           const SizedBox(width: 4),
-          const Icon(
-            Icons.notifications_off_outlined,
-            size: 13,
-            color: AppColors.textSecondary,
-          ),
+          const Icon(AppIcons.muted, size: 13, color: AppColors.textSecondary),
         ],
       ],
     );
@@ -841,7 +838,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
           children: [
             if (widget.pinned) ...[
               const Icon(
-                Icons.push_pin,
+                AppIcons.pinned,
                 size: 12,
                 color: AppColors.textSecondary,
               ),
@@ -897,16 +894,14 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
         ),
         ConversationMenuItem(
           action: ConversationMenuAction.togglePin,
-          icon: widget.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+          icon: widget.pinned ? AppIcons.pinned : Icons.push_pin_outlined,
           label: widget.pinned ? l10n.unpin : l10n.pin,
         ),
         ConversationMenuItem(
           action: isMuted
               ? ConversationMenuAction.unmute
               : ConversationMenuAction.mute,
-          icon: isMuted
-              ? Icons.notifications_active_outlined
-              : Icons.notifications_off_outlined,
+          icon: isMuted ? Icons.notifications_active_outlined : AppIcons.muted,
           label: isMuted ? l10n.unmuteNotification : l10n.muteNotification,
         ),
         ConversationMenuItem(

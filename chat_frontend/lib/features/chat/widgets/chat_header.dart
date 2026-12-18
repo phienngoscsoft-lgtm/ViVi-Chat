@@ -7,6 +7,7 @@ import '../../profile/peer_profile_dialog.dart';
 import '../../profile/widgets/viewable_profile_image.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../state/conversations_notifier.dart';
 import '../state/tags_notifier.dart';
 import '../../../data/models/avatar.dart';
@@ -116,7 +117,7 @@ class ChatHeader extends ConsumerWidget {
                 IconButton(
                   tooltip: AppLocalizations.of(context)!.back,
                   icon: const Icon(
-                    Icons.arrow_back,
+                    AppIcons.back,
                     size: 22,
                     color: Colors.white,
                   ),
@@ -125,7 +126,7 @@ class ChatHeader extends ConsumerWidget {
               else if (paneLayoutOf(context) == PaneLayout.singlePane)
                 IconButton(
                   tooltip: AppLocalizations.of(context)!.back,
-                  icon: const Icon(Icons.arrow_back, size: 22),
+                  icon: const Icon(AppIcons.back, size: 22),
                   onPressed: () => context.go('/conversations'),
                 ),
               if (!isMobileLayout) ...[
@@ -185,20 +186,20 @@ class ChatHeader extends ConsumerWidget {
               // Feature 017 — gọi thoại/video (FR-001).
               if (showCallIcons) ...[
                 _HeaderIcon(
-                  icon: Icons.phone_outlined,
+                  icon: AppIcons.voiceCall,
                   tooltip: AppLocalizations.of(context)!.voiceCallTooltip,
                   color: isMobileLayout ? Colors.white : null,
                   onTap: () => _startCall(context, video: false),
                 ),
                 _HeaderIcon(
-                  icon: Icons.videocam_outlined,
+                  icon: AppIcons.videoCall,
                   tooltip: AppLocalizations.of(context)!.videoCallTooltip,
                   color: isMobileLayout ? Colors.white : null,
                   onTap: () => _startCall(context, video: true),
                 ),
               ],
               _HeaderIcon(
-                icon: Icons.search,
+                icon: AppIcons.search,
                 tooltip: isMobileLayout
                     ? AppLocalizations.of(context)!.search
                     : (searchActive
@@ -211,9 +212,7 @@ class ChatHeader extends ConsumerWidget {
               _HeaderIcon(
                 icon: isMobileLayout
                     ? Icons.list
-                    : (infoActive
-                          ? Icons.view_sidebar
-                          : Icons.view_sidebar_outlined),
+                    : (infoActive ? AppIcons.infoActive : AppIcons.info),
                 tooltip: infoActive
                     ? AppLocalizations.of(context)!.closeConversationInfo
                     : (isRoom
@@ -290,7 +289,7 @@ class ChatHeader extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.people_alt_outlined, size: 14, color: secondaryColor),
+            Icon(AppIcons.members, size: 14, color: secondaryColor),
             const SizedBox(width: 4),
             Flexible(child: label),
           ],

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../l10n/app_localizations.dart';
 import '../state/conversation_ui_state.dart';
 import '../state/tags_notifier.dart';
@@ -91,7 +92,7 @@ class ConversationsHeader extends ConsumerWidget {
                                   fontSize: 15,
                                 ),
                                 prefixIcon: const Icon(
-                                  Icons.search,
+                                  AppIcons.search,
                                   size: 20,
                                   color: Colors.white70,
                                 ),
@@ -144,7 +145,7 @@ class ConversationsHeader extends ConsumerWidget {
                       builder: (context, controller, child) {
                         return IconButton(
                           icon: const Icon(
-                            Icons.add,
+                            AppIcons.add,
                             size: 26,
                             color: Colors.white,
                           ),
@@ -164,7 +165,7 @@ class ConversationsHeader extends ConsumerWidget {
                           child: Row(
                             children: [
                               const Icon(
-                                Icons.person_add_alt_1_outlined,
+                                AppIcons.addContact,
                                 size: 18,
                                 color: AppColors.textPrimary,
                               ),
@@ -182,7 +183,7 @@ class ConversationsHeader extends ConsumerWidget {
                           child: Row(
                             children: [
                               const Icon(
-                                Icons.group_add_outlined,
+                                AppIcons.addGroup,
                                 size: 18,
                                 color: AppColors.textPrimary,
                               ),
@@ -331,7 +332,7 @@ class ConversationsHeader extends ConsumerWidget {
                         decoration: InputDecoration(
                           hintText: l10n.search,
                           prefixIcon: const Icon(
-                            Icons.search,
+                            AppIcons.search,
                             size: 20,
                             color: AppColors.textSecondary,
                           ),
@@ -345,13 +346,13 @@ class ConversationsHeader extends ConsumerWidget {
               const SizedBox(width: 4),
               IconButton(
                 tooltip: l10n.addConversation,
-                icon: const Icon(Icons.person_add_alt, size: 22),
+                icon: const Icon(AppIcons.addContact, size: 22),
                 color: AppColors.textPrimary,
                 onPressed: onAddFriend,
               ),
               IconButton(
                 tooltip: l10n.createGroup,
-                icon: const Icon(Icons.group_add_outlined, size: 22),
+                icon: const Icon(AppIcons.addGroup, size: 22),
                 color: AppColors.textPrimary,
                 onPressed: onCreateGroup,
               ),
@@ -424,7 +425,7 @@ class ConversationsHeader extends ConsumerWidget {
                   return _FilterChip(
                     label: filterText,
                     selected: isFilterActive,
-                    trailingIcon: Icons.keyboard_arrow_down,
+                    trailingIcon: AppIcons.dropdown,
                     onTap: () {
                       if (controller.isOpen) {
                         controller.close();
@@ -576,7 +577,7 @@ class ConversationsHeader extends ConsumerWidget {
                 builder: (context, controller, child) {
                   return IconButton(
                     tooltip: l10n.options,
-                    icon: const Icon(Icons.more_horiz, size: 20),
+                    icon: const Icon(AppIcons.more, size: 20),
                     color: AppColors.textSecondary,
                     onPressed: () {
                       if (controller.isOpen) {
