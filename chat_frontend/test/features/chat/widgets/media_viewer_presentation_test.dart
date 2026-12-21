@@ -134,7 +134,7 @@ void main() {
     ) async {
       await pumpViewer(tester, MediaViewerPresentation.standaloneWindow);
 
-      expect(find.byTooltip('Đóng'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Đóng'), findsNothing);
     });
 
     testWidgets('Tin đang xem bị gỡ ở nơi khác → biến khỏi danh sách', (
@@ -175,7 +175,8 @@ void main() {
     testWidgets('Header có nút "Đóng"', (tester) async {
       await pumpViewer(tester, MediaViewerPresentation.overlay);
 
-      await tester.tap(find.byTooltip('Đóng'));
+      // Kiểu Viber: nút chữ "Đóng" ở góc phải thanh đầu.
+      await tester.tap(find.widgetWithText(TextButton, 'Đóng'));
       await tester.pump();
 
       expect(closeCount, 1);

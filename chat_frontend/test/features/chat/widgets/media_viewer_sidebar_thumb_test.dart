@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chat_frontend/data/models/attachment.dart';
 import 'package:chat_frontend/features/chat/widgets/media_viewer.dart';
@@ -74,6 +75,9 @@ void main() {
     await tester.tap(find.text('mở ảnh'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    // Kiểu Viber: dải ảnh nhỏ mặc định đóng — mở bằng nút trên thanh đầu.
+    await tester.tap(find.byTooltip('Hiện danh sách ảnh'));
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   testWidgets('Ảnh đang xem hiện rõ, các ảnh khác trong sidebar bị làm mờ', (
@@ -96,7 +100,7 @@ void main() {
     await openGallery(tester);
 
     // when — lùi về ảnh cũ hơn (mũi tên trái)
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byIcon(AppIcons.previous));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

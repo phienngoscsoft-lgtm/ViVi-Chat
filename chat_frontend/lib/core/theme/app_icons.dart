@@ -71,6 +71,16 @@ abstract final class AppIcons {
   static const IconData selectMultiple = PhosphorIconsLight.checkSquare;
   static const IconData recall = PhosphorIconsLight.arrowCounterClockwise;
 
+  // Trình xem ảnh / video.
+  static const IconData previous = PhosphorIconsLight.caretLeft;
+  static const IconData next = PhosphorIconsLight.caretRight;
+  static const IconData link = PhosphorIconsLight.link;
+  static const IconData rotate = PhosphorIconsLight.arrowClockwise;
+  static const IconData zoomIn = PhosphorIconsLight.magnifyingGlassPlus;
+  static const IconData zoomOut = PhosphorIconsLight.magnifyingGlassMinus;
+  static const IconData thumbnails = PhosphorIconsLight.squaresFour;
+  static const IconData thumbnailsActive = PhosphorIconsFill.squaresFour;
+
   static const IconData react = PhosphorIconsLight.heart;
   static const IconData reply = PhosphorIconsLight.arrowBendUpLeft;
   static const IconData forward = PhosphorIconsLight.arrowBendUpRight;

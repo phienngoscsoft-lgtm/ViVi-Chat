@@ -1,3 +1,4 @@
+import 'package:chat_frontend/core/theme/app_icons.dart';
 import 'package:chat_frontend/data/models/attachment.dart';
 import 'package:chat_frontend/features/chat/widgets/media_viewer.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +78,7 @@ void main() {
       );
 
       // when — lùi về ảnh cũ hơn (mũi tên trái)
-      await tester.tap(find.byIcon(Icons.chevron_left));
+      await tester.tap(find.byIcon(AppIcons.previous));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
@@ -153,7 +154,7 @@ void main() {
   ) async {
     await openViewer(tester, seed: [newest, middle]);
 
-    await tester.tap(find.byIcon(Icons.chevron_left));
+    await tester.tap(find.byIcon(AppIcons.previous));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

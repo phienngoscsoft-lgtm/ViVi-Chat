@@ -10,6 +10,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../services/file_downloader.dart';
 import '../../../services/image_clipboard.dart';
@@ -22,7 +23,6 @@ import 'media_viewer_menu.dart';
 import 'reaction_quick_action.dart';
 import 'reaction_users_sheet.dart';
 import 'reactions_badge.dart';
-import 'share_arrow_icon.dart';
 import 'video_poster.dart';
 import '../../../core/errors/user_facing_error.dart';
 import '../../../l10n/app_localizations.dart';
@@ -195,7 +195,9 @@ class _MediaViewerState extends State<MediaViewer>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_sidebarInitialized) {
-      _sidebarOpen = !usesMobileUi(context);
+      // Kiểu Viber: trình xem không có dải ảnh nhỏ bên cạnh — mặc định đóng,
+      // vẫn mở được bằng nút trên thanh đầu.
+      _sidebarOpen = false;
       _sidebarInitialized = true;
     }
   }
@@ -663,7 +665,7 @@ class _MediaViewerState extends State<MediaViewer>
             bottom: 0,
             child: Center(
               child: _NavArrow(
-                icon: Icons.chevron_left,
+                icon: AppIcons.previous,
                 onTap: () => _goTo(_index + 1), // Xem ảnh cũ hơn (quá khứ)
               ),
             ),
@@ -675,7 +677,7 @@ class _MediaViewerState extends State<MediaViewer>
             bottom: 0,
             child: Center(
               child: _NavArrow(
-                icon: Icons.chevron_right,
+                icon: AppIcons.next,
                 onTap: () => _goTo(_index - 1), // Xem ảnh mới hơn (tương lai)
               ),
             ),
@@ -735,60 +737,68 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final showSidebarToggle = onToggleSidebar != null && !usesMobileUi(context);
+    // Kiểu Viber: tên ở trái, các nút biểu tượng nét mảnh ở giữa/phải, chữ
+    // "Đóng" ở góc phải.
     return Container(
-      height: 48,
+      height: 52,
       color: Colors.black,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          if (onClose != null)
-            IconButton(
-              tooltip: AppLocalizations.of(context)!.close,
-              icon: const Icon(Icons.close, color: Colors.white),
-              onPressed: onClose,
-            )
-          else
-            const SizedBox(width: 48),
           Expanded(
-            child: Center(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
           if (onCopyImage != null)
             IconButton(
-              tooltip: AppLocalizations.of(context)!.copyImage,
-              icon: const Icon(Icons.image_outlined, color: Colors.white),
+              tooltip: l10n.copyImage,
+              icon: const Icon(AppIcons.copy, color: Colors.white, size: 22),
               onPressed: onCopyImage,
             ),
           if (onDownload != null)
             IconButton(
-              tooltip: AppLocalizations.of(context)!.downloadToDevice,
-              icon: const Icon(Icons.download_outlined, color: Colors.white),
+              tooltip: l10n.downloadToDevice,
+              icon: const Icon(
+                AppIcons.download,
+                color: Colors.white,
+                size: 22,
+              ),
               onPressed: onDownload,
             ),
           if (showSidebarToggle)
             IconButton(
-              tooltip: sidebarOpen
-                  ? AppLocalizations.of(context)!.hideImageList
-                  : AppLocalizations.of(context)!.showImageList,
+              tooltip: sidebarOpen ? l10n.hideImageList : l10n.showImageList,
               icon: Icon(
-                sidebarOpen ? Icons.view_sidebar : Icons.view_sidebar_outlined,
+                sidebarOpen ? AppIcons.thumbnailsActive : AppIcons.thumbnails,
                 color: Colors.white,
+                size: 22,
               ),
               onPressed: onToggleSidebar,
-            )
-          else
-            const SizedBox(width: 48),
+            ),
+          if (onClose != null) ...[
+            const SizedBox(width: 4),
+            TextButton(
+              onPressed: onClose,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              child: Text(l10n.close),
+            ),
+          ],
         ],
       ),
     );
@@ -959,16 +969,17 @@ class _NavArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Kiểu Viber: mũi tên mảnh ‹ › trên nền gần như trong suốt.
     return Material(
-      color: Colors.black54,
+      color: Colors.white.withValues(alpha: 0.08),
       shape: const CircleBorder(),
       child: InkWell(
         mouseCursor: WidgetStateMouseCursor.clickable,
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(icon, color: Colors.white, size: 28),
+          padding: const EdgeInsets.all(10),
+          child: Icon(icon, color: Colors.white, size: 26),
         ),
       ),
     );
@@ -1009,23 +1020,23 @@ class _Footer extends StatelessWidget {
     final wide = !usesMobileUi(context);
     final actions = <Widget>[
       _ToolbarButton(
-        icon: const ShareArrowIcon(),
+        icon: const Icon(AppIcons.forward),
         tooltip: AppLocalizations.of(context)!.share,
         onTap: onShare,
       ),
       if (onCopyImage != null)
         _ToolbarButton(
-          icon: const Icon(Icons.image_outlined),
+          icon: const Icon(AppIcons.copy),
           tooltip: AppLocalizations.of(context)!.copyImage,
           onTap: onCopyImage!,
         ),
       _ToolbarButton(
-        icon: const Icon(Icons.link),
+        icon: const Icon(AppIcons.link),
         tooltip: AppLocalizations.of(context)!.copyLink,
         onTap: onCopyLink,
       ),
       _ToolbarButton(
-        icon: const Icon(Icons.download_outlined),
+        icon: const Icon(AppIcons.download),
         tooltip: AppLocalizations.of(context)!.download,
         onTap: onDownload,
       ),
@@ -1053,17 +1064,17 @@ class _Footer extends StatelessWidget {
                 ...actions,
                 const _Sep(),
                 _ToolbarButton(
-                  icon: const Icon(Icons.rotate_right),
+                  icon: const Icon(AppIcons.rotate),
                   tooltip: 'Xoay',
                   onTap: onRotate,
                 ),
                 _ToolbarButton(
-                  icon: const Icon(Icons.zoom_in),
+                  icon: const Icon(AppIcons.zoomIn),
                   tooltip: AppLocalizations.of(context)!.zoomIn,
                   onTap: onZoomIn,
                 ),
                 _ToolbarButton(
-                  icon: const Icon(Icons.zoom_out),
+                  icon: const Icon(AppIcons.zoomOut),
                   tooltip: AppLocalizations.of(context)!.zoomOut,
                   onTap: onZoomOut,
                 ),
