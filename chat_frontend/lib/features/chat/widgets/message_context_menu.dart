@@ -316,12 +316,12 @@ Future<void> showMessageContextMenu(
 
 // Kích thước menu desktop — dùng chung cho cả lúc dựng widget lẫn lúc tính
 // hình học, nên chiều cao đo được luôn khớp chiều cao vẽ ra.
-const double _menuItemHeight = 34; // Kiểu Viber: mục gọn ~33px
+const double _menuItemHeight = 36; // Viber: lề 12×8 quanh biểu tượng 20
 const double _menuDividerHeight = 9; // 1px kẻ + 4px thở mỗi bên
-const double _menuVerticalPadding = 6;
+const double _menuVerticalPadding = 8;
 const double _menuBorderWidth = 0; // Viber: không viền, chỉ bóng mờ
-const double _menuCornerRadius = 14;
-const double _menuIconSize = 18;
+const double _menuCornerRadius = 20;
+const double _menuIconSize = 20;
 
 /// Kẻ chia nhóm thụt vào hai bên để không chạm mép thẻ — nếu kẻ chạy hết bề
 /// ngang, nó cắt ngang góc bo và thẻ trông như bị vỡ làm hai.
@@ -452,33 +452,39 @@ class _InstantMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = destructive ? AppColors.danger : AppColors.textPrimary;
-    return InkWell(
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      onTap: () => Navigator.of(context).pop(action),
-      hoverColor: AppColors.hover,
-      child: Container(
-        height: _menuItemHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            IconTheme.merge(
-              data: IconThemeData(size: _menuIconSize, color: color),
-              child: icon,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.2,
-                  color: color,
-                  fontWeight: FontWeight.w400,
+    // Viber: mục nguy hiểm chỉ tô đỏ biểu tượng, chữ vẫn màu thường.
+    final iconColor = destructive ? AppColors.danger : AppColors.textSecondary;
+    // Vệt hover là viên bo 8 thụt vào trong menu, không tràn sát mép.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => Navigator.of(context).pop(action),
+        hoverColor: AppColors.hover,
+        child: Container(
+          height: _menuItemHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              IconTheme.merge(
+                data: IconThemeData(size: _menuIconSize, color: iconColor),
+                child: icon,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.2,
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

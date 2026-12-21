@@ -4603,16 +4603,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       ),
       child: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
-          const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () {
-            ref.read(chatSearchOpenProvider.notifier).state = true;
-          },
-          const SingleActivator(LogicalKeyboardKey.keyF, control: true): () {
-            ref.read(chatSearchOpenProvider.notifier).state = true;
-          },
+          const SingleActivator(LogicalKeyboardKey.keyF, meta: true):
+              _openSearchFromShortcut,
+          const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+              _openSearchFromShortcut,
           const SingleActivator(LogicalKeyboardKey.escape): () {
-            if (ref.read(chatSearchOpenProvider)) {
-              ref.read(chatSearchOpenProvider.notifier).state = false;
-            }
+            if (ref.read(chatSearchOpenProvider)) _closeInlineSearch();
             // Ngăn kéo phủ lên khung chat nên Esc phải đóng được nó; panel nằm
             // cạnh thì giữ nguyên như trước (người dùng đóng bằng nút).
             if (sidePanelPresentationOf(context) ==
@@ -6142,6 +6138,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     if (index < 0 || index >= results.length) return;
     ref.read(activeSearchIndexProvider(widget.peerId).notifier).state = index;
     _applyHighlight(results[index].messageId);
+  }
+
+  /// ⌘F / Ctrl+F: mở thanh tìm, hoặc đưa con trỏ về ô tìm nếu đã mở.
+  void _openSearchFromShortcut() {
+    ref.read(chatSearchOpenProvider.notifier).state = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _searchFocusNode.requestFocus();
+    });
   }
 
   void _closeInlineSearch() {
