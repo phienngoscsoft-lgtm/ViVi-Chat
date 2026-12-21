@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ import 'avatar_with_presence.dart';
 import 'bubble_anchor.dart';
 import 'conversation_action_dialogs.dart';
 import 'conversation_action_overlay.dart';
+import 'conversation_hover_actions.dart';
+import '../../../core/layout/responsive.dart';
 import 'conversation_options_sheet.dart';
 import 'conversation_swipe_actions.dart';
 import 'invite_group_modal.dart';
@@ -139,6 +142,57 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
   final GlobalKey _rowKey = GlobalKey();
 
   Offset _tapPosition = Offset.zero;
+
+  /// Viber hiện thanh nút dọc sau khi rê chuột 0,5 giây — đủ lâu để lướt
+  /// chuột qua danh sách không làm các thanh nhấp nháy.
+  static const Duration _hoverActionsDelay = Duration(milliseconds: 500);
+  Timer? _hoverTimer;
+  bool _showHoverActions = false;
+
+  void _onRowHoverEnter() {
+    _hoverTimer?.cancel();
+    _hoverTimer = Timer(_hoverActionsDelay, () {
+      if (mounted) setState(() => _showHoverActions = true);
+    });
+  }
+
+  void _onRowHoverExit() {
+    _hoverTimer?.cancel();
+    if (_showHoverActions) setState(() => _showHoverActions = false);
+  }
+
+  @override
+  void dispose() {
+    _hoverTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _deleteWithConfirm(AppLocalizations l10n) async {
+    final confirmed = await showDeleteConversationConfirmDialog(context);
+    if (!mounted || !confirmed) return;
+    widget.onDelete();
+    AppToast.show(context, l10n.toastDeleteSuccess);
+  }
+
+  void _toggleMute(AppLocalizations l10n) {
+    final isMuted = widget.conversation.isMutedNow();
+    widget.onMute(isMuted ? null : -1);
+    AppToast.show(context, isMuted ? l10n.toastMuteOff : l10n.toastMuteForever);
+  }
+
+  Widget _buildHoverActions(AppLocalizations l10n) {
+    final isMuted = widget.conversation.isMutedNow();
+    return ConversationHoverActions(
+      hasUnread: _hasUnread,
+      isMuted: isMuted,
+      onToggleRead: _hasUnread ? widget.onMarkRead : widget.onMarkUnread,
+      onDelete: () => _deleteWithConfirm(l10n),
+      onToggleMute: () => _toggleMute(l10n),
+      readTooltip: _hasUnread ? l10n.markAsRead : l10n.markAsUnread,
+      deleteTooltip: l10n.deleteConversation,
+      muteTooltip: isMuted ? l10n.unmuteNotification : l10n.muteNotification,
+    );
+  }
 
   bool get _hasUnread => widget.conversation.unreadCount > 0;
 
@@ -690,16 +744,31 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
                     _menuController.open(position: _tapPosition);
                   },
                   hoverColor: AppColors.hover,
-                  child: Ink(
-                    decoration: BoxDecoration(
-                      color: widget.selected ? AppColors.selected : null,
-                      borderRadius: _rowRadius,
+                  child: MouseRegion(
+                    onEnter: (_) => _onRowHoverEnter(),
+                    onExit: (_) => _onRowHoverExit(),
+                    child: Stack(
+                      children: [
+                        Ink(
+                          decoration: BoxDecoration(
+                            color: widget.selected ? AppColors.selected : null,
+                            borderRadius: _rowRadius,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 12,
+                          ),
+                          child: _buildRowContent(context, l10n, assignedTag),
+                        ),
+                        if (_showHoverActions && !usesMobileUi(context))
+                          Positioned(
+                            left: 4,
+                            top: 6,
+                            bottom: 6,
+                            child: _buildHoverActions(l10n),
+                          ),
+                      ],
                     ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 10,
-                    ),
-                    child: _buildRowContent(context, l10n, assignedTag),
                   ),
                 ),
               ),
@@ -711,11 +780,9 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
   }
 
   /// Lề quanh ô của một dòng: thụt vào hai bên để ô chọn không chạm mép cột.
-  static const EdgeInsets _rowInset = EdgeInsets.symmetric(
-    horizontal: 4,
-    vertical: 1,
-  );
-  static const BorderRadius _rowRadius = BorderRadius.all(Radius.circular(10));
+  /// Viber: nền dòng thụt trái 4, phải 10, các dòng cách nhau 1px.
+  static const EdgeInsets _rowInset = EdgeInsets.fromLTRB(4, 0, 10, 1);
+  static const BorderRadius _rowRadius = BorderRadius.all(Radius.circular(12));
 
   /// Đủ chỗ cho tên + 2 dòng xem trước, để mọi dòng cao bằng nhau dù tin cuối
   /// ngắn hay dài.
@@ -774,7 +841,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: _hasUnread ? FontWeight.w700 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
@@ -782,7 +849,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
         ),
         if (isMuted) ...[
           const SizedBox(width: 4),
-          const Icon(AppIcons.muted, size: 13, color: AppColors.textSecondary),
+          const Icon(AppIcons.muted, size: 16, color: AppColors.textWeak),
         ],
       ],
     );
@@ -852,10 +919,8 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
                 widget.conversation.lastMessage.dateTime,
               ),
               style: TextStyle(
-                fontSize: 12,
-                color: _hasUnread
-                    ? AppColors.brandBlue
-                    : AppColors.textSecondary,
+                fontSize: 10,
+                color: _hasUnread ? AppColors.brandBlue : AppColors.textWeak,
                 fontWeight: _hasUnread ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
@@ -1075,7 +1140,8 @@ class _LastMessagePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextStyle(
       fontSize: 14,
-      height: 1.3,
+      // Viber: cao dòng 18px cho chữ 14.
+      height: 18 / 14,
       color: isUnread ? AppColors.textPrimary : AppColors.textSecondary,
       fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
     );

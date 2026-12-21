@@ -7,6 +7,8 @@ import 'package:chat_frontend/data/presence_repository.dart';
 import 'package:chat_frontend/features/chat/state/user_presence_state.dart';
 import 'package:chat_frontend/features/chat/widgets/conversation_tile.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
+import 'package:chat_frontend/features/chat/widgets/conversation_hover_actions.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,5 +167,32 @@ void main() {
       final ink = tester.widget<Ink>(find.byType(Ink).first);
       expect((ink.decoration! as BoxDecoration).color, isNull);
     });
+  });
+
+  group('Thanh nút khi rê chuột (kiểu Viber)', () {
+    testWidgets(
+      'Rê chuột lên dòng 0,5 giây → hiện thanh nút; rời chuột → ẩn',
+      (tester) async {
+        // given
+        await pumpTile(tester);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: Offset.zero);
+
+        // when — rê vào giữa dòng, chưa đủ 0,5 giây
+        await mouse.moveTo(tester.getCenter(find.byType(ConversationTile)));
+        await tester.pump(const Duration(milliseconds: 200));
+
+        // then
+        expect(find.byType(ConversationHoverActions), findsNothing);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(ConversationHoverActions), findsOneWidget);
+
+        await mouse.moveTo(const Offset(1000, 1000));
+        await tester.pump();
+        expect(find.byType(ConversationHoverActions), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
   });
 }

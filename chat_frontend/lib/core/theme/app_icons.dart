@@ -55,6 +55,9 @@ abstract final class AppIcons {
   // Dòng danh sách
   static const IconData pinned = PhosphorIconsFill.pushPin;
   static const IconData muted = PhosphorIconsLight.bellSlash;
+  static const IconData unmuted = PhosphorIconsLight.bell;
+  static const IconData markRead = PhosphorIconsLight.envelopeOpen;
+  static const IconData markUnread = PhosphorIconsLight.envelopeSimple;
 
   // Ô gõ
   static const IconData sticker = PhosphorIconsLight.sticker;
