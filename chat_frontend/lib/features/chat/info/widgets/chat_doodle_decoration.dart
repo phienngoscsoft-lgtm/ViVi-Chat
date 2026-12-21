@@ -78,8 +78,8 @@ class _ChatDoodlePainter extends BoxPainter {
   ];
 
   /// Khoảng cách lưới và cỡ hình (px logic).
-  static const double _cell = 52;
-  static const double _minSize = 20;
+  static const double _cell = 44;
+  static const double _minSize = 18;
   static const double _sizeRange = 8;
 
   void _onFontsChanged() {

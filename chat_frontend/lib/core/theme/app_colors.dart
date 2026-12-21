@@ -35,7 +35,7 @@ class AppColors {
   static const Color chatBg = Color(0xFFF1F0EE);
 
   /// Nét hình vẽ mờ trên nền khung chat mặc định (đo từ nền mặc định Viber).
-  static const Color chatDoodle = Color(0xFFE4E1DA);
+  static const Color chatDoodle = Color(0xFFE6E3DD);
 
   /// Chip lọc đang chọn ở đầu danh sách: nền xanh rất nhạt + viền màu
   /// thương hiệu. Chip chưa chọn dùng [paneAltBg], không viền.

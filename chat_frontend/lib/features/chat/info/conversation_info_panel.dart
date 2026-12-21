@@ -92,81 +92,395 @@ class ConversationInfoPanel extends ConsumerWidget {
     // Feature 014 US2 — Khi đang ở subview (Quản lý nhóm / Danh sách
     // thành viên), subview render header back riêng → bypass _PanelHeader
     // outer.
+    // Kiểu Viber: không có thanh tiêu đề — ảnh lớn nằm sát mép trên, nút ✕
+    // tròn đè lên góc phải ảnh.
     return Container(
       color: AppColors.paneBg,
-      child: Column(
+      child: Stack(
         children: [
-          if (!inSubview && !isMobile)
-            _PanelHeader(
-              showCloseButton: showCloseButton,
-              onClose: () =>
-                  ref.read(infoPanelOpenProvider.notifier).state = false,
-            ),
-          Expanded(
-            child: infoAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => _ErrorView(
-                error: e,
-                onRetry: () =>
-                    ref.invalidate(conversationInfoProvider(conversationId)),
-              ),
-              data: (info) {
-                // Subview "Nhắc hẹn" — mở trong panel cho cả DM lẫn nhóm.
-                if (reminderOpen) {
-                  return ReminderBoardView(
-                    conversationId: conversationId,
-                    peerId: peerId,
-                  );
-                }
-                // Feature 027 — subview "Bảng tin hội thoại" (ghim + bình chọn).
-                if (boardOpen) {
-                  return ConversationBoardView(
-                    conversationId: conversationId,
-                    peerId: peerId,
-                    isRoom: info.isRoom,
-                    myUserId: ref.read(myUserIdProvider).valueOrNull ?? '',
-                    // Quản trị viên nhóm xoá được ghi chú của người khác.
-                    canModerate: info.myRole == 'admin',
-                  );
-                }
-                // Feature 014 — Branch ROOM/DM: ROOM render RoomInfoBody
-                // (header composite + 4 quick actions + section "Thành viên"
-                // + 3 section media/file/link reuse). DM giữ logic feature
-                // 013 với InfoHeader peer + 3 quick actions.
-                final mediaSection = _MediaSectionContainer(
-                  conversationId: conversationId,
-                  peerId: peerId,
-                  totalCount: info.mediaCount,
-                );
-                final filesSection = _FilesSectionContainer(
-                  conversationId: conversationId,
-                  peerId: peerId,
-                  totalCount: info.fileCount,
-                );
-                final linksSection = _LinksSectionContainer(
-                  conversationId: conversationId,
-                  peerId: peerId,
-                  totalCount: info.linkCount,
-                );
+          Positioned.fill(
+            child: Column(
+              children: [
+                Expanded(
+                  child: infoAsync.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => _ErrorView(
+                      error: e,
+                      onRetry: () => ref.invalidate(
+                        conversationInfoProvider(conversationId),
+                      ),
+                    ),
+                    data: (info) {
+                      // Subview "Nhắc hẹn" — mở trong panel cho cả DM lẫn nhóm.
+                      if (reminderOpen) {
+                        return ReminderBoardView(
+                          conversationId: conversationId,
+                          peerId: peerId,
+                        );
+                      }
+                      // Feature 027 — subview "Bảng tin hội thoại" (ghim + bình chọn).
+                      if (boardOpen) {
+                        return ConversationBoardView(
+                          conversationId: conversationId,
+                          peerId: peerId,
+                          isRoom: info.isRoom,
+                          myUserId:
+                              ref.read(myUserIdProvider).valueOrNull ?? '',
+                          // Quản trị viên nhóm xoá được ghi chú của người khác.
+                          canModerate: info.myRole == 'admin',
+                        );
+                      }
+                      // Feature 014 — Branch ROOM/DM: ROOM render RoomInfoBody
+                      // (header composite + 4 quick actions + section "Thành viên"
+                      // + 3 section media/file/link reuse). DM giữ logic feature
+                      // 013 với InfoHeader peer + 3 quick actions.
+                      final mediaSection = _MediaSectionContainer(
+                        conversationId: conversationId,
+                        peerId: peerId,
+                        totalCount: info.mediaCount,
+                      );
+                      final filesSection = _FilesSectionContainer(
+                        conversationId: conversationId,
+                        peerId: peerId,
+                        totalCount: info.fileCount,
+                      );
+                      final linksSection = _LinksSectionContainer(
+                        conversationId: conversationId,
+                        peerId: peerId,
+                        totalCount: info.linkCount,
+                      );
 
-                // Feature 030 (FR-021) — Kho cá nhân: hiển thị thêm mục Nhắc hẹn cá nhân
-                // bên cạnh 3 mục kho lưu trữ.
-                if (info.isSelfStore) {
-                  return ListView(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    children: [
-                      const _SelfStoreInfoHeader(),
-                      // Feature 031 (FR-006) — Dung lượng kho ngay dưới tiêu đề.
-                      const StorageUsageCard(dense: true),
-                      Container(
-                        color: Colors.white,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                      // Feature 030 (FR-021) — Kho cá nhân: hiển thị thêm mục Nhắc hẹn cá nhân
+                      // bên cạnh 3 mục kho lưu trữ.
+                      if (info.isSelfStore) {
+                        return ListView(
+                          padding: const EdgeInsets.only(bottom: 24),
                           children: [
-                            _OptionRow(
+                            const _SelfStoreInfoHeader(),
+                            // Feature 031 (FR-006) — Dung lượng kho ngay dưới tiêu đề.
+                            const StorageUsageCard(dense: true),
+                            Container(
+                              color: Colors.white,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _OptionRow(
+                                    icon: Icons.alarm,
+                                    title: AppLocalizations.of(
+                                      context,
+                                    )!.appointment,
+                                    showChevron: true,
+                                    onTap: () =>
+                                        ref
+                                                .read(
+                                                  reminderBoardOpenProvider
+                                                      .notifier,
+                                                )
+                                                .state =
+                                            true,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            mediaSection,
+                            filesSection,
+                            linksSection,
+                          ],
+                        );
+                      }
+
+                      if (info.isRoom) {
+                        // Priority: members list > manage > info body.
+                        if (membersListOpen) {
+                          return RoomMembersListView(info: info);
+                        }
+                        if (blockedOpen) {
+                          return RoomBlockedView(info: info);
+                        }
+                        // Feature 037 — mở chồng lên màn Quản lý nhóm như subview
+                        // trưởng/phó nhóm: đóng thì quay về đó.
+                        if (joinRequestsOpen) {
+                          return RoomJoinRequestsView(info: info);
+                        }
+                        // Đặt TRƯỚC manageOpen: subview này mở chồng lên màn Quản lý
+                        // nhóm, đóng nó phải quay về đó chứ không về thẳng info.
+                        if (leadersOpen) {
+                          return RoomLeadersView(info: info);
+                        }
+                        if (manageOpen) {
+                          return RoomManageView(info: info);
+                        }
+                        return RoomInfoBody(
+                          info: info,
+                          conversationId: conversationId,
+                          mediaSection: mediaSection,
+                          filesSection: filesSection,
+                          linksSection: linksSection,
+                        );
+                      }
+
+                      final l10n = AppLocalizations.of(context)!;
+                      final peer = info.peer;
+                      if (peer == null) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              l10n.errNoPeerData,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        );
+                      }
+                      if (isMobile) {
+                        return Container(
+                          color: const Color(0xFFF4F5F7),
+                          child: ListView(
+                            padding: EdgeInsets.zero,
+                            children: [
+                              // Khối 1: Header + 4 Quick Actions (nền trắng)
+                              Container(
+                                color: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 24,
+                                ),
+                                child: Column(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => PeerProfileDialog.show(
+                                        context,
+                                        peerId: peer.id,
+                                      ),
+                                      child: AvatarWithPresence(
+                                        displayName: peer.displayName,
+                                        seed: peer.id,
+                                        avatar: peer.avatar,
+                                        size: 88,
+                                        isOnline: false, // Ẩn chấm xanh online
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      peer.displayName,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    _MobileQuickActions(
+                                      info: info,
+                                      peerId: peerId,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 8,
+                              ), // Dải ngăn cách xám 8px
+                              // Khối 2: Nhóm tùy chọn 1 (nền trắng)
+                              Container(
+                                color: Colors.white,
+                                child: Column(
+                                  children: [
+                                    _OptionRow(
+                                      icon: Icons.edit_outlined,
+                                      title: l10n.changeAlias,
+                                      enabled: info.hasRealConversation,
+                                      onTap: info.hasRealConversation
+                                          ? () =>
+                                                _showEditNicknameDialogInPanel(
+                                                  context,
+                                                  ref,
+                                                  info,
+                                                  peer,
+                                                )
+                                          : () => AppToast.show(
+                                              context,
+                                              l10n.needFirstMessage,
+                                            ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 8,
+                              ), // Dải ngăn cách xám 8px
+                              Container(
+                                color: Colors.white,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        16,
+                                        12,
+                                        16,
+                                        4,
+                                      ),
+                                      child: Text(
+                                        l10n.conversationBoard,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                    _OptionRow(
+                                      icon: Icons.alarm,
+                                      title: l10n.reminderBoard,
+                                      showChevron: true,
+                                      onTap: () =>
+                                          ref
+                                                  .read(
+                                                    reminderBoardOpenProvider
+                                                        .notifier,
+                                                  )
+                                                  .state =
+                                              true,
+                                    ),
+                                    _OptionRow(
+                                      icon: Icons.description_outlined,
+                                      title: l10n.pinnedNotesPolls,
+                                      showChevron: true,
+                                      onTap: () =>
+                                          ref
+                                                  .read(
+                                                    conversationBoardOpenProvider
+                                                        .notifier,
+                                                  )
+                                                  .state =
+                                              true,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 8,
+                              ), // Dải ngăn cách xám 8px
+                              // Khối 3: Nhóm tùy chọn 2 - Media (nền trắng)
+                              MobileStorageShortcut(
+                                conversationId: conversationId,
+                                peerId: peerId,
+                                totalCount:
+                                    info.mediaCount +
+                                    info.fileCount +
+                                    info.linkCount,
+                              ),
+                              const SizedBox(
+                                height: 8,
+                              ), // Dải ngăn cách xám 8px
+                              // Khối 4: Nhóm tùy chọn 3 - Nhóm chung (nền trắng)
+                              Container(
+                                color: Colors.white,
+                                child: Column(
+                                  children: [
+                                    _OptionRow(
+                                      icon: Icons.group_add_outlined,
+                                      title: l10n.createGroupWith(
+                                        peer.displayName,
+                                      ),
+                                      showChevron: true,
+                                      onTap: () {
+                                        final query = (peer.id.isNotEmpty)
+                                            ? '?seedPeerId=${peer.id}'
+                                            : '';
+                                        context.push('/rooms/new$query');
+                                      },
+                                    ),
+                                    const Divider(
+                                      height: 1,
+                                      indent: 50,
+                                      color: Color(0xFFEEEEEE),
+                                    ),
+                                    _OptionRow(
+                                      icon: Icons.person_add_alt_1_outlined,
+                                      title:
+                                          'Add ${peer.displayName} to groups',
+                                      showChevron: true,
+                                      onTap: () {
+                                        AppToast.show(
+                                          context,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.featureInDevelopmentPlain,
+                                        );
+                                      },
+                                    ),
+                                    const Divider(
+                                      height: 1,
+                                      indent: 50,
+                                      color: Color(0xFFEEEEEE),
+                                    ),
+                                    _OptionRow(
+                                      icon: Icons.groups_outlined,
+                                      title: 'View groups in common (1)',
+                                      showChevron: true,
+                                      onTap: () {
+                                        AppToast.show(
+                                          context,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.featureInDevelopmentPlain,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ClearChatHistoryTile(
+                                conversationId: conversationId,
+                                chatCacheId: peerId,
+                              ),
+                              const SizedBox(height: 32), // Padding dưới cùng
+                            ],
+                          ),
+                        );
+                      }
+                      return ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          InfoHeader(
+                            conversationId: conversationId,
+                            peer: peer,
+                            isOnline: ref.watch(
+                              userPresenceProvider.select(
+                                (presence) => presence.isOnline(peer.id),
+                              ),
+                            ),
+                            presenceText: presenceLabel(
+                              ref.watch(
+                                userPresenceProvider.select(
+                                  (presence) => presence.presenceOf(peer.id),
+                                ),
+                              ),
+                              AppLocalizations.of(context)!,
+                              serverNow: ref
+                                  .read(userPresenceProvider.notifier)
+                                  .serverNow,
+                            ),
+                            canEditNickname: info.hasRealConversation,
+                          ),
+                          InfoQuickActions(info: info),
+                          const SizedBox(height: 8),
+                          Container(
+                            color: Colors.white,
+                            child: _OptionRow(
                               icon: Icons.alarm,
                               title: AppLocalizations.of(context)!.appointment,
                               showChevron: true,
+                              // Mở subview ngay trong panel (xem nhánh `reminderOpen`
+                              // ở đầu build) — giống DM mobile và nhóm. Trước đây
+                              // push route `/chat/:peerId/info/reminders`, route này
+                              // chưa từng được khai báo trong router nên rơi vào màn
+                              // lỗi của go_router.
                               onTap: () =>
                                   ref
                                           .read(
@@ -175,355 +489,63 @@ class ConversationInfoPanel extends ConsumerWidget {
                                           .state =
                                       true,
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      mediaSection,
-                      filesSection,
-                      linksSection,
-                    ],
-                  );
-                }
-
-                if (info.isRoom) {
-                  // Priority: members list > manage > info body.
-                  if (membersListOpen) {
-                    return RoomMembersListView(info: info);
-                  }
-                  if (blockedOpen) {
-                    return RoomBlockedView(info: info);
-                  }
-                  // Feature 037 — mở chồng lên màn Quản lý nhóm như subview
-                  // trưởng/phó nhóm: đóng thì quay về đó.
-                  if (joinRequestsOpen) {
-                    return RoomJoinRequestsView(info: info);
-                  }
-                  // Đặt TRƯỚC manageOpen: subview này mở chồng lên màn Quản lý
-                  // nhóm, đóng nó phải quay về đó chứ không về thẳng info.
-                  if (leadersOpen) {
-                    return RoomLeadersView(info: info);
-                  }
-                  if (manageOpen) {
-                    return RoomManageView(info: info);
-                  }
-                  return RoomInfoBody(
-                    info: info,
-                    conversationId: conversationId,
-                    mediaSection: mediaSection,
-                    filesSection: filesSection,
-                    linksSection: linksSection,
-                  );
-                }
-
-                final l10n = AppLocalizations.of(context)!;
-                final peer = info.peer;
-                if (peer == null) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n.errNoPeerData,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  );
-                }
-                if (isMobile) {
-                  return Container(
-                    color: const Color(0xFFF4F5F7),
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        // Khối 1: Header + 4 Quick Actions (nền trắng)
-                        Container(
-                          color: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 24),
-                          child: Column(
-                            children: [
-                              GestureDetector(
-                                onTap: () => PeerProfileDialog.show(
-                                  context,
-                                  peerId: peer.id,
-                                ),
-                                child: AvatarWithPresence(
-                                  displayName: peer.displayName,
-                                  seed: peer.id,
-                                  avatar: peer.avatar,
-                                  size: 88,
-                                  isOnline: false, // Ẩn chấm xanh online
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                peer.displayName,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              _MobileQuickActions(info: info, peerId: peerId),
-                            ],
                           ),
-                        ),
-                        const SizedBox(height: 8), // Dải ngăn cách xám 8px
-                        // Khối 2: Nhóm tùy chọn 1 (nền trắng)
-                        Container(
-                          color: Colors.white,
-                          child: Column(
-                            children: [
-                              _OptionRow(
-                                icon: Icons.edit_outlined,
-                                title: l10n.changeAlias,
-                                enabled: info.hasRealConversation,
-                                onTap: info.hasRealConversation
-                                    ? () => _showEditNicknameDialogInPanel(
-                                        context,
-                                        ref,
-                                        info,
-                                        peer,
-                                      )
-                                    : () => AppToast.show(
-                                        context,
-                                        l10n.needFirstMessage,
-                                      ),
-                              ),
-                            ],
+                          const SizedBox(height: 8),
+                          mediaSection,
+                          filesSection,
+                          linksSection,
+                          const SizedBox(height: 8),
+                          ClearChatHistoryTile(
+                            conversationId: conversationId,
+                            chatCacheId: peerId,
                           ),
-                        ),
-                        const SizedBox(height: 8), // Dải ngăn cách xám 8px
-                        Container(
-                          color: Colors.white,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  12,
-                                  16,
-                                  4,
-                                ),
-                                child: Text(
-                                  l10n.conversationBoard,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              _OptionRow(
-                                icon: Icons.alarm,
-                                title: l10n.reminderBoard,
-                                showChevron: true,
-                                onTap: () =>
-                                    ref
-                                            .read(
-                                              reminderBoardOpenProvider
-                                                  .notifier,
-                                            )
-                                            .state =
-                                        true,
-                              ),
-                              _OptionRow(
-                                icon: Icons.description_outlined,
-                                title: l10n.pinnedNotesPolls,
-                                showChevron: true,
-                                onTap: () =>
-                                    ref
-                                            .read(
-                                              conversationBoardOpenProvider
-                                                  .notifier,
-                                            )
-                                            .state =
-                                        true,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8), // Dải ngăn cách xám 8px
-                        // Khối 3: Nhóm tùy chọn 2 - Media (nền trắng)
-                        MobileStorageShortcut(
-                          conversationId: conversationId,
-                          peerId: peerId,
-                          totalCount:
-                              info.mediaCount + info.fileCount + info.linkCount,
-                        ),
-                        const SizedBox(height: 8), // Dải ngăn cách xám 8px
-                        // Khối 4: Nhóm tùy chọn 3 - Nhóm chung (nền trắng)
-                        Container(
-                          color: Colors.white,
-                          child: Column(
-                            children: [
-                              _OptionRow(
-                                icon: Icons.group_add_outlined,
-                                title: l10n.createGroupWith(peer.displayName),
-                                showChevron: true,
-                                onTap: () {
-                                  final query = (peer.id.isNotEmpty)
-                                      ? '?seedPeerId=${peer.id}'
-                                      : '';
-                                  context.push('/rooms/new$query');
-                                },
-                              ),
-                              const Divider(
-                                height: 1,
-                                indent: 50,
-                                color: Color(0xFFEEEEEE),
-                              ),
-                              _OptionRow(
-                                icon: Icons.person_add_alt_1_outlined,
-                                title: 'Add ${peer.displayName} to groups',
-                                showChevron: true,
-                                onTap: () {
-                                  AppToast.show(
-                                    context,
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.featureInDevelopmentPlain,
-                                  );
-                                },
-                              ),
-                              const Divider(
-                                height: 1,
-                                indent: 50,
-                                color: Color(0xFFEEEEEE),
-                              ),
-                              _OptionRow(
-                                icon: Icons.groups_outlined,
-                                title: 'View groups in common (1)',
-                                showChevron: true,
-                                onTap: () {
-                                  AppToast.show(
-                                    context,
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.featureInDevelopmentPlain,
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ClearChatHistoryTile(
-                          conversationId: conversationId,
-                          chatCacheId: peerId,
-                        ),
-                        const SizedBox(height: 32), // Padding dưới cùng
-                      ],
-                    ),
-                  );
-                }
-                return ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    InfoHeader(
-                      conversationId: conversationId,
-                      peer: peer,
-                      isOnline: ref.watch(
-                        userPresenceProvider.select(
-                          (presence) => presence.isOnline(peer.id),
-                        ),
-                      ),
-                      presenceText: presenceLabel(
-                        ref.watch(
-                          userPresenceProvider.select(
-                            (presence) => presence.presenceOf(peer.id),
-                          ),
-                        ),
-                        AppLocalizations.of(context)!,
-                        serverNow: ref
-                            .read(userPresenceProvider.notifier)
-                            .serverNow,
-                      ),
-                      canEditNickname: info.hasRealConversation,
-                    ),
-                    InfoQuickActions(info: info),
-                    const SizedBox(height: 8),
-                    Container(
-                      color: Colors.white,
-                      child: _OptionRow(
-                        icon: Icons.alarm,
-                        title: AppLocalizations.of(context)!.appointment,
-                        showChevron: true,
-                        // Mở subview ngay trong panel (xem nhánh `reminderOpen`
-                        // ở đầu build) — giống DM mobile và nhóm. Trước đây
-                        // push route `/chat/:peerId/info/reminders`, route này
-                        // chưa từng được khai báo trong router nên rơi vào màn
-                        // lỗi của go_router.
-                        onTap: () =>
-                            ref.read(reminderBoardOpenProvider.notifier).state =
-                                true,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    mediaSection,
-                    filesSection,
-                    linksSection,
-                    const SizedBox(height: 8),
-                    ClearChatHistoryTile(
-                      conversationId: conversationId,
-                      chatCacheId: peerId,
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-                );
-              },
+                          const SizedBox(height: 24),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
+          if (!inSubview && !isMobile && showCloseButton)
+            Positioned(
+              top: 10,
+              right: 10,
+              child: _HeroCloseButton(
+                onClose: () =>
+                    ref.read(infoPanelOpenProvider.notifier).state = false,
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-/// Thanh header panel — tiêu đề "Thông tin hội thoại" + nút X (chỉ wide-layout).
-/// Mobile fullscreen route đã có AppBar riêng nên ẩn nút X.
-class _PanelHeader extends StatelessWidget {
-  const _PanelHeader({required this.showCloseButton, required this.onClose});
+/// Nút ✕ tròn mờ đè lên góc phải ảnh lớn đầu bảng Info.
+class _HeroCloseButton extends StatelessWidget {
+  const _HeroCloseButton({required this.onClose});
 
-  final bool showCloseButton;
   final VoidCallback onClose;
-
-  static const double _height = 64;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Container(
-      height: _height,
-      decoration: const BoxDecoration(
-        color: AppColors.paneBg,
-        border: Border(bottom: BorderSide(color: AppColors.divider, width: 1)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        children: [
-          // Spacer trái cân với nút X bên phải → tiêu đề căn giữa.
-          if (showCloseButton) const SizedBox(width: 40),
-          Expanded(
-            child: Text(
-              l10n.conversationInfo,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
+    return Tooltip(
+      message: AppLocalizations.of(context)!.close,
+      child: Material(
+        color: const Color(0x33000000),
+        shape: const CircleBorder(),
+        child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
+          customBorder: const CircleBorder(),
+          onTap: onClose,
+          child: const SizedBox(
+            width: 30,
+            height: 30,
+            child: Icon(AppIcons.close, size: 18, color: AppColors.textInverse),
           ),
-          if (showCloseButton)
-            IconButton(
-              tooltip: l10n.close,
-              icon: const Icon(Icons.close, size: 20),
-              onPressed: onClose,
-            ),
-        ],
+        ),
       ),
     );
   }

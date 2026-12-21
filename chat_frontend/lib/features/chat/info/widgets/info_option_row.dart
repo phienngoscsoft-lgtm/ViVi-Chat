@@ -60,7 +60,8 @@ class InfoOptionRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                label,
+                // Nhãn nút cũ có thể chứa xuống dòng ("Thêm\nthành viên").
+                label.replaceAll('\n', ' '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 14, color: foreground),

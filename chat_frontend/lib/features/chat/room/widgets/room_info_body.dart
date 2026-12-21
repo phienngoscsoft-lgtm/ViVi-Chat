@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../data/models/conversation_info.dart';
 import '../../info/conversation_info_state.dart';
@@ -12,6 +13,7 @@ import 'room_info_header.dart';
 import 'room_quick_actions.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../info/conversation_info_panel.dart' show MobileStorageShortcut;
+import '../../info/widgets/info_option_row.dart';
 
 /// Feature 014 — Body của Info Panel khi đang xem ROOM.
 class RoomInfoBody extends ConsumerWidget {
@@ -44,50 +46,28 @@ class RoomInfoBody extends ConsumerWidget {
         const SizedBox(height: 4),
         RoomQuickActions(info: info),
         const SizedBox(height: 8),
-        Container(
-          color: Colors.white,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(
-                  l10n.groupBoard,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.alarm, color: AppColors.textPrimary),
-                title: Text(l10n.reminderBoard),
-                trailing: const Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: Colors.grey,
-                ),
-                onTap: () =>
-                    ref.read(reminderBoardOpenProvider.notifier).state = true,
-              ),
-              ListTile(
-                leading: const Icon(
-                  Icons.description_outlined,
-                  color: AppColors.textPrimary,
-                ),
-                title: Text(l10n.pinnedNotesPolls),
-                trailing: const Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: Colors.grey,
-                ),
-                onTap: () =>
-                    ref.read(conversationBoardOpenProvider.notifier).state =
-                        true,
-              ),
-            ],
+        // Kiểu Viber: nhãn nhóm xám nhỏ, các dòng 44px như phần còn lại.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+          child: Text(
+            l10n.groupBoard,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
           ),
+        ),
+        InfoOptionRow(
+          icon: AppIcons.reminder,
+          label: l10n.reminderBoard,
+          onTap: () =>
+              ref.read(reminderBoardOpenProvider.notifier).state = true,
+        ),
+        InfoOptionRow(
+          icon: AppIcons.notes,
+          label: l10n.pinnedNotesPolls,
+          onTap: () =>
+              ref.read(conversationBoardOpenProvider.notifier).state = true,
         ),
         const SizedBox(height: 8),
         InfoSection(
