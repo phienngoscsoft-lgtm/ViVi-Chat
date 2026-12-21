@@ -9,7 +9,9 @@ import 'emoji_image.dart';
 /// Bộ 6 emoji reaction theo thứ tự thanh chọn của Viber: tim đứng đầu, rồi
 /// cười, ngạc nhiên, buồn, giận, thích. Tách thành const để mọi nơi (picker /
 /// badge / context menu) cùng tham chiếu.
-const List<String> kReactionEmojis = ['❤️', '😆', '😮', '😢', '😠', '👍'];
+/// Bộ cảm xúc nhanh theo thứ tự của Viber. Cảm xúc cũ (😆 😠) đã thả trước
+/// đây vẫn hiển thị bình thường — chỉ bảng chọn đổi.
+const List<String> kReactionEmojis = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 
 /// Bấm một lần vào nút ♡ cạnh tin là thả tim ngay (như Viber).
 const String kQuickReactionEmoji = '❤️';

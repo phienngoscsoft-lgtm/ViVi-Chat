@@ -233,6 +233,18 @@ const List<Color> _festivePalette = [
 ];
 
 const Map<String, List<Color>> _reactionPalettes = {
+  '😂': [
+    Color(0xFFFFB300),
+    Color(0xFFFFD54F),
+    Color(0xFFFF7043),
+    Color(0xFF66BB6A),
+  ],
+  '😡': [
+    Color(0xFFE53935),
+    Color(0xFFFF7043),
+    Color(0xFFFFA726),
+    Color(0xFF8D6E63),
+  ],
   '👍': [
     Color(0xFF1E88E5),
     Color(0xFF42A5F5),

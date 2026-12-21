@@ -475,8 +475,24 @@ class _MessageBubbleState extends State<MessageBubble> {
 
   bool get _canReact => widget.onReactionSelect != null;
 
+  /// Kiểu Viber trên máy tính: không có thanh nút nổi khi rê chuột — ♡/↪
+  /// thường trực cạnh tin, nút Trả lời thế chỗ hàng giờ, còn lại ở menu chuột
+  /// phải. Album vẫn giữ thanh nút vì mỗi ô ảnh có thao tác riêng.
+  bool get _viberHoverMode => _sideHeartShown && widget.albumCells == null;
+
   bool get _toolbarVisible =>
-      _canShow && (_onBubble || _onActions || _onLike || _onPicker);
+      _canShow &&
+      !_viberHoverMode &&
+      (_onBubble || _onActions || _onLike || _onPicker);
+
+  /// Chuột đang nằm trên tin (chế độ Viber) → hàng giờ đổi thành nút Trả lời.
+  bool _replySlotHovered = false;
+
+  void _onBubbleHoverChanged(bool hovered) {
+    _setHover(() => _onBubble = hovered);
+    if (!_viberHoverMode || _replySlotHovered == hovered || !mounted) return;
+    setState(() => _replySlotHovered = hovered);
+  }
 
   bool get _pickerVisible => _canShow && _canReact && (_onLike || _onPicker);
 
@@ -1095,10 +1111,19 @@ class _MessageBubbleState extends State<MessageBubble> {
       _canReact;
 
   Widget _withViberSideActions(Widget bubble, bool isAttachment) {
-    final heart = _ViberSideButton(
-      icon: AppIcons.react,
-      tooltip: AppLocalizations.of(context)!.addReaction,
-      onTap: () => _selectReaction(kQuickReactionEmoji),
+    // Rê lên ♡ mở bảng chọn cảm xúc (như Viber); bấm thẳng là thả tim. Key
+    // `_inlineLikeKey` để bảng neo đúng nút này — cụm cảm xúc (nơi key này
+    // cũng được dùng) chỉ hiện khi tin đã có cảm xúc, lúc đó ♡ này không vẽ.
+    final heart = SafeHoverRegion(
+      onHoverChanged: (hovered) => _setHover(() => _onLike = hovered),
+      child: KeyedSubtree(
+        key: _inlineLikeKey,
+        child: _ViberSideButton(
+          icon: AppIcons.react,
+          tooltip: AppLocalizations.of(context)!.addReaction,
+          onTap: () => _selectReaction(kQuickReactionEmoji),
+        ),
+      ),
     );
     // Viber chỉ có nút ↪ cạnh ảnh / video / tệp.
     final forward = isAttachment && widget.onForward != null
@@ -1736,42 +1761,56 @@ class _MessageBubbleState extends State<MessageBubble> {
             // góc dưới phải bong bóng, kể cả giữa cụm.
             ...[
               const SizedBox(height: 4),
-              // Giờ nằm góc dưới phải bong bóng như Viber.
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (widget.isPinned) ...[
-                    Icon(
-                      Icons.push_pin,
-                      size: 11,
-                      color: useSolidBubble
-                          ? AppColors.onBubbleMeSolid
-                          : AppColors.brandBlue,
+              // Giờ nằm góc dưới phải bong bóng như Viber; rê chuột lên tin
+              // thì chỗ này thành nút Trả lời.
+              if (_replySlotHovered &&
+                  _viberHoverMode &&
+                  widget.onReply != null)
+                _ReplySlotButton(
+                  color: mutedOnBubble,
+                  tooltip: AppLocalizations.of(context)!.reply,
+                  onTap: widget.onReply!,
+                )
+              else
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (widget.isPinned) ...[
+                      Icon(
+                        Icons.push_pin,
+                        size: 11,
+                        color: useSolidBubble
+                            ? AppColors.onBubbleMeSolid
+                            : AppColors.brandBlue,
+                      ),
+                      const SizedBox(width: 2),
+                    ],
+                    if (widget.isBookmarked) ...[
+                      const Icon(
+                        Icons.star,
+                        size: 11,
+                        color: Color(0xFFF5B100),
+                      ),
+                      const SizedBox(width: 2),
+                    ],
+                    Text(
+                      _formatHHmm(widget.timestamp),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: mutedOnBubble,
+                        height: 1.0,
+                      ),
                     ),
-                    const SizedBox(width: 2),
+                    if (widget.isMe && !isFailed) ...[
+                      const SizedBox(width: 3),
+                      _buildDeliveryTick(
+                        onSolid: useSolidBubble,
+                        mutedColor: mutedOnBubble,
+                      ),
+                    ],
                   ],
-                  if (widget.isBookmarked) ...[
-                    const Icon(Icons.star, size: 11, color: Color(0xFFF5B100)),
-                    const SizedBox(width: 2),
-                  ],
-                  Text(
-                    _formatHHmm(widget.timestamp),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: mutedOnBubble,
-                      height: 1.0,
-                    ),
-                  ),
-                  if (widget.isMe && !isFailed) ...[
-                    const SizedBox(width: 3),
-                    _buildDeliveryTick(
-                      onSolid: useSolidBubble,
-                      mutedColor: mutedOnBubble,
-                    ),
-                  ],
-                ],
-              ),
+                ),
             ],
           ],
         ),
@@ -2209,7 +2248,7 @@ class _MessageBubbleState extends State<MessageBubble> {
     // pointer hover → callback không bao giờ chạy.
     return SafeHoverRegion(
       enabled: _canShow,
-      onHoverChanged: (hovered) => _setHover(() => _onBubble = hovered),
+      onHoverChanged: _onBubbleHoverChanged,
       child: row,
     );
   }
@@ -2404,6 +2443,35 @@ class _TappableAvatar extends StatelessWidget {
 }
 
 /// Nút tròn trắng viền mảnh cạnh tin (♡, ↪) — kiểu Viber desktop.
+/// Nút Trả lời thế chỗ hàng giờ khi rê chuột lên tin (Viber desktop).
+class _ReplySlotButton extends StatelessWidget {
+  const _ReplySlotButton({
+    required this.color,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Icon(AppIcons.reply, size: 16, color: color),
+        ),
+      ),
+    );
+  }
+}
+
 class _ViberSideButton extends StatelessWidget {
   const _ViberSideButton({
     required this.icon,
@@ -2411,7 +2479,7 @@ class _ViberSideButton extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double size = 26;
+  static const double size = 24;
 
   final IconData icon;
   final String tooltip;

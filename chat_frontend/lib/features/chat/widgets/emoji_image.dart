@@ -29,6 +29,8 @@ class EmojiImage extends StatelessWidget {
     '😮': 'Face with open mouth/3D/face_with_open_mouth_3d.png',
     '😢': 'Crying face/3D/crying_face_3d.png',
     '😠': 'Angry face/3D/angry_face_3d.png',
+    '😂': 'Face with tears of joy/3D/face_with_tears_of_joy_3d.png',
+    '😡': 'Pouting face/3D/pouting_face_3d.png',
   };
 
   String? get _url {
