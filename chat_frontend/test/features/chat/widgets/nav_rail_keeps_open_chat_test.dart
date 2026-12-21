@@ -30,9 +30,9 @@ final _admin = AppUser(
 
 /// Mỗi route chỉ cần nav rail + một nhãn nhận dạng để test biết đang ở đâu.
 Widget _railPage(String label) => Scaffold(
-  body: Row(
+  body: Column(
     children: [
-      const NavRail(),
+      const SizedBox(width: 300, child: NavRail()),
       Expanded(child: Center(child: Text(label))),
     ],
   ),
@@ -100,9 +100,9 @@ void main() {
         );
 
         // when — sang tab Tin nhắn đánh dấu rồi quay lại tab Tin nhắn
-        await tester.tap(find.byIcon(AppIcons.saved));
+        await tester.tap(find.byIcon(AppIcons.bookmarked));
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(AppIcons.chats));
+        await tester.tap(find.byIcon(AppIcons.chatsActive));
         await tester.pumpAndSettle();
 
         // then — URL không bị thay bằng danh sách, màn chào mừng không hiện
@@ -155,11 +155,11 @@ void main() {
           tester.element(find.byType(NavRail)),
         );
 
-        await tester.tap(find.byIcon(AppIcons.saved));
+        await tester.tap(find.byIcon(AppIcons.bookmarked));
         await tester.pumpAndSettle();
         expect(container.read(sidebarTabProvider), SidebarTab.bookmarks);
 
-        await tester.tap(find.byIcon(AppIcons.chats));
+        await tester.tap(find.byIcon(AppIcons.chatsActive));
         await tester.pumpAndSettle();
         expect(container.read(sidebarTabProvider), SidebarTab.chat);
       }),

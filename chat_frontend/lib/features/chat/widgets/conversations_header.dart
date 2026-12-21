@@ -292,54 +292,33 @@ class ConversationsHeader extends ConsumerWidget {
       );
     }
 
+    // Bản máy tính: ô tìm kiếm và nút soạn tin đã nằm ở đầu cột (NavRail).
+    // Ở đây chỉ còn tiêu đề "Tin nhắn ···" và hàng chip, như "Chats" của Viber.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           color: AppColors.paneBg,
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
           child: Row(
             children: [
               Expanded(
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: onSearchTap,
-                    child: AbsorbPointer(
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: l10n.search,
-                          prefixIcon: const Icon(
-                            AppIcons.search,
-                            size: 20,
-                            color: AppColors.textSecondary,
-                          ),
-                          isDense: true,
-                        ),
-                      ),
-                    ),
+                child: Text(
+                  l10n.messages,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
-              IconButton(
-                tooltip: l10n.addConversation,
-                icon: const Icon(AppIcons.addContact, size: 22),
-                color: AppColors.textPrimary,
-                onPressed: onAddFriend,
-              ),
-              IconButton(
-                tooltip: l10n.createGroup,
-                icon: const Icon(AppIcons.addGroup, size: 22),
-                color: AppColors.textPrimary,
-                onPressed: onCreateGroup,
-              ),
+              _buildOptionsMenu(context, ref, l10n),
             ],
           ),
         ),
         Container(
           color: AppColors.paneBg,
-          padding: const EdgeInsets.fromLTRB(12, 2, 8, 10),
+          padding: const EdgeInsets.fromLTRB(12, 0, 8, 10),
           child: Row(
             children: [
               // Kiểu Viber: Tất cả · Chưa đọc · từng thẻ phân loại như thư
@@ -351,99 +330,101 @@ class ConversationsHeader extends ConsumerWidget {
                   child: Row(children: _buildFolderChips(context, ref, tags)),
                 ),
               ),
-              MenuAnchor(
-                style: MenuStyle(
-                  minimumSize: WidgetStateProperty.all(const Size(180, 0)),
-                  maximumSize: WidgetStateProperty.all(
-                    const Size(220, double.infinity),
-                  ),
-                  backgroundColor: WidgetStateProperty.all(Colors.white),
-                  elevation: WidgetStateProperty.all(6),
-                  padding: WidgetStateProperty.all(EdgeInsets.zero),
-                  shape: WidgetStateProperty.all(
-                    RoundedRectangleBorder(
-                      side: const BorderSide(
-                        color: AppColors.divider,
-                        width: 1,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ),
-                builder: (context, controller, child) {
-                  return IconButton(
-                    tooltip: l10n.options,
-                    icon: const Icon(AppIcons.more, size: 20),
-                    color: AppColors.textSecondary,
-                    onPressed: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  );
-                },
-                menuChildren: [
-                  MenuItemButton(
-                    style: ButtonStyle(
-                      padding: WidgetStateProperty.all(
-                        const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                      ),
-                      backgroundColor: WidgetStateProperty.resolveWith<Color?>((
-                        states,
-                      ) {
-                        if (states.contains(WidgetState.hovered)) {
-                          return AppColors.hover;
-                        }
-                        return Colors.white;
-                      }),
-                      foregroundColor: WidgetStateProperty.all(
-                        AppColors.textPrimary,
-                      ),
-                      overlayColor: WidgetStateProperty.all(Colors.transparent),
-                      elevation: WidgetStateProperty.all(0),
-                      alignment: Alignment.centerLeft,
-                      shape: WidgetStateProperty.all(
-                        const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.zero,
-                        ),
-                      ),
-                    ),
-                    onPressed: () => _confirmMarkAllAsRead(context, ref),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.mark_chat_read_outlined,
-                          size: 18,
-                          color: AppColors.textPrimary,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.markAsRead,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         ),
         // Không kẻ vạch dưới đầu danh sách: như Viber, các vùng tách nhau bằng
         // khoảng trắng chứ không bằng đường kẻ.
+      ],
+    );
+  }
+
+  Widget _buildOptionsMenu(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) {
+    return MenuAnchor(
+      style: MenuStyle(
+        minimumSize: WidgetStateProperty.all(const Size(180, 0)),
+        maximumSize: WidgetStateProperty.all(const Size(220, double.infinity)),
+        backgroundColor: WidgetStateProperty.all(Colors.white),
+        elevation: WidgetStateProperty.all(6),
+        padding: WidgetStateProperty.all(EdgeInsets.zero),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(
+            side: const BorderSide(color: AppColors.divider, width: 1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+      builder: (context, controller, child) {
+        // Kiểu Viber: nút "···" là viên thuốc xám nhỏ.
+        return Tooltip(
+          message: l10n.options,
+          child: Material(
+            color: AppColors.paneAltBg,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              mouseCursor: WidgetStateMouseCursor.clickable,
+              borderRadius: BorderRadius.circular(10),
+              onTap: () =>
+                  controller.isOpen ? controller.close() : controller.open(),
+              child: const SizedBox(
+                width: 30,
+                height: 20,
+                child: Icon(
+                  AppIcons.more,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      menuChildren: [
+        MenuItemButton(
+          style: ButtonStyle(
+            padding: WidgetStateProperty.all(
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            ),
+            backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
+              if (states.contains(WidgetState.hovered)) {
+                return AppColors.hover;
+              }
+              return Colors.white;
+            }),
+            foregroundColor: WidgetStateProperty.all(AppColors.textPrimary),
+            overlayColor: WidgetStateProperty.all(Colors.transparent),
+            elevation: WidgetStateProperty.all(0),
+            alignment: Alignment.centerLeft,
+            shape: WidgetStateProperty.all(
+              const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            ),
+          ),
+          onPressed: () => _confirmMarkAllAsRead(context, ref),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.mark_chat_read_outlined,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.markAsRead,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

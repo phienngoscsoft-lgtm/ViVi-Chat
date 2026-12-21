@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 
-const _navRail = SizedBox(key: ValueKey('fake-nav-rail'), width: 64);
+// Kiểu Viber: phần điều hướng nằm trên đầu cột danh sách, không còn là cột dọc.
+const _navRail = SizedBox(key: ValueKey('fake-nav-rail'), height: 80);
 const _sidebar = Text('danh sách hội thoại');
 const _sidePanel = Text('thông tin hội thoại');
 
@@ -90,7 +91,7 @@ void main() {
     );
 
     testWidgets(
-      'Đang mở hội thoại → nav rail + khung chat, không có danh sách',
+      'Đang mở hội thoại → chỉ khung chat (không danh sách, không đầu cột)',
       (tester) async {
         await _pumpLayout(
           tester,
@@ -98,7 +99,7 @@ void main() {
           paneLayout: PaneLayout.singlePane,
         );
 
-        expect(find.byKey(const ValueKey('fake-nav-rail')), findsOneWidget);
+        expect(find.byKey(const ValueKey('fake-nav-rail')), findsNothing);
         expect(find.byType(_FakeChatPane), findsOneWidget);
         expect(find.text('danh sách hội thoại'), findsNothing);
       },
@@ -186,8 +187,8 @@ void main() {
       expect(find.byKey(const ValueKey('side-panel')), findsNothing);
       expect(
         tester.getTopLeft(find.byType(SidePanelDrawer)).dx,
-        greaterThanOrEqualTo(64 + ChatPanesLayout.sidebarWidth),
-        reason: 'ngăn kéo không được phủ nav rail và danh sách',
+        greaterThanOrEqualTo(ChatPanesLayout.sidebarWidth),
+        reason: 'ngăn kéo không được phủ cột danh sách',
       );
     });
 

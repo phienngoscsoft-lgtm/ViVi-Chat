@@ -19,123 +19,233 @@ import '../my_documents/my_documents_identity.dart';
 import '../state/conversation_ui_state.dart';
 import '../state/sidebar_tab_state.dart';
 import 'avatar_with_presence.dart';
+import 'add_conversation_modal.dart';
+import '../state/conversations_notifier.dart';
+import '../../global_search/global_search_state.dart';
 import '../../profile/two_factor/two_factor_settings_dialog.dart';
 
-/// Rail điều hướng bên trái — cột module, nền trắng như cột trái của Viber.
-/// Hiện chỉ "Tin nhắn" hoạt động; các icon còn lại là placeholder mock
-/// để giữ đúng cảm giác layout, sẽ kích hoạt khi có feature tương ứng.
+/// Đầu cột trái kiểu Viber desktop — thay cho thanh dọc bên trái (Viber không
+/// có thanh dọc). Hai hàng:
+/// 1. ảnh đại diện ▾ (menu tài khoản) · ô tìm kiếm · nút soạn tin;
+/// 2. hàng nút tròn chuyển mục: Tin nhắn · Tin đánh dấu · Kho cá nhân · Quản trị.
+///
+/// Nằm trên cùng cột danh sách ở mọi mục, nên luôn có đường quay về Tin nhắn.
 class NavRail extends ConsumerWidget {
   const NavRail({super.key});
 
-  static const double width = 64;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Watch conversations to calculate total unread badge dynamically
     final unreadCount = ref.watch(totalUnreadCountProvider);
-
     final activeTab = ref.watch(sidebarTabProvider);
     final l10n = AppLocalizations.of(context)!;
 
-    // Top group: avatar + Tin nhắn + Danh bạ.
-    final topItems = <Widget>[
-      const SizedBox(height: 12),
-      const _UserAvatarButton(),
-      const SizedBox(height: 8),
-      const _Divider(),
-      const SizedBox(height: 8),
-      _RailIcon(
-        icon: activeTab == SidebarTab.chat
-            ? AppIcons.chatsActive
-            : AppIcons.chats,
-        tooltip: l10n.messages,
-        active: activeTab == SidebarTab.chat,
+    return Container(
+      color: AppColors.paneBg,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const _UserAvatarButton(),
+              const SizedBox(width: 8),
+              Expanded(child: _SearchPill(label: l10n.search)),
+              const SizedBox(width: 8),
+              const _ComposeButton(),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _SectionButton(
+                icon: AppIcons.chatsActive,
+                tooltip: l10n.messages,
+                active: activeTab == SidebarTab.chat,
+                badgeCount: unreadCount,
+                onTap: () {
+                  ref.read(sidebarTabProvider.notifier).state = SidebarTab.chat;
+                  _returnToChatTab(context);
+                },
+              ),
+              _SectionButton(
+                icon: AppIcons.bookmarked,
+                tooltip: l10n.importantMessages,
+                active: activeTab == SidebarTab.bookmarks,
+                onTap: () {
+                  if (!usesMobileUi(context)) {
+                    ref.read(sidebarTabProvider.notifier).state =
+                        SidebarTab.bookmarks;
+                  } else {
+                    context.push('/bookmarks');
+                  }
+                },
+              ),
+              _SectionButton(
+                icon: MyDocumentsIdentity.icon,
+                tooltip: MyDocumentsIdentity.title,
+                active: activeTab == SidebarTab.documents,
+                onTap: () => openMyDocuments(context, ref),
+              ),
+              if (ref.watch(isAdminProvider))
+                _SectionButton(
+                  icon: AppIcons.admin,
+                  tooltip: l10n.adminScreenTitle,
+                  active: activeTab == SidebarTab.admin,
+                  // Không điều hướng: cột nội dung tự đổi sang pane quản lý,
+                  // URL giữ nguyên hội thoại đang mở.
+                  onTap: () => ref.read(sidebarTabProvider.notifier).state =
+                      SidebarTab.admin,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ô tìm kiếm dạng viên thuốc xám ở đầu cột — bấm mở pane tìm kiếm toàn cục
+/// (luôn đưa về mục Tin nhắn trước, vì pane tìm kiếm nằm trong mục đó).
+class _SearchPill extends ConsumerWidget {
+  const _SearchPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Material(
+      color: AppColors.paneAltBg,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        mouseCursor: WidgetStateMouseCursor.clickable,
+        borderRadius: BorderRadius.circular(18),
         onTap: () {
           ref.read(sidebarTabProvider.notifier).state = SidebarTab.chat;
           _returnToChatTab(context);
+          ref.read(searchPaneOpenProvider.notifier).state = true;
         },
-        badgeCount: unreadCount,
-      ),
-      // [TẠM ẨN Danh bạ] Bỏ comment để hiện lại icon Danh bạ trên rail.
-      // _RailIcon(
-      //   icon: AppIcons.contacts,
-      //   tooltip: l10n.contactsComingSoon,
-      //   onTap: () => _showComingSoon(context, l10n.contactsComingSoon),
-      // ),
-    ];
-    // Bottom group: bookmarks + folder + settings.
-    final bottomItems = <Widget>[
-      if (ref.watch(isAdminProvider))
-        _RailIcon(
-          icon: AppIcons.admin,
-          tooltip: AppLocalizations.of(context)!.adminScreenTitle,
-          active: activeTab == SidebarTab.admin,
-          // Không điều hướng: cột nội dung tự đổi sang pane quản lý, còn URL
-          // giữ nguyên hội thoại đang mở để lúc quay lại tab Tin nhắn vẫn thấy
-          // đúng cuộc trò chuyện đó.
-          onTap: () =>
-              ref.read(sidebarTabProvider.notifier).state = SidebarTab.admin,
-        ),
-      _RailIcon(
-        icon: AppIcons.saved,
-        tooltip: l10n.importantMessages,
-        active: activeTab == SidebarTab.bookmarks,
-        onTap: () {
-          if (!usesMobileUi(context)) {
-            ref.read(sidebarTabProvider.notifier).state = SidebarTab.bookmarks;
-          } else {
-            context.push('/bookmarks');
-          }
-        },
-      ),
-      // Feature 030 — Kho cá nhân thay chỗ "Tủ file (sắp có)": đây chính là
-      // thứ placeholder đó hứa hẹn.
-      _RailIcon(
-        icon: MyDocumentsIdentity.icon,
-        tooltip: MyDocumentsIdentity.title,
-        active: activeTab == SidebarTab.documents,
-        onTap: () => openMyDocuments(context, ref),
-      ),
-      // [TẠM ẨN Lịch làm việc & Nhiệm vụ] Bỏ comment (kèm import ở đầu file)
-      // để hiện lại icon Công việc trên rail.
-      // _RailIcon(
-      //   icon: AppIcons.work,
-      //   tooltip: l10n.workCalendar,
-      //   onTap: () => Navigator.of(
-      //     context,
-      //   ).push(MaterialPageRoute(builder: (_) => const WorkCalendarScreen())),
-      // ),
-      _RailIcon(
-        icon: AppIcons.settings,
-        tooltip: l10n.settings,
-        onTap: () => SettingsDialog.show(context),
-      ),
-      const SizedBox(height: 8),
-    ];
-
-    return Container(
-      width: width,
-      color: AppColors.railBg,
-      child: SafeArea(
-        right: false,
-        // Khi viewport đủ cao: Spacer đẩy bottom group xuống đáy (UX Zalo PC).
-        // Khi viewport thấp (vd cửa sổ thu nhỏ): SingleChildScrollView cho phép
-        // cuộn dọc — IntrinsicHeight + ConstrainedBox(minHeight=viewport) đảm
-        // bảo Spacer vẫn hoạt động khi đủ chỗ.
-        child: LayoutBuilder(
-          builder: (context, viewport) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: viewport.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [...topItems, const Spacer(), ...bottomItems],
+        child: SizedBox(
+          height: 34,
+          child: Row(
+            children: [
+              const SizedBox(width: 12),
+              const Icon(
+                AppIcons.search,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
-            );
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Nút soạn tin tròn xám (biểu tượng bút trên giấy, màu chính) — mở menu
+/// "Thêm bạn / Tạo nhóm" như nút soạn tin mới của Viber.
+class _ComposeButton extends ConsumerWidget {
+  const _ComposeButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, 6),
+      style: MenuStyle(
+        backgroundColor: WidgetStateProperty.all(AppColors.paneBg),
+        elevation: WidgetStateProperty.all(8),
+        padding: WidgetStateProperty.all(
+          const EdgeInsets.symmetric(vertical: 6),
+        ),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      builder: (context, controller, _) => _RoundIconButton(
+        icon: AppIcons.compose,
+        tooltip: l10n.addConversation,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+      menuChildren: [
+        _composeItem(
+          icon: AppIcons.addContact,
+          label: l10n.addFriend,
+          onPressed: () async {
+            await AddConversationModal.show(context);
+            ref.read(conversationsProvider.notifier).triggerBackgroundSync();
           },
+        ),
+        _composeItem(
+          icon: AppIcons.addGroup,
+          label: l10n.createGroup,
+          onPressed: () => context.push('/rooms/new'),
+        ),
+      ],
+    );
+  }
+
+  Widget _composeItem({
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return MenuItemButton(
+      onPressed: onPressed,
+      style: MenuItemButton.styleFrom(
+        minimumSize: const Size(200, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+      ),
+      leadingIcon: Icon(icon, size: 18, color: AppColors.textPrimary),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 13.5, color: AppColors.textPrimary),
+      ),
+    );
+  }
+}
+
+/// Nút tròn 34px nền xám nhạt, biểu tượng màu chính.
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.paneAltBg,
+        shape: const CircleBorder(),
+        child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 34,
+            height: 34,
+            child: Icon(icon, size: 19, color: AppColors.brandBlue),
+          ),
         ),
       ),
     );
@@ -205,21 +315,31 @@ class _UserAvatarButton extends ConsumerWidget {
           message: l10n.accountInfo,
           child: InkWell(
             mouseCursor: WidgetStateMouseCursor.clickable,
-            customBorder: const CircleBorder(),
             onTap: () => _showProfileMenu(context, ref, user),
+            borderRadius: BorderRadius.circular(18),
             child: Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
+              height: 34,
+              padding: const EdgeInsets.fromLTRB(3, 3, 6, 3),
+              decoration: BoxDecoration(
                 color: AppColors.paneAltBg,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(18),
               ),
-              alignment: Alignment.center,
-              child: AvatarWithPresence(
-                displayName: user.displayName,
-                seed: user.id,
-                avatar: user.avatar,
-                size: 36,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AvatarWithPresence(
+                    displayName: user.displayName,
+                    seed: user.id,
+                    avatar: user.avatar,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(
+                    AppIcons.dropdownFilled,
+                    size: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
               ),
             ),
           ),
@@ -265,7 +385,7 @@ class _UserAvatarButton extends ConsumerWidget {
     final position = RelativeRect.fromRect(
       Rect.fromPoints(
         button.localToGlobal(
-          Offset(button.size.width + 8, 0),
+          Offset(0, button.size.height + 6),
           ancestor: overlay,
         ),
         button.localToGlobal(
@@ -429,17 +549,10 @@ class _UserAvatarButton extends ConsumerWidget {
   }
 }
 
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(width: 32, height: 1, color: AppColors.divider);
-  }
-}
-
-class _RailIcon extends StatelessWidget {
-  const _RailIcon({
+/// Nút tròn chuyển mục ở hàng thứ hai đầu cột. Đang chọn: tròn đặc màu
+/// chính, biểu tượng trắng. Không chọn: tròn xám nhạt, biểu tượng màu chính.
+class _SectionButton extends StatelessWidget {
+  const _SectionButton({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -447,49 +560,43 @@ class _RailIcon extends StatelessWidget {
     this.badgeCount = 0,
   });
 
+  static const double size = 34;
+
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
   final bool active;
   final int badgeCount;
 
-  static const double _activeTileSize = 44;
-
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        onTap: onTap,
-        child: SizedBox(
-          width: NavRail.width,
-          height: 52,
-          child: Center(
-            // Mục đang chọn là một ô bo tròn nền nhạt quanh biểu tượng, như nút
-            // thư mục đang chọn của Viber — không dùng vạch dọc ở mép.
-            child: Container(
-              width: _activeTileSize,
-              height: _activeTileSize,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: active ? AppColors.railActiveBg : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: active ? AppColors.brandBlue : AppColors.paneAltBg,
+          shape: const CircleBorder(),
+          child: InkWell(
+            mouseCursor: WidgetStateMouseCursor.clickable,
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: size,
+              height: size,
               child: Stack(
                 clipBehavior: Clip.none,
+                alignment: Alignment.center,
                 children: [
                   Icon(
                     icon,
-                    color: active
-                        ? AppColors.railIcon
-                        : AppColors.railIconMuted,
-                    size: 24,
+                    size: 18,
+                    color: active ? AppColors.textInverse : AppColors.brandBlue,
                   ),
                   if (badgeCount > 0)
                     Positioned(
                       right: -6,
-                      top: -4,
+                      top: -5,
                       child: _UnreadBadge(count: badgeCount),
                     ),
                 ],
@@ -516,7 +623,7 @@ class _UnreadBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.unreadBadge,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.railBg, width: 1.5),
+        border: Border.all(color: AppColors.paneBg, width: 1.5),
       ),
       alignment: Alignment.center,
       child: Text(

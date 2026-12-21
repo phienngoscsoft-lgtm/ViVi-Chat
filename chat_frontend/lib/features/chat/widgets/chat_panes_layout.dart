@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
-import 'nav_rail.dart';
 import 'side_panel_drawer.dart';
 
 /// Sắp các khung của khu chat trên máy tính theo [paneLayout] (kiểu Zalo PC):
@@ -60,23 +59,34 @@ class ChatPanesLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Rail nền trắng nên luôn có vạch 1px ngăn với cột kế bên.
-        final remainingWidth =
-            constraints.maxWidth - NavRail.width - _dividerWidth;
+        // Kiểu Viber: không có thanh dọc bên trái. Phần điều hướng
+        // ([navRail]) là đầu cột danh sách; mục không có cột danh sách (quản
+        // trị) vẫn giữ cột này để còn đường quay lại.
+        final remainingWidth = constraints.maxWidth;
         final sidebarOnly =
             _singlePane && showSidebarInSinglePane && sidebar != null;
-        final showSidebar = sidebar != null && (!_singlePane || sidebarOnly);
+        final showSidebar = !_singlePane || sidebarOnly;
         final layout = Row(
           children: [
-            KeyedSubtree(key: const ValueKey('nav-rail'), child: navRail),
-            _divider('nav-rail-divider'),
             if (showSidebar)
               SizedBox(
                 key: const ValueKey('sidebar'),
                 width: sidebarOnly
                     ? remainingWidth
                     : sidebarWidth.clamp(0.0, remainingWidth),
-                child: sidebar,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    KeyedSubtree(
+                      key: const ValueKey('nav-rail'),
+                      child: navRail,
+                    ),
+                    Expanded(
+                      child:
+                          sidebar ?? const ColoredBox(color: AppColors.paneBg),
+                    ),
+                  ],
+                ),
               ),
             if (showSidebar && !sidebarOnly) _divider('sidebar-divider'),
             if (!sidebarOnly)

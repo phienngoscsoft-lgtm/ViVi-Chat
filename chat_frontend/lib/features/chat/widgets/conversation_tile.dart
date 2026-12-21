@@ -774,7 +774,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: _hasUnread ? FontWeight.w700 : FontWeight.w600,
               color: AppColors.textPrimary,
             ),
@@ -836,10 +836,12 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.pinned) ...[
+            // Kiểu Viber: tin cuối là của mình thì có ✓✓ xám trước giờ.
+            if (widget.conversation.lastMessage.senderIsMe &&
+                widget.conversation.lastMessage.id.isNotEmpty) ...[
               const Icon(
-                AppIcons.pinned,
-                size: 12,
+                AppIcons.seenTicks,
+                size: 14,
                 color: AppColors.textSecondary,
               ),
               const SizedBox(width: 4),
@@ -850,7 +852,7 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
                 widget.conversation.lastMessage.dateTime,
               ),
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: _hasUnread
                     ? AppColors.brandBlue
                     : AppColors.textSecondary,
@@ -860,6 +862,9 @@ class _ConversationTileState extends ConsumerState<ConversationTile> {
           ],
         ),
         const SizedBox(height: 6),
+        // Viber: ghim nằm dưới giờ, cùng chỗ với vòng số chưa đọc.
+        if (widget.pinned && widget.conversation.unreadCount == 0)
+          const Icon(AppIcons.pinned, size: 13, color: AppColors.textSecondary),
         _TrailingBadge(
           unreadCount: widget.conversation.unreadCount,
           muted: isMuted,
@@ -1069,7 +1074,8 @@ class _LastMessagePreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      fontSize: 13,
+      fontSize: 14,
+      height: 1.3,
       color: isUnread ? AppColors.textPrimary : AppColors.textSecondary,
       fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
     );

@@ -17,6 +17,7 @@ import 'package:chat_frontend/data/models/search_result.dart';
 import 'package:chat_frontend/data/models/user_summary.dart';
 import 'package:chat_frontend/data/search_repository.dart';
 import 'package:chat_frontend/features/chat/conversations_screen.dart';
+import 'package:chat_frontend/features/chat/widgets/nav_rail.dart';
 import 'package:chat_frontend/features/chat/widgets/add_conversation_modal.dart';
 import 'package:chat_frontend/data/user_repository.dart';
 import 'package:flutter/foundation.dart';
@@ -162,7 +163,19 @@ Widget _wrap(_FakeChatRepository repo, WidgetTester tester) {
     routes: [
       GoRoute(
         path: '/conversations',
-        builder: (_, _) => const ConversationsScreen(),
+        // Như ChatShell bản máy tính: đầu cột (NavRail, chứa ô tìm kiếm và
+        // nút soạn tin kiểu Viber) nằm trên danh sách.
+        builder: (_, _) => const Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: Column(
+              children: [
+                NavRail(),
+                Expanded(child: ConversationsScreen()),
+              ],
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: '/chat/:peerId',
@@ -322,14 +335,17 @@ void main() {
   );
 
   testWidgets(
-    'Nhấn icon "Thêm cuộc trò chuyện" trong header → hiển thị AddConversationModal',
+    'Nút soạn tin ở đầu cột → "Thêm bạn" → hiển thị AddConversationModal',
     (tester) async {
       await tester.pumpWidget(
         _wrap(_FakeChatRepository(() async => const []), tester),
       );
       await tester.pumpAndSettle();
 
+      // Kiểu Viber: nút soạn tin mở menu, chọn "Thêm bạn".
       await tester.tap(find.byTooltip('Thêm cuộc trò chuyện'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thêm bạn'));
       await tester.pumpAndSettle();
 
       expect(find.byType(AddConversationModal), findsOneWidget);
@@ -358,7 +374,7 @@ void main() {
       expect(find.text('Bob Trần'), findsOneWidget);
       expect(find.text('Liên hệ'), findsNothing);
 
-      await tester.tap(find.byType(TextField));
+      await tester.tap(find.text('Tìm kiếm'));
       await tester.pumpAndSettle();
 
       // Sau khi bấm: 4 tab + nút Đóng hiện ra, list cũ bị thay thế.
@@ -388,7 +404,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(TextField));
+    await tester.tap(find.text('Tìm kiếm'));
     await tester.pumpAndSettle();
     expect(find.text('Liên hệ'), findsOneWidget);
 

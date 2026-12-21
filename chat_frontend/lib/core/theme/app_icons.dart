@@ -33,6 +33,8 @@ abstract final class AppIcons {
   static const IconData members = PhosphorIconsLight.users;
   static const IconData more = PhosphorIconsLight.dotsThree;
   static const IconData dropdown = PhosphorIconsLight.caretDown;
+  static const IconData dropdownFilled = PhosphorIconsFill.caretDown;
+  static const IconData compose = PhosphorIconsLight.notePencil;
   static const IconData add = PhosphorIconsLight.plus;
   static const IconData back = PhosphorIconsLight.arrowLeft;
   static const IconData voiceCall = PhosphorIconsLight.phone;
