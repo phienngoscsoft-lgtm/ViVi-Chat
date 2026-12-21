@@ -972,11 +972,40 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
     );
   }
 
-  /// Hàng biểu tượng nét mảnh nằm cùng dòng, bên trái ô nhập (kiểu Viber
-  /// desktop). Danh thiếp nằm trong menu "···"; ghi âm là nút tròn bên phải.
+  /// Hàng biểu tượng nét mảnh nằm cùng dòng, bên trái ô nhập, theo thứ tự
+  /// Viber desktop: + (tệp) · ảnh · danh thiếp · bình chọn (khi được phép) ·
+  /// nhãn dán · định dạng · ···. Ghi âm / gửi là nút tròn bên phải.
   Widget _buildDesktopInlineActions(AppLocalizations l10n) {
     return ComposerActionRail(
       actions: [
+        ComposerAction(
+          // Viber: nút + mở thẳng hộp chọn tệp, không có menu.
+          icon: AppIcons.add,
+          tooltip: widget.onPickFile == null
+              ? l10n.attachFileComingSoon
+              : l10n.attachFile,
+          onTap: widget.onPickFile ?? () => _showComingSoon(l10n.attachFile),
+        ),
+        ComposerAction(
+          icon: AppIcons.image,
+          tooltip: widget.onPickImages == null
+              ? l10n.imagesComingSoon
+              : _galleryLabel(l10n),
+          onTap:
+              widget.onPickImages ?? () => _showComingSoon(_galleryLabel(l10n)),
+        ),
+        if (widget.onPickContact != null)
+          ComposerAction(
+            icon: AppIcons.contacts,
+            tooltip: l10n.shareContact,
+            onTap: widget.onPickContact!,
+          ),
+        if (widget.onCreatePoll != null)
+          ComposerAction(
+            icon: AppIcons.poll,
+            tooltip: l10n.pollCreateTitle,
+            onTap: widget.onCreatePoll!,
+          ),
         ComposerAction(
           key: _stickerBtnKey,
           // Mặt cười giống Zalo nhưng có dấu "+" để không trùng
@@ -993,21 +1022,6 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                   PickerTab.sticker,
                   anchor: _PickerAnchor.composerTopLeft,
                 ),
-        ),
-        ComposerAction(
-          icon: AppIcons.image,
-          tooltip: widget.onPickImages == null
-              ? l10n.imagesComingSoon
-              : _galleryLabel(l10n),
-          onTap:
-              widget.onPickImages ?? () => _showComingSoon(_galleryLabel(l10n)),
-        ),
-        ComposerAction(
-          icon: AppIcons.attachFile,
-          tooltip: widget.onPickFile == null
-              ? l10n.attachFileComingSoon
-              : l10n.attachFile,
-          onTap: widget.onPickFile ?? () => _showComingSoon(l10n.attachFile),
         ),
         ComposerAction(
           icon: AppIcons.textFormat,

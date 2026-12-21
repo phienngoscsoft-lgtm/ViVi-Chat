@@ -14,6 +14,7 @@ abstract final class AppIcons {
   static const IconData saved = PhosphorIconsLight.star;
   static const IconData work = PhosphorIconsLight.briefcase;
   static const IconData contacts = PhosphorIconsLight.addressBook;
+  static const IconData poll = PhosphorIconsLight.chartBarHorizontal;
   static const IconData settings = PhosphorIconsLight.gearSix;
   static const IconData admin = PhosphorIconsLight.shieldCheck;
   static const IconData profile = PhosphorIconsLight.user;

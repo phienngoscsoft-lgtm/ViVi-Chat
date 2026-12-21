@@ -44,7 +44,7 @@ class ComposerActionRail extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             icon: Icon(
               a.icon,
-              size: 22,
+              size: 24,
               color: a.active ? AppColors.brandBlue : AppColors.composerIcon,
             ),
             style: a.active
