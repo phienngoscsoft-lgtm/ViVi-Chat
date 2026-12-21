@@ -11,6 +11,7 @@ import '../../../profile/peer_profile_dialog.dart';
 import '../../../profile/widgets/viewable_profile_image.dart';
 import '../../widgets/avatar_with_presence.dart';
 import 'edit_nickname_dialog.dart';
+import 'info_hero_scrim.dart';
 
 /// Header hồ sơ đối tượng chat — Feature 013, dạng khối ảnh lớn kiểu Viber:
 /// ảnh đại diện phủ ngang + tên, @username, trạng thái chữ trắng + nút "đổi
@@ -48,8 +49,8 @@ class InfoHeader extends ConsumerWidget {
     );
   }
 
-  /// Cao của khối ảnh đầu bảng, như Viber desktop (~245px).
-  static const double heroHeight = 245;
+  /// Cao của khối ảnh đầu bảng, như Viber desktop (250).
+  static const double heroHeight = 250;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -69,19 +70,7 @@ class InfoHeader extends ConsumerWidget {
               child: _HeroImage(peer: peer),
             ),
           ),
-          // Dải tối mờ dần ở đáy để chữ trắng đọc được trên mọi ảnh.
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.55, 1],
-                  colors: [Color(0x00000000), Color(0x8C000000)],
-                ),
-              ),
-            ),
-          ),
+          const InfoHeroScrim(),
           Positioned(
             left: 16,
             right: 16 + _EditNicknameButton.size + 8,

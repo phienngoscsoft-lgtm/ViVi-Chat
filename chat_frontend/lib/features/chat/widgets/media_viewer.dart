@@ -202,8 +202,29 @@ class _MediaViewerState extends State<MediaViewer>
     }
   }
 
+  /// Viber: mũi tên chuyển ảnh tự ẩn sau 1 giây chuột đứng yên, rê chuột là
+  /// hiện lại.
+  static const Duration _arrowsHideDelay = Duration(seconds: 1);
+  Timer? _arrowsHideTimer;
+  bool _arrowsVisible = true;
+
+  void _revealArrows() {
+    _arrowsHideTimer?.cancel();
+    _arrowsHideTimer = Timer(_arrowsHideDelay, () {
+      if (mounted) setState(() => _arrowsVisible = false);
+    });
+    if (!_arrowsVisible) setState(() => _arrowsVisible = true);
+  }
+
+  Widget _fadingArrow(Widget arrow) => AnimatedOpacity(
+    opacity: _arrowsVisible ? 1 : 0,
+    duration: const Duration(milliseconds: 200),
+    child: IgnorePointer(ignoring: !_arrowsVisible, child: arrow),
+  );
+
   @override
   void dispose() {
+    _arrowsHideTimer?.cancel();
     unawaited(_removedSub?.cancel());
     _pageCtrl.dispose();
     _resetAnimCtrl.dispose();
@@ -550,8 +571,9 @@ class _MediaViewerState extends State<MediaViewer>
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          backgroundColor: Colors.black.withOpacity(
-            (1.0 - (_dragOffset.abs() / 400.0)).clamp(0.0, 1.0),
+          // Viber: nền đen 95%.
+          backgroundColor: Colors.black.withValues(
+            alpha: 0.95 * (1.0 - (_dragOffset.abs() / 400.0)).clamp(0.0, 1.0),
           ),
           body: Transform.translate(
             offset: Offset(0, _dragOffset),
@@ -613,100 +635,111 @@ class _MediaViewerState extends State<MediaViewer>
   }
 
   Widget _buildStage() {
-    return Stack(
-      children: [
-        // Khu vực ảnh: PageView cho swipe (khi gallery), InteractiveViewer cho zoom/pan.
-        // GestureDetector(opaque) bao ngoài để tap vào ảnh hoặc vùng nền đen
-        // đều đóng viewer (giống Zalo). InteractiveViewer chỉ dùng scale/pan
-        // recognizer nên tap đơn lẻ vẫn fall-through tới detector này. Header /
-        // sidebar / footer nằm ở layer khác nên không bị ảnh hưởng.
-        Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.presentation.closesOnBackgroundTap
-                ? widget.onClose
-                : null,
-            onSecondaryTapDown: (details) =>
-                unawaited(_showImageMenu(details.globalPosition)),
-            onLongPressStart: (details) =>
-                unawaited(_showImageMenu(details.globalPosition)),
-            child: RawGestureDetector(
-              gestures: _swipeGestures(context),
-              child: PageView.builder(
-                controller: _pageCtrl,
-                // PageView không tự nhận kéo: recognizer của nó giành mất cú
-                // chụm zoom. Lướt trang do _swipeGestures điều khiển.
-                physics: const NeverScrollableScrollPhysics(),
-                onPageChanged: (i) {
-                  setState(() => _index = i);
-                  _prefetchIfNearEnd();
-                },
-                itemCount: _items.length,
-                itemBuilder: (_, i) {
-                  final item = _items[i];
-                  if (item.attachment.mime.startsWith('video/')) {
-                    return _VideoStage(item: item, isVisible: _index == i);
-                  }
-                  return _ImageStage(
-                    item: item,
-                    rotationQuarters: _rotationQuarters[item.messageId] ?? 0,
-                    transform: _ctrlFor(item.messageId),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-        // Mũi tên trái/phải (chỉ gallery, lớn để dễ click trên desktop).
-        if (_isGallery && _index < _items.length - 1 && !usesMobileUi(context))
-          Positioned(
-            left: 12,
-            top: 0,
-            bottom: 0,
-            child: Center(
-              child: _NavArrow(
-                icon: AppIcons.previous,
-                onTap: () => _goTo(_index + 1), // Xem ảnh cũ hơn (quá khứ)
-              ),
-            ),
-          ),
-        if (_isGallery && _index > 0 && !usesMobileUi(context))
-          Positioned(
-            right: 12,
-            top: 0,
-            bottom: 0,
-            child: Center(
-              child: _NavArrow(
-                icon: AppIcons.next,
-                onTap: () => _goTo(_index - 1), // Xem ảnh mới hơn (tương lai)
-              ),
-            ),
-          ),
-        // Footer overlay: avatar + tên + timestamp + toolbar.
-        if (_current.senderId.isNotEmpty)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _Footer(
-              item: _current,
-              reactions: widget.actions.capabilities.canReact
-                  ? widget.actions
+    return MouseRegion(
+      onHover: (_) => _revealArrows(),
+      child: Stack(
+        children: [
+          // Khu vực ảnh: PageView cho swipe (khi gallery), InteractiveViewer cho zoom/pan.
+          // GestureDetector(opaque) bao ngoài để tap vào ảnh hoặc vùng nền đen
+          // đều đóng viewer (giống Zalo). InteractiveViewer chỉ dùng scale/pan
+          // recognizer nên tap đơn lẻ vẫn fall-through tới detector này. Header /
+          // sidebar / footer nằm ở layer khác nên không bị ảnh hưởng.
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.presentation.closesOnBackgroundTap
+                  ? widget.onClose
                   : null,
-              onShare: _share,
-              // Video và tệp không đặt được lên clipboard dưới dạng ảnh; Linux
-              // desktop thì không đặt được ảnh nào (xem supportsImageClipboard).
-              onCopyImage: _current.attachment.isImage && supportsImageClipboard
-                  ? _copyImage
-                  : null,
-              onCopyLink: _copyLink,
-              onDownload: _download,
-              onRotate: _rotateCw,
-              onZoomIn: () => _zoom(1.4),
-              onZoomOut: () => _zoom(1 / 1.4),
+              onSecondaryTapDown: (details) =>
+                  unawaited(_showImageMenu(details.globalPosition)),
+              onLongPressStart: (details) =>
+                  unawaited(_showImageMenu(details.globalPosition)),
+              child: RawGestureDetector(
+                gestures: _swipeGestures(context),
+                child: PageView.builder(
+                  controller: _pageCtrl,
+                  // PageView không tự nhận kéo: recognizer của nó giành mất cú
+                  // chụm zoom. Lướt trang do _swipeGestures điều khiển.
+                  physics: const NeverScrollableScrollPhysics(),
+                  onPageChanged: (i) {
+                    setState(() => _index = i);
+                    _prefetchIfNearEnd();
+                  },
+                  itemCount: _items.length,
+                  itemBuilder: (_, i) {
+                    final item = _items[i];
+                    if (item.attachment.mime.startsWith('video/')) {
+                      return _VideoStage(item: item, isVisible: _index == i);
+                    }
+                    return _ImageStage(
+                      item: item,
+                      rotationQuarters: _rotationQuarters[item.messageId] ?? 0,
+                      transform: _ctrlFor(item.messageId),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
-      ],
+          // Mũi tên trái/phải (chỉ gallery, lớn để dễ click trên desktop).
+          if (_isGallery &&
+              _index < _items.length - 1 &&
+              !usesMobileUi(context))
+            Positioned(
+              left: 12,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _fadingArrow(
+                  _NavArrow(
+                    icon: AppIcons.previous,
+                    onTap: () => _goTo(_index + 1), // Xem ảnh cũ hơn (quá khứ)
+                  ),
+                ),
+              ),
+            ),
+          if (_isGallery && _index > 0 && !usesMobileUi(context))
+            Positioned(
+              right: 12,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _fadingArrow(
+                  _NavArrow(
+                    icon: AppIcons.next,
+                    onTap: () =>
+                        _goTo(_index - 1), // Xem ảnh mới hơn (tương lai)
+                  ),
+                ),
+              ),
+            ),
+          // Footer overlay: avatar + tên + timestamp + toolbar.
+          if (_current.senderId.isNotEmpty)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: _Footer(
+                item: _current,
+                reactions: widget.actions.capabilities.canReact
+                    ? widget.actions
+                    : null,
+                onShare: _share,
+                // Video và tệp không đặt được lên clipboard dưới dạng ảnh; Linux
+                // desktop thì không đặt được ảnh nào (xem supportsImageClipboard).
+                onCopyImage:
+                    _current.attachment.isImage && supportsImageClipboard
+                    ? _copyImage
+                    : null,
+                onCopyLink: _copyLink,
+                onDownload: _download,
+                onRotate: _rotateCw,
+                onZoomIn: () => _zoom(1.4),
+                onZoomOut: () => _zoom(1 / 1.4),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

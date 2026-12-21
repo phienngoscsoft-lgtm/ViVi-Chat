@@ -16,7 +16,7 @@ class InfoOptionRow extends StatelessWidget {
     this.danger = false,
   });
 
-  static const double height = 44;
+  static const double height = 48;
 
   final IconData icon;
   final String label;

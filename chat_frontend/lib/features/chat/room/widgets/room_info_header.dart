@@ -17,6 +17,7 @@ import '../../../profile/widgets/viewable_profile_image.dart';
 import 'group_avatar.dart';
 import 'room_avatar_modal.dart';
 import 'room_edit_name_dialog.dart';
+import '../../info/widgets/info_hero_scrim.dart';
 
 /// Đầu panel thông tin nhóm: ảnh nhóm, tên nhóm và lối vào đổi hai thứ đó.
 ///
@@ -50,7 +51,7 @@ class RoomInfoHeader extends ConsumerWidget {
 
   /// Cao bằng khối đầu bảng Info của tin nhắn riêng — hai bảng chuyển qua lại
   /// không bị giật chiều cao.
-  static const double heroHeight = 245;
+  static const double heroHeight = 250;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,18 +68,7 @@ class RoomInfoHeader extends ConsumerWidget {
         fit: StackFit.expand,
         children: [
           _RoomHeroImage(info: info, displayName: displayName),
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.55, 1],
-                  colors: [Color(0x00000000), Color(0x8C000000)],
-                ),
-              ),
-            ),
-          ),
+          const InfoHeroScrim(),
           Positioned(
             left: 16,
             right: 16 + (_HeroRoundButton.size + 8) * 2,
