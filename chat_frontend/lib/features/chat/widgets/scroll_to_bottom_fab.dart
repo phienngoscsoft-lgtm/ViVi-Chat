@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/safe_hover_region.dart';
 
 class ScrollToBottomFab extends StatefulWidget {
@@ -35,8 +36,8 @@ class _ScrollToBottomFabState extends State<ScrollToBottomFab> {
               customBorder: const CircleBorder(),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _isHovered ? AppColors.brandBlueSoft : Colors.white,
@@ -55,9 +56,9 @@ class _ScrollToBottomFabState extends State<ScrollToBottomFab> {
                   ],
                 ),
                 child: const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: AppColors.brandBlue,
-                  size: 26,
+                  AppIcons.expand,
+                  color: AppColors.textSecondary,
+                  size: 22,
                 ),
               ),
             ),
@@ -70,7 +71,8 @@ class _ScrollToBottomFabState extends State<ScrollToBottomFab> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.unreadRed,
+                // Số tin mới màu tím như Viber.
+                color: AppColors.brandBlue,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.white, width: 1.5),
               ),

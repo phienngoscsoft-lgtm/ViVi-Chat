@@ -274,6 +274,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   int? _fetchingJumpGeneration;
   bool get _jumpingToMessage => _fetchingJumpGeneration != null;
 
+  /// Viber: khi cuộn, ngày của phần tin ở mép trên khung hiện nổi ở đầu
+  /// khung; ẩn 0,5 giây sau khi ngừng cuộn.
+  final DateSeparatorRegistry _dateSeparators = DateSeparatorRegistry();
+  List<String> _dateLabelsInOrder = const [];
+  String? _floatingDateLabel;
+  bool _floatingDateVisible = false;
+  Timer? _floatingDateHideTimer;
+  static const Duration _floatingDateHideDelay = Duration(milliseconds: 500);
+
   /// Cuộn nhanh về tin nhắn mới nhất
   bool _showScrollToBottom = false;
   int _unreadCountSinceScroll = 0;
@@ -496,6 +505,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   @override
   void dispose() {
+    _floatingDateHideTimer?.cancel();
     _searchController.dispose();
     _searchFocusNode.dispose();
     _openPollDetail.dispose();
@@ -541,7 +551,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       _loadMoreHistory();
     }
 
-    final showButton = _scroll.position.pixels > 300;
+    _updateFloatingDate();
+
+    // Viber: hiện nút khi đã cuộn lên quá 100px khỏi tin mới nhất.
+    final showButton = _scroll.position.pixels > 100;
     if (showButton != _showScrollToBottom) {
       setState(() {
         _showScrollToBottom = showButton;
@@ -2444,10 +2457,48 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
-  Widget _buildScrollToBottomButton() {
+  void _updateFloatingDate() {
+    final viewport = _scroll.position.context.notificationContext
+        ?.findRenderObject();
+    if (viewport is! RenderBox || !viewport.hasSize) return;
+    final label = _dateSeparators.labelAtTop(
+      viewportTop: viewport.localToGlobal(Offset.zero).dy,
+      labelsInOrder: _dateLabelsInOrder,
+    );
+    _floatingDateHideTimer?.cancel();
+    _floatingDateHideTimer = Timer(_floatingDateHideDelay, () {
+      if (mounted) setState(() => _floatingDateVisible = false);
+    });
+    final visible = label != null;
+    if (label == _floatingDateLabel && visible == _floatingDateVisible) return;
+    setState(() {
+      if (label != null) _floatingDateLabel = label;
+      _floatingDateVisible = visible;
+    });
+  }
+
+  Widget _buildFloatingDate() {
+    final label = _floatingDateLabel;
+    if (label == null) return const SizedBox.shrink();
     return Positioned(
-      bottom: 16,
-      right: 16,
+      top: 8,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _floatingDateVisible ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Center(child: DatePill(label: label)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScrollToBottomButton() {
+    // Viber: cách mép phải 14, đáy khung tin 8.
+    return Positioned(
+      bottom: 8,
+      right: 14,
       child: AnimatedSlide(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeInOut,
@@ -4438,6 +4489,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     final interactions = ref.watch(chatInteractionsProvider(_channel));
     final controller = ref.read(chatInteractionsProvider(_channel).notifier);
     final items = _buildItems(interactions.locallyDeletedIds);
+    _dateLabelsInOrder = [
+      for (final item in items)
+        if (item.isDateSep) item.dateLabel!,
+    ];
     final pinnedItems = _buildPinnedItems(interactions);
     // Tự thu gọn khi không còn lý do mở rộng (chỉ còn 0–1 tin).
     final bannerExpanded = _pinnedListExpanded && pinnedItems.length > 1;
@@ -4856,6 +4911,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                                         'date_sep_${item.dateLabel}',
                                                       ),
                                                       label: item.dateLabel!,
+                                                      registry: _dateSeparators,
                                                     );
                                                   }
                                                   if (item.isUnreadDivider) {
@@ -5245,6 +5301,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                                   );
                                                 },
                                               ),
+                                              _buildFloatingDate(),
                                               _buildScrollToBottomButton(),
                                             ],
                                           ),
