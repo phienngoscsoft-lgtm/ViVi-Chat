@@ -143,8 +143,9 @@ class ChatHeader extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: isMobileLayout ? 18 : 16,
-                        fontWeight: FontWeight.w600,
+                        // Viber: tên hội thoại to, nét thường (không đậm).
+                        fontSize: isMobileLayout ? 18 : 18,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -258,12 +259,16 @@ class ChatHeader extends ConsumerWidget {
     required bool canSideBySide,
     required bool isMobileLayout,
   }) {
-    const secondaryColor = AppColors.textSecondary;
+    // Viber: "N thành viên" của nhóm màu chính (bấm được), trạng thái tin
+    // nhắn riêng màu xám.
+    final secondaryColor = isRoom
+        ? AppColors.brandBlue
+        : AppColors.textSecondary;
     final label = Text(
       presenceText,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 12, color: secondaryColor),
+      style: TextStyle(fontSize: 13, color: secondaryColor),
     );
 
     if (!isRoom) return label;
@@ -275,14 +280,10 @@ class ChatHeader extends ConsumerWidget {
       mouseCursor: SystemMouseCursors.click,
       hoverColor: AppColors.brandBlue.withValues(alpha: 0.10),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.members, size: 14, color: secondaryColor),
-            const SizedBox(width: 4),
-            Flexible(child: label),
-          ],
+          children: [Flexible(child: label)],
         ),
       ),
     );

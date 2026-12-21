@@ -770,7 +770,11 @@ class _MessageBubbleState extends State<MessageBubble> {
                   // sang phải khi tin có reaction đầu tiên.
                   // Tin đã có reaction thì nút 👍 thường trực trong cụm reaction
                   // đã đảm nhiệm vai trò này — render thêm ở đây sẽ chồng lên nó.
-                  if (widget.reactionEmojis.isEmpty && _canReact)
+                  // Kiểu Viber: ♡ đã thường trực cạnh tin (_withViberSideActions)
+                  // thì lớp phủ hover không vẽ thêm nút thích.
+                  if (!_sideHeartShown &&
+                      widget.reactionEmojis.isEmpty &&
+                      _canReact)
                     Positioned(
                       left: likeLocal.right - likeInset,
                       top: likeTop,
@@ -1059,6 +1063,57 @@ class _MessageBubbleState extends State<MessageBubble> {
     builder: (context, constraints) =>
         _buildMessage(context, availableWidth: constraints.maxWidth),
   );
+
+  /// Kiểu Viber desktop: nút ♡ tròn **luôn hiện** cạnh mỗi tin (bên trái tin
+  /// của mình, bên phải tin người khác), không phải chờ rê chuột. Tin đã có
+  /// cảm xúc thì cụm cảm xúc đảm nhiệm, không vẽ thêm.
+  /// Lần dựng gần nhất có vẽ ♡ thường trực cạnh tin không — lớp phủ hover
+  /// đọc cờ này để khỏi vẽ trùng nút thích.
+  bool _sideHeartShown = false;
+
+  bool _showViberSideActions(bool isMobileLayout, bool isAttachment) =>
+      !isMobileLayout &&
+      !widget.selectionMode &&
+      !widget.isRecalled &&
+      widget.contentType != 'system' &&
+      widget.reactionEmojis.isEmpty &&
+      _canReact;
+
+  Widget _withViberSideActions(Widget bubble, bool isAttachment) {
+    final heart = _ViberSideButton(
+      icon: AppIcons.react,
+      tooltip: AppLocalizations.of(context)!.addReaction,
+      onTap: () => _selectReaction(kQuickReactionEmoji),
+    );
+    // Viber chỉ có nút ↪ cạnh ảnh / video / tệp.
+    final forward = isAttachment && widget.onForward != null
+        ? _ViberSideButton(
+            icon: AppIcons.forward,
+            tooltip: AppLocalizations.of(context)!.forwardShort,
+            onTap: widget.onForward!,
+          )
+        : null;
+    const gap = SizedBox(width: 6);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: widget.isMe
+          ? [
+              ?forward,
+              if (forward != null) gap,
+              heart,
+              gap,
+              Flexible(child: bubble),
+            ]
+          : [
+              Flexible(child: bubble),
+              gap,
+              heart,
+              if (forward != null) gap,
+              ?forward,
+            ],
+    );
+  }
 
   /// Nút ❤️ thả nhanh (mobile) trên tin tệp/link/ảnh chưa ai thả.
   Widget _buildQuickHeartButton() => MouseRegion(
@@ -1384,10 +1439,11 @@ class _MessageBubbleState extends State<MessageBubble> {
                               Flexible(
                                 child: Text(
                                   widget.senderHeaderName!,
+                                  // Viber: tên người gửi trong nhóm màu chính.
                                   style: const TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: 13.5,
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.textSecondary,
+                                    color: AppColors.brandBlue,
                                     height: 1.2,
                                   ),
                                 ),
@@ -1914,7 +1970,10 @@ class _MessageBubbleState extends State<MessageBubble> {
         widget.onForward != null;
 
     Widget mainBubbleContent = gesturable;
-    if (showShareButton) {
+    _sideHeartShown = _showViberSideActions(isMobileLayout, isAttachment);
+    if (_sideHeartShown) {
+      mainBubbleContent = _withViberSideActions(gesturable, isAttachment);
+    } else if (showShareButton) {
       mainBubbleContent = Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -2084,8 +2143,8 @@ class _MessageBubbleState extends State<MessageBubble> {
                           Text(
                             widget.senderHeaderName!,
                             style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
+                              fontSize: 13,
+                              color: AppColors.brandBlue,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -2323,6 +2382,44 @@ class _TappableAvatar extends StatelessWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(onTap: onTap, child: child),
+    );
+  }
+}
+
+/// Nút tròn trắng viền mảnh cạnh tin (♡, ↪) — kiểu Viber desktop.
+class _ViberSideButton extends StatelessWidget {
+  const _ViberSideButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  static const double size = 26;
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: AppColors.paneBg,
+        shape: const CircleBorder(
+          side: BorderSide(color: AppColors.divider, width: 1),
+        ),
+        child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, size: 15, color: AppColors.textSecondary),
+          ),
+        ),
+      ),
     );
   }
 }

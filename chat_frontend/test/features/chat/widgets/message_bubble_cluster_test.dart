@@ -98,17 +98,18 @@ void main() {
       );
     });
 
-    testWidgets('Tên người gửi hiện màu xám phụ, không đậm như nội dung', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrap(buildBubble(senderHeaderName: 'Chú Thường')),
-      );
+    testWidgets(
+      'Tên người gửi hiện màu chính (kiểu Viber), không đậm như nội dung',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(buildBubble(senderHeaderName: 'Chú Thường')),
+        );
 
-      final style = tester.widget<Text>(find.text('Chú Thường')).style!;
-      expect(style.color, AppColors.textSecondary);
-      expect(style.fontWeight, FontWeight.w500);
-    });
+        final style = tester.widget<Text>(find.text('Chú Thường')).style!;
+        expect(style.color, AppColors.brandBlue);
+        expect(style.fontWeight, FontWeight.w500);
+      },
+    );
 
     testWidgets('Tin nhóm không phải đầu cụm → không lặp lại tên', (
       tester,

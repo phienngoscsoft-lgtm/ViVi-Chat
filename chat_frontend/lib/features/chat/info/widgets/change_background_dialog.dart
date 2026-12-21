@@ -5,11 +5,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../services/chat_wallpaper_service.dart';
 import '../../state/chat_background_state.dart';
+import 'chat_doodle_decoration.dart';
 import '../../../../core/l10n/current_l10n.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class ChatBackgroundStyle {
-  static const Color _defaultColor = AppColors.chatBg;
+  /// Kiểu Viber: nền mặc định có hình vẽ nét mảnh mờ (bộ hình riêng của ViVi).
+  static const Decoration _defaultDecoration = ChatDoodleDecoration(
+    backgroundColor: AppColors.chatBg,
+    doodleColor: AppColors.chatDoodle,
+  );
 
   final String key;
   final String name;
@@ -28,7 +33,7 @@ class ChatBackgroundStyle {
       ChatBackgroundStyle(
         key: 'default',
         name: currentL10n().bgDefault,
-        decoration: BoxDecoration(color: _defaultColor),
+        decoration: _defaultDecoration,
       ),
       ChatBackgroundStyle(
         key: 'solid_blue',
@@ -93,9 +98,7 @@ class ChatBackgroundStyle {
   }
 
   static Decoration getDecoration(String key, {bool isWide = false}) {
-    if (key == 'default') {
-      return const BoxDecoration(color: _defaultColor);
-    }
+    if (key == 'default') return _defaultDecoration;
     if (key.startsWith(chatBackgroundImageKeyPrefix)) {
       final image = chatWallpaperDecorationImage(
         key.substring(chatBackgroundImageKeyPrefix.length),
