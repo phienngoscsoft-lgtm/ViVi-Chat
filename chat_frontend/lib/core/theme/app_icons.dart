@@ -56,6 +56,20 @@ abstract final class AppIcons {
   static const IconData delete = PhosphorIconsLight.trash;
 
   // Nút cạnh bong bóng khi rê chuột (♡ thả cảm xúc, ↪ chuyển tiếp)
+  // Menu chuột phải / lớp phủ hành động trên tin.
+  static const IconData quote = PhosphorIconsLight.quotes;
+  static const IconData copy = PhosphorIconsLight.copy;
+  static const IconData download = PhosphorIconsLight.downloadSimple;
+  static const IconData folder = PhosphorIconsLight.folderOpen;
+  static const IconData saveToStore = PhosphorIconsLight.folderStar;
+  static const IconData saveAsSticker = PhosphorIconsLight.smileySticker;
+  static const IconData pin = PhosphorIconsLight.pushPin;
+  static const IconData unpin = PhosphorIconsLight.pushPinSlash;
+  static const IconData bookmark = PhosphorIconsLight.star;
+  static const IconData bookmarked = PhosphorIconsFill.star;
+  static const IconData selectMultiple = PhosphorIconsLight.checkSquare;
+  static const IconData recall = PhosphorIconsLight.arrowCounterClockwise;
+
   static const IconData react = PhosphorIconsLight.heart;
   static const IconData reply = PhosphorIconsLight.arrowBendUpLeft;
   static const IconData forward = PhosphorIconsLight.arrowBendUpRight;

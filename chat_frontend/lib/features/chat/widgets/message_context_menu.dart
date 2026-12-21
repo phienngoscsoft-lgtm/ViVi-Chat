@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/avatar.dart';
 import '../../../data/models/message.dart';
 import '../../../data/my_documents_repository.dart';
@@ -23,7 +24,6 @@ import 'message_action_overlay.dart';
 import '../sticker/personal/personal_sticker_feature.dart';
 import '../sticker/personal/personal_sticker_flows.dart';
 import 'message_details_sheet.dart';
-import 'share_arrow_icon.dart';
 import '../../../core/errors/user_facing_error.dart';
 
 export 'message_action_item.dart' show MessageMenuAction;
@@ -286,10 +286,6 @@ Future<void> showMessageContextMenu(
                   decoration: BoxDecoration(
                     color: AppColors.paneBg,
                     borderRadius: BorderRadius.circular(_menuCornerRadius),
-                    border: Border.all(
-                      color: AppColors.divider,
-                      width: _menuBorderWidth,
-                    ),
                     boxShadow: const [_menuShadow],
                   ),
                   // Material trong suốt: nền + viền do Container vẽ, lớp này
@@ -320,12 +316,12 @@ Future<void> showMessageContextMenu(
 
 // Kích thước menu desktop — dùng chung cho cả lúc dựng widget lẫn lúc tính
 // hình học, nên chiều cao đo được luôn khớp chiều cao vẽ ra.
-const double _menuItemHeight = 44; // Vùng chạm thoáng kiểu Zalo PC
+const double _menuItemHeight = 34; // Kiểu Viber: mục gọn ~33px
 const double _menuDividerHeight = 9; // 1px kẻ + 4px thở mỗi bên
 const double _menuVerticalPadding = 6;
-const double _menuBorderWidth = 1;
+const double _menuBorderWidth = 0; // Viber: không viền, chỉ bóng mờ
 const double _menuCornerRadius = 14;
-const double _menuIconSize = 20;
+const double _menuIconSize = 18;
 
 /// Kẻ chia nhóm thụt vào hai bên để không chạm mép thẻ — nếu kẻ chạy hết bề
 /// ngang, nó cắt ngang góc bo và thẻ trông như bị vỡ làm hai.
@@ -372,7 +368,7 @@ class MessageMenuLayout {
     this.bottom,
   });
 
-  static const double menuWidth = 240;
+  static const double menuWidth = 260; // Viber ~270
   static const double edgePadding = 8;
 
   /// Chật cả trên lẫn dưới thì menu vẫn phải đủ cao để dùng được — phần dư
@@ -463,19 +459,19 @@ class _InstantMenuItem extends StatelessWidget {
       hoverColor: AppColors.hover,
       child: Container(
         height: _menuItemHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
             IconTheme.merge(
               data: IconThemeData(size: _menuIconSize, color: color),
               child: icon,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13.5,
                   height: 1.2,
                   color: color,
                   fontWeight: FontWeight.w400,
@@ -526,19 +522,19 @@ List<Widget> buildMessageMenuItems({
       if (!isRecalled)
         _InstantMenuItem(
           action: MessageMenuAction.reply,
-          icon: Icon(Icons.format_quote_outlined),
+          icon: Icon(AppIcons.reply),
           label: l10n.reply,
         ),
       if (canForward)
         _InstantMenuItem(
           action: MessageMenuAction.share,
-          icon: ShareArrowIcon(),
+          icon: Icon(AppIcons.forward),
           label: l10n.share,
         ),
       if (canSaveToMyDocuments)
         _InstantMenuItem(
           action: MessageMenuAction.saveToMyDocuments,
-          icon: Icon(Icons.folder_special_outlined),
+          icon: Icon(AppIcons.saveToStore),
           label: l10n.saveToMyDocuments,
         ),
     ],
@@ -548,31 +544,31 @@ List<Widget> buildMessageMenuItems({
       if (canCopyImage)
         _InstantMenuItem(
           action: MessageMenuAction.copyImage,
-          icon: Icon(Icons.image_outlined),
+          icon: Icon(AppIcons.image),
           label: l10n.copyImage,
         ),
       if (canSaveAsSticker)
         _InstantMenuItem(
           action: MessageMenuAction.saveAsSticker,
-          icon: Icon(Icons.add_reaction_outlined),
+          icon: Icon(AppIcons.saveAsSticker),
           label: l10n.personalStickerSaveAsSticker,
         ),
       if (canCopyText)
         _InstantMenuItem(
           action: MessageMenuAction.copy,
-          icon: Icon(Icons.copy_outlined),
+          icon: Icon(AppIcons.copy),
           label: l10n.copyMessage,
         ),
       if (canDownload)
         _InstantMenuItem(
           action: MessageMenuAction.download,
-          icon: Icon(Icons.download_outlined),
+          icon: Icon(AppIcons.download),
           label: l10n.saveToDevice,
         ),
       if (canRevealDownload)
         _InstantMenuItem(
           action: MessageMenuAction.revealDownload,
-          icon: Icon(Icons.folder_outlined),
+          icon: Icon(AppIcons.folder),
           label: l10n.showInFolder,
         ),
     ],
@@ -581,22 +577,22 @@ List<Widget> buildMessageMenuItems({
       if (canPin)
         _InstantMenuItem(
           action: MessageMenuAction.pin,
-          icon: const Icon(Icons.push_pin_outlined),
+          icon: Icon(isPinned ? AppIcons.unpin : AppIcons.pin),
           label: isPinned ? l10n.unpinMessage : l10n.pinMessage,
         ),
       _InstantMenuItem(
         action: MessageMenuAction.bookmark,
-        icon: Icon(isBookmarked ? Icons.star : Icons.star_border),
+        icon: Icon(isBookmarked ? AppIcons.bookmarked : AppIcons.bookmark),
         label: isBookmarked ? l10n.removeBookmark : l10n.bookmarkMessage,
       ),
       _InstantMenuItem(
         action: MessageMenuAction.selectMultiple,
-        icon: Icon(Icons.checklist),
+        icon: Icon(AppIcons.selectMultiple),
         label: l10n.selectMultipleMessages,
       ),
       _InstantMenuItem(
         action: MessageMenuAction.showDetails,
-        icon: Icon(Icons.info_outline),
+        icon: Icon(AppIcons.info),
         label: l10n.pollViewDetails,
       ),
     ],
@@ -605,13 +601,13 @@ List<Widget> buildMessageMenuItems({
       if (canRecall)
         _InstantMenuItem(
           action: MessageMenuAction.recall,
-          icon: Icon(Icons.undo),
+          icon: Icon(AppIcons.recall),
           label: l10n.recallSelectedConfirmAction,
           destructive: true,
         ),
       _InstantMenuItem(
         action: MessageMenuAction.deleteForMe,
-        icon: Icon(Icons.delete_outline),
+        icon: Icon(AppIcons.delete),
         label: l10n.deleteForMeOnly,
         destructive: true,
       ),
@@ -652,95 +648,95 @@ List<MessageActionItem> _mobileActionItems({
   if (!isRecalled) ...[
     MessageActionItem(
       action: MessageMenuAction.reply,
-      icon: Icon(Icons.reply_outlined),
+      icon: Icon(AppIcons.reply),
       label: l10n.reply,
       color: MessageActionColors.reply,
     ),
     if (canForward)
       MessageActionItem(
         action: MessageMenuAction.share,
-        icon: ShareArrowIcon(),
+        icon: Icon(AppIcons.forward),
         label: l10n.forwardShort,
         color: MessageActionColors.forward,
       ),
     if (canSaveToMyDocuments)
       MessageActionItem(
         action: MessageMenuAction.saveToMyDocuments,
-        icon: Icon(Icons.folder_special_outlined),
+        icon: Icon(AppIcons.saveToStore),
         label: l10n.saveToStoreShort,
         color: MessageActionColors.saveToStore,
       ),
     MessageActionItem(
       action: MessageMenuAction.bookmark,
-      icon: Icon(isBookmarked ? Icons.bookmark : Icons.bookmark_border),
+      icon: Icon(isBookmarked ? AppIcons.bookmarked : AppIcons.bookmark),
       label: isBookmarked ? l10n.removeBookmark : l10n.bookmarkShort,
       color: MessageActionColors.bookmark,
     ),
     if (canCopyText)
       MessageActionItem(
         action: MessageMenuAction.copy,
-        icon: Icon(Icons.copy_outlined),
+        icon: Icon(AppIcons.copy),
         label: l10n.copyAction,
         color: MessageActionColors.copy,
       ),
     if (canCopyImage)
       MessageActionItem(
         action: MessageMenuAction.copyImage,
-        icon: Icon(Icons.image_outlined),
+        icon: Icon(AppIcons.image),
         label: l10n.copyImageShort,
         color: MessageActionColors.copy,
       ),
     if (canSaveAsSticker)
       MessageActionItem(
         action: MessageMenuAction.saveAsSticker,
-        icon: Icon(Icons.add_reaction_outlined),
+        icon: Icon(AppIcons.saveAsSticker),
         label: l10n.personalStickerSaveAsSticker,
         color: MessageActionColors.copy,
       ),
     if (canDownload)
       MessageActionItem(
         action: MessageMenuAction.download,
-        icon: Icon(Icons.download_outlined),
+        icon: Icon(AppIcons.download),
         label: l10n.saveToDevice,
         color: MessageActionColors.download,
       ),
     if (canRevealDownload)
       MessageActionItem(
         action: MessageMenuAction.revealDownload,
-        icon: Icon(Icons.folder_outlined),
+        icon: Icon(AppIcons.folder),
         label: l10n.openContainingFolder,
         color: MessageActionColors.download,
       ),
     if (canPin)
       MessageActionItem(
         action: MessageMenuAction.pin,
-        icon: Icon(isPinned ? Icons.push_pin : Icons.push_pin_outlined),
+        icon: Icon(isPinned ? AppIcons.unpin : AppIcons.pin),
         label: isPinned ? l10n.unpinMessage : l10n.pinMessage,
         color: MessageActionColors.pin,
       ),
   ],
   MessageActionItem(
     action: MessageMenuAction.selectMultiple,
-    icon: Icon(Icons.checklist_rtl),
+    icon: Icon(AppIcons.selectMultiple),
     label: l10n.selectMultipleShort,
     color: MessageActionColors.select,
   ),
   MessageActionItem(
     action: MessageMenuAction.showDetails,
-    icon: Icon(Icons.info_outline),
+    icon: Icon(AppIcons.info),
     label: l10n.detailsShort,
     color: MessageActionColors.details,
   ),
   if (canRecall)
     MessageActionItem(
       action: MessageMenuAction.recall,
-      icon: Icon(Icons.undo),
+      icon: Icon(AppIcons.recall),
       label: l10n.recallSelectedConfirmAction,
       color: MessageActionColors.destructive,
     ),
   MessageActionItem(
     action: MessageMenuAction.deleteForMe,
-    icon: Icon(Icons.delete_outline),
+    icon: Icon(AppIcons.delete),
     label: l10n.deleteLabel,
     color: MessageActionColors.destructive,
   ),

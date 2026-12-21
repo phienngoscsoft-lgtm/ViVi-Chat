@@ -45,20 +45,17 @@ class MessageActionItem {
 /// Bảng màu icon của lưới hành động — tách riêng để mọi ô dùng cùng một
 /// nguồn, tránh rải mã màu khắp nơi.
 abstract final class MessageActionColors {
-  static const Color reply = Color(0xFF7C5CFF);
-  static const Color forward = Color(0xFF2E90FA);
-  static const Color bookmark = Color(0xFF12B5CB);
-
-  /// Feature 030 — Lưu vào kho cá nhân. Xanh lá tách khỏi dải xanh dương của
-  /// chuyển tiếp / đánh dấu: đây là hành động "cất giữ", không phải "gửi đi".
-  static const Color saveToStore = Color(0xFF12B76A);
-
-  /// Tải tệp đính kèm về máy. Cùng họ xanh lá với "lưu kho" vì cũng là hành
-  /// động cất giữ, nhưng đậm hơn để phân biệt được hai ô nằm cạnh nhau.
-  static const Color download = Color(0xFF039855);
-  static const Color copy = Color(0xFF4A90D9);
-  static const Color pin = Color(0xFFF79009);
-  static const Color select = Color(0xFF1570EF);
-  static const Color details = Color(0xFF667085);
-  static const Color destructive = Color(0xFFE5484D);
+  // Kiểu Viber: biểu tượng hành động một màu tối trung tính, chỉ hành động
+  // phá huỷ mới tô đỏ — không tô mỗi ô một màu như trước.
+  static const Color _neutral = Color(0xFF3B3D45);
+  static const Color reply = _neutral;
+  static const Color forward = _neutral;
+  static const Color bookmark = _neutral;
+  static const Color saveToStore = _neutral;
+  static const Color download = _neutral;
+  static const Color copy = _neutral;
+  static const Color pin = _neutral;
+  static const Color select = _neutral;
+  static const Color details = _neutral;
+  static const Color destructive = Color(0xFFE5394F);
 }
