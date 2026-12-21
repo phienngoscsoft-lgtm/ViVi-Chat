@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/user_facing_error.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../data/models/conversation_info.dart';
 import '../../../../data/room_repository.dart';
@@ -46,174 +48,186 @@ class RoomInfoHeader extends ConsumerWidget {
     }
   }
 
+  /// Cao bằng khối đầu bảng Info của tin nhắn riêng — hai bảng chuyển qua lại
+  /// không bị giật chiều cao.
+  static const double heroHeight = 245;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.watch(roomSettingsProvider(info.conversationId));
     final canEditProfile = info.amIAdmin || settings.allowMemberEditProfile;
     final displayName = info.name ?? l10n.groupChat;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-      child: Column(
+    final memberCount = info.memberCount;
+    // Kiểu Viber: ảnh nhóm phủ hết bề ngang, tên chữ trắng đè góc dưới trái,
+    // các nút tròn trắng ở góc dưới phải.
+    return SizedBox(
+      height: heroHeight,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          _RoomAvatar(
-            info: info,
-            displayName: displayName,
-            onChangePhoto: canEditProfile
-                ? () => RoomAvatarModal.show(
-                    context,
-                    roomId: info.conversationId,
-                    roomName: info.name ?? l10n.group,
-                  )
-                : null,
+          _RoomHeroImage(info: info, displayName: displayName),
+          const IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.55, 1],
+                  colors: [Color(0x00000000), Color(0x8C000000)],
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(width: 36), // ghost spacer balance icon edit
-              Flexible(
-                child: Text(
+          Positioned(
+            left: 16,
+            right: 16 + (_HeroRoundButton.size + 8) * 2,
+            bottom: 14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
                   displayName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textInverse,
+                    height: 1.2,
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              if (canEditProfile)
-                _EditNameButton(onTap: () => _renameRoom(context, ref))
-              else
-                const SizedBox(width: 32),
-            ],
+                if (memberCount != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.membersCount(memberCount),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.onBubbleMeSolidMuted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
+          if (canEditProfile)
+            Positioned(
+              right: 12,
+              bottom: 14,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HeroRoundButton(
+                    icon: AppIcons.camera,
+                    tooltip: l10n.changeGroupPhoto,
+                    onTap: () => RoomAvatarModal.show(
+                      context,
+                      roomId: info.conversationId,
+                      roomName: info.name ?? l10n.group,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _HeroRoundButton(
+                    icon: AppIcons.edit,
+                    tooltip: l10n.renameGroup,
+                    onTap: () => _renameRoom(context, ref),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
 }
 
-class _RoomAvatar extends StatelessWidget {
-  const _RoomAvatar({
-    required this.info,
-    required this.displayName,
-    required this.onChangePhoto,
-  });
+/// Ảnh nhóm cỡ lớn phủ khối đầu bảng. Nhóm đã đặt ảnh: bấm để xem to. Nhóm
+/// chưa đặt ảnh: ảnh ghép từ thành viên đặt giữa nền nhạt (không mở được vì
+/// không phải một ảnh thật).
+class _RoomHeroImage extends StatelessWidget {
+  const _RoomHeroImage({required this.info, required this.displayName});
 
-  static const double _size = 80;
+  static const double _composedAvatarSize = 120;
 
   final ConversationInfo info;
   final String displayName;
 
-  /// null = người xem không được đổi ảnh: chỉ hiện ảnh, không có nút máy ảnh.
-  final VoidCallback? onChangePhoto;
-
   @override
   Widget build(BuildContext context) {
-    final avatar = info.avatar != null
-        // Bấm ảnh nhóm → xem to như mọi ảnh khác. Ảnh ghép từ avatar thành
-        // viên (nhóm chưa đặt ảnh) không phải một ảnh thật nên không mở.
-        ? ViewableProfileImage(
-            url: ViewableProfileImage.avatarUrlOf(info.avatar),
-            title: displayName,
-            child: AvatarWithPresence(
-              displayName: displayName,
-              seed: info.conversationId,
-              avatar: info.avatar,
-              size: _size,
+    final url = ViewableProfileImage.avatarUrlOf(info.avatar);
+    final centered = ColoredBox(
+      color: AppColors.brandBlueSoft,
+      child: Center(
+        child: info.avatar != null
+            ? AvatarWithPresence(
+                displayName: displayName,
+                seed: info.conversationId,
+                avatar: info.avatar,
+                size: _composedAvatarSize,
+              )
+            : GroupAvatar(
+                members: [
+                  for (final member
+                      in info.topMembers ?? const <RoomInfoMember>[])
+                    (
+                      userId: member.userId,
+                      displayName: member.displayName,
+                      avatar: member.avatar,
+                    ),
+                ],
+                size: _composedAvatarSize,
+              ),
+      ),
+    );
+    if (info.avatar == null) return centered;
+    return ViewableProfileImage(
+      url: url,
+      title: displayName,
+      child: url == null
+          ? centered
+          : CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.cover,
+              placeholder: (_, _) => centered,
+              errorWidget: (_, _, _) => centered,
             ),
-          )
-        : GroupAvatar(
-            members: [
-              for (final member in info.topMembers ?? const <RoomInfoMember>[])
-                (
-                  userId: member.userId,
-                  displayName: member.displayName,
-                  avatar: member.avatar,
-                ),
-            ],
-            size: _size,
-          );
-    final changePhoto = onChangePhoto;
-    if (changePhoto == null) return avatar;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        avatar,
-        Positioned(
-          right: -4,
-          bottom: -4,
-          child: _ChangePhotoButton(onTap: changePhoto),
-        ),
-      ],
     );
   }
 }
 
-/// Nút máy ảnh đè góc dưới-phải ảnh nhóm — cùng kiểu với nút đổi ảnh ở hồ sơ
-/// cá nhân để người dùng nhận ra ngay.
-class _ChangePhotoButton extends StatelessWidget {
-  const _ChangePhotoButton({required this.onTap});
+/// Nút tròn trắng đè lên góc dưới phải ảnh nhóm (đổi ảnh, đổi tên).
+class _HeroRoundButton extends StatelessWidget {
+  const _HeroRoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
+  static const double size = 32;
+
+  final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: AppLocalizations.of(context)!.changeGroupPhoto,
+      message: tooltip,
       child: Material(
-        color: AppColors.paneAltBg,
-        shape: const CircleBorder(
-          side: BorderSide(color: AppColors.paneBg, width: 2),
-        ),
+        color: AppColors.paneBg,
+        shape: const CircleBorder(),
         elevation: 1,
         child: InkWell(
           mouseCursor: WidgetStateMouseCursor.clickable,
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: const Padding(
-            padding: EdgeInsets.all(7),
-            child: Icon(
-              Icons.photo_camera_outlined,
-              size: 16,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EditNameButton extends StatelessWidget {
-  const _EditNameButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: AppLocalizations.of(context)!.renameGroup,
-      child: Material(
-        color: AppColors.paneAltBg,
-        shape: const CircleBorder(),
-        child: InkWell(
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: const SizedBox(
-            width: 28,
-            height: 28,
-            child: Icon(
-              Icons.edit_outlined,
-              size: 14,
-              color: AppColors.textSecondary,
-            ),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, size: 17, color: AppColors.textPrimary),
           ),
         ),
       ),

@@ -39,6 +39,7 @@ abstract final class AppIcons {
   static const IconData expand = PhosphorIconsLight.caretDown;
   static const IconData collapse = PhosphorIconsLight.caretUp;
   static const IconData edit = PhosphorIconsLight.pencilSimple;
+  static const IconData camera = PhosphorIconsLight.camera;
   static const IconData chevronRight = PhosphorIconsLight.caretRight;
 
   // Dòng danh sách

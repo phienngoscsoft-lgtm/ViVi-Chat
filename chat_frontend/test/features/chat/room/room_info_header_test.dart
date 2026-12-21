@@ -22,6 +22,7 @@ import 'package:chat_frontend/services/centrifugo_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:chat_frontend/features/profile/widgets/viewable_profile_image.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _FakeRoomRepository extends Mock implements RoomRepository {}
@@ -193,7 +194,8 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(AvatarWithPresence));
+      // Kiểu Viber: cả khối ảnh lớn đầu bảng là vùng bấm để xem to.
+      await tester.tap(find.byType(ViewableProfileImage));
       // Trình xem là một route mới: một nhịp để đẩy route, một nhịp để dựng.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
