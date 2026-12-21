@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../data/room_repository.dart';
 import '../../state/conversations_notifier.dart';
@@ -13,6 +12,7 @@ import '../../info/widgets/mute_duration_sheet.dart';
 import '../room_state.dart';
 import 'room_manage_sheet.dart';
 import '../../../../core/errors/user_facing_error.dart';
+import '../../info/widgets/info_option_row.dart';
 
 /// Feature 014 — Hàng 4 nút action tròn dưới header room info, theo Zalo:
 /// Tắt thông báo / Ghim hội thoại / Thêm thành viên / Quản lý nhóm.
@@ -135,99 +135,40 @@ class _RoomQuickActionsState extends ConsumerState<RoomQuickActions> {
     final isMuted = widget.info.isMutedNow();
     final isPinned = widget.info.isPinned;
     final amIAdmin = widget.info.amIAdmin;
+    // Kiểu Viber: các tuỳ chọn là dòng có công tắc, không phải hàng nút tròn.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ActionButton(
+          InfoOptionRow(
             icon: isMuted
                 ? Icons.notifications_off
                 : Icons.notifications_none_outlined,
-            label: isMuted ? l10n.mutedStatus : l10n.muteNotifications,
-            active: isMuted,
+            label: l10n.muteNotifications,
+            toggleValue: isMuted,
             onTap: _onMuteTap,
           ),
-          _ActionButton(
+          InfoOptionRow(
             icon: isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-            label: isPinned ? l10n.statusPinned : l10n.pin,
-            active: isPinned,
+            label: l10n.pin,
+            toggleValue: isPinned,
             onTap: _onPinTap,
           ),
-          _ActionButton(
+          InfoOptionRow(
             icon: Icons.person_add_outlined,
             label: l10n.addMemberButton,
             onTap: _onAddMemberTap,
           ),
           // Admin: "Quản lý nhóm" → switch panel sang RoomManageView.
           // Member: "Rời nhóm" → confirm + leaveRoom (Zalo pattern).
-          _ActionButton(
+          InfoOptionRow(
             icon: amIAdmin ? Icons.settings_outlined : Icons.logout,
             label: amIAdmin ? l10n.manageGroupButton : l10n.leaveGroupButton,
             danger: !amIAdmin,
             onTap: _onManageTap,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool active;
-
-  /// Khi true → foreground màu đỏ (cho action nguy hiểm vd "Rời nhóm").
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = danger
-        ? AppColors.unreadRed
-        : (active ? AppColors.brandBlue : AppColors.textPrimary);
-    final bg = active
-        ? AppColors.brandBlue.withValues(alpha: 0.12)
-        : AppColors.paneBg;
-    return InkWell(
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(40),
-      child: SizedBox(
-        width: 72,
-        child: Column(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: bg,
-                shape: BoxShape.circle,
-                border: active
-                    ? null
-                    : Border.all(color: AppColors.divider, width: 1),
-              ),
-              child: Icon(icon, size: 22, color: fg),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: fg, height: 1.2),
-            ),
-          ],
-        ),
       ),
     );
   }

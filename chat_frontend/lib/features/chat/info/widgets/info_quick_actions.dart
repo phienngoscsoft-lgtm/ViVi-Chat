@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../data/models/conversation_info.dart';
 import '../conversation_info_state.dart';
 import 'mute_duration_sheet.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/errors/user_facing_error.dart';
+import 'info_option_row.dart';
 
 /// Hàng 3 action tròn dưới Header — Feature 013 FR-007.
 /// Mute (open sheet) | Pin (toggle) | Tạo nhóm — feature 014 đã wire vào
@@ -112,98 +112,34 @@ class _InfoQuickActionsState extends ConsumerState<InfoQuickActions> {
     final canSavePreferences = widget.info.hasRealConversation;
 
     final l10n = AppLocalizations.of(context)!;
+    // Kiểu Viber: các tuỳ chọn là dòng có công tắc, không phải hàng nút tròn.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _ActionButton(
+          InfoOptionRow(
             icon: isMuted
                 ? Icons.notifications_off
                 : Icons.notifications_none_outlined,
-            label: isMuted ? l10n.statusMuted : l10n.muteNotification,
-            active: isMuted,
+            label: l10n.muteNotification,
+            toggleValue: isMuted,
             enabled: canSavePreferences,
             onTap: canSavePreferences ? _onMuteTap : _showNeedFirstMessage,
           ),
-          _ActionButton(
+          InfoOptionRow(
             icon: isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-            label: isPinned ? l10n.statusPinned : l10n.pin,
-            active: isPinned,
+            label: l10n.pin,
+            toggleValue: isPinned,
             enabled: canSavePreferences,
             onTap: canSavePreferences ? _onPinTap : _showNeedFirstMessage,
           ),
-          _ActionButton(
+          InfoOptionRow(
             icon: Icons.group_add_outlined,
             label: l10n.createGroup,
             onTap: _onCreateGroupTap,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-    this.enabled = true,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool active;
-
-  /// False = làm mờ (nhưng vẫn bấm được để [onTap] giải thích vì sao chưa dùng
-  /// được). Không dùng `onTap: null` để người dùng không bấm vào "hố đen".
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    // Nút bị làm mờ không nhận style "đang bật" dù state active.
-    final highlighted = active && enabled;
-    final fg = highlighted
-        ? AppColors.brandBlue
-        : (enabled ? AppColors.textPrimary : AppColors.textSecondary);
-    // Panel info nền trắng (paneBg) → icon button non-active dùng paneAltBg
-    // (xám nhạt) để nổi block trên nền trắng. Active dùng brandBlue alpha.
-    final bg = highlighted
-        ? AppColors.brandBlue.withValues(alpha: 0.12)
-        : AppColors.paneAltBg;
-    return InkWell(
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(40),
-      child: SizedBox(
-        width: 80,
-        child: Column(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: bg,
-                shape: BoxShape.circle,
-                border: highlighted
-                    ? null
-                    : Border.all(color: AppColors.divider, width: 1),
-              ),
-              child: Icon(icon, size: 22, color: fg),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: fg),
-            ),
-          ],
-        ),
       ),
     );
   }
