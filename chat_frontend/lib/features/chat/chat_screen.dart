@@ -21,6 +21,7 @@ import '../../core/layout/responsive.dart';
 import '../../core/router.dart';
 import '../../core/utils/focus_tracker.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/widgets/app_toast.dart';
 import '../connection/connection_status_banner.dart';
 import '../../data/api_client.dart' show ApiException;
@@ -4711,6 +4712,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             return header;
                           },
                         ),
+                        // Viber desktop: tìm trong chat là một thanh 52px ngay
+                        // dưới đầu khung, kèm ‹ n/tổng ›.
+                        if (!isMobileLayout &&
+                            ref.watch(chatSearchOpenProvider))
+                          _buildInlineSearchBar(context),
                         // Feature 030 — Thanh lọc theo loại nội dung của kho (chỉ trên mobile).
                         if (_isSelfStore && isMobileLayout)
                           MyDocumentsTabBar(
@@ -6124,6 +6130,124 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             ),
           ),
           const SizedBox(width: 12),
+        ],
+      ),
+    );
+  }
+
+  void _goToSearchResult(int index) {
+    final results =
+        ref.read(chatSearchProvider(widget.peerId)).valueOrNull?.results ??
+        const [];
+    if (index < 0 || index >= results.length) return;
+    ref.read(activeSearchIndexProvider(widget.peerId).notifier).state = index;
+    _applyHighlight(results[index].messageId);
+  }
+
+  void _closeInlineSearch() {
+    ref.read(chatSearchOpenProvider.notifier).state = false;
+    ref.read(chatSearchProvider(widget.peerId).notifier).clearAll();
+    ref.read(activeSearchIndexProvider(widget.peerId).notifier).state = -1;
+    _searchController.clear();
+  }
+
+  /// Thanh tìm trong chat trên máy tính, kiểu Viber: ô tìm, "n/tổng", ‹ › để
+  /// nhảy giữa các kết quả (‹ về tin cũ hơn), ✕ đóng. Enter cũng nhảy tới kết
+  /// quả cũ hơn kế tiếp.
+  Widget _buildInlineSearchBar(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final searchState =
+        ref.watch(chatSearchProvider(widget.peerId)).valueOrNull ??
+        const ChatSearchState();
+    final activeIndex = ref.watch(activeSearchIndexProvider(widget.peerId));
+    final results = searchState.results;
+    final hasResults =
+        searchState.query.trim().isNotEmpty && results.isNotEmpty;
+    final canOlder = hasResults && activeIndex < results.length - 1;
+    final canNewer = hasResults && activeIndex > 0;
+
+    Widget arrow(IconData icon, bool enabled, VoidCallback onTap) => IconButton(
+      visualDensity: VisualDensity.compact,
+      icon: Icon(icon, size: 20),
+      color: AppColors.textSecondary,
+      disabledColor: AppColors.textWeak,
+      onPressed: enabled ? onTap : null,
+    );
+
+    return Container(
+      height: 52,
+      decoration: const BoxDecoration(
+        color: AppColors.paneBg,
+        border: Border(bottom: BorderSide(color: AppColors.divider, width: 1)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          const Icon(AppIcons.search, size: 20, color: AppColors.textSecondary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textPrimary,
+              ),
+              decoration: InputDecoration(
+                hintText: l10n.enterKeywordsToSearch,
+                hintStyle: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textWeak,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: (value) => ref
+                  .read(chatSearchProvider(widget.peerId).notifier)
+                  .setQuery(value),
+              onSubmitted: (_) {
+                if (canOlder) _goToSearchResult(activeIndex + 1);
+                _searchFocusNode.requestFocus();
+              },
+            ),
+          ),
+          if (searchState.loading)
+            const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else if (searchState.query.trim().isNotEmpty)
+            Text(
+              results.isEmpty
+                  ? '0/0'
+                  : '${activeIndex < 0 ? 0 : activeIndex + 1}/${results.length}',
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          const SizedBox(width: 4),
+          arrow(
+            AppIcons.previous,
+            canOlder,
+            () => _goToSearchResult(activeIndex + 1),
+          ),
+          arrow(
+            AppIcons.next,
+            canNewer,
+            () => _goToSearchResult(activeIndex - 1),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.closeSearch,
+            icon: const Icon(AppIcons.close, size: 20),
+            color: AppColors.textSecondary,
+            onPressed: _closeInlineSearch,
+          ),
         ],
       ),
     );

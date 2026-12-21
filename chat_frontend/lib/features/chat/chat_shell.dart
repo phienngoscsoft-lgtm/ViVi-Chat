@@ -106,9 +106,8 @@ class ChatShell extends ConsumerWidget {
     ActivePeer activePeer,
   ) {
     if (!sidePanelLivesInShell(context)) return null;
-    if (ref.watch(chatSearchOpenProvider)) {
-      return _SearchPaneHost(activePeer: activePeer);
-    }
+    // Tìm trong chat giờ là thanh ngay dưới đầu khung (kiểu Viber), không
+    // chiếm cột bên phải nữa.
     if (ref.watch(infoPanelOpenProvider)) {
       return _InfoPaneContent(activePeer: activePeer);
     }

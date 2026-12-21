@@ -8,6 +8,7 @@ import '../../profile/widgets/viewable_profile_image.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import 'invite_group_modal.dart';
 import '../state/conversations_notifier.dart';
 import '../state/tags_notifier.dart';
 import '../../../data/models/avatar.dart';
@@ -60,7 +61,7 @@ class ChatHeader extends ConsumerWidget {
   final Avatar? avatar;
 
   /// Cao như đầu khung chat của Viber desktop (~70px).
-  static const double height = 70;
+  static const double height = 72;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -144,8 +145,10 @@ class ChatHeader extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         // Viber: tên hội thoại to, nét thường (không đậm).
-                        fontSize: isMobileLayout ? 18 : 18,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 18,
+                        fontWeight: isMobileLayout
+                            ? FontWeight.w500
+                            : FontWeight.w400,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -180,6 +183,35 @@ class ChatHeader extends ConsumerWidget {
                   ],
                 ),
               ),
+              _HeaderIcon(
+                icon: AppIcons.search,
+                tooltip: isMobileLayout
+                    ? AppLocalizations.of(context)!.search
+                    : (searchActive
+                          ? AppLocalizations.of(context)!.closeSearch
+                          : AppLocalizations.of(context)!.search),
+                active: isMobileLayout ? searchOpen : searchActive,
+                color: isMobileLayout ? AppColors.brandBlue : null,
+                onTap: () => _toggleSearchPane(context, ref, canSideBySide),
+              ),
+              // Viber: thêm người — nhóm mở danh sách thành viên, chat 1-1 mở
+              // hộp "Thêm vào nhóm".
+              if (!isMobileLayout && !isSelfStore)
+                _HeaderIcon(
+                  icon: AppIcons.addContact,
+                  tooltip: isRoom
+                      ? AppLocalizations.of(context)!.addMember
+                      : AppLocalizations.of(context)!.inviteToGroup,
+                  onTap: () => isRoom
+                      ? _openMembersList(context, ref, canSideBySide)
+                      : showDialog<void>(
+                          context: context,
+                          builder: (_) => InviteGroupModal(
+                            contactName: displayName,
+                            contactId: peerId,
+                          ),
+                        ),
+                ),
               // Feature 017 — gọi thoại/video (FR-001).
               if (showCallIcons) ...[
                 _HeaderIcon(
@@ -195,17 +227,6 @@ class ChatHeader extends ConsumerWidget {
                   onTap: () => _startCall(context, video: true),
                 ),
               ],
-              _HeaderIcon(
-                icon: AppIcons.search,
-                tooltip: isMobileLayout
-                    ? AppLocalizations.of(context)!.search
-                    : (searchActive
-                          ? AppLocalizations.of(context)!.closeSearch
-                          : AppLocalizations.of(context)!.search),
-                active: isMobileLayout ? searchOpen : searchActive,
-                color: isMobileLayout ? AppColors.brandBlue : null,
-                onTap: () => _toggleSearchPane(context, ref, canSideBySide),
-              ),
               _HeaderIcon(
                 icon: isMobileLayout
                     ? Icons.list
@@ -268,7 +289,7 @@ class ChatHeader extends ConsumerWidget {
       presenceText,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(fontSize: 13, color: secondaryColor),
+      style: TextStyle(fontSize: 14, color: secondaryColor),
     );
 
     if (!isRoom) return label;
@@ -318,11 +339,8 @@ class ChatHeader extends ConsumerWidget {
   ) {
     final cur = ref.read(chatSearchOpenProvider);
     ref.read(chatSearchOpenProvider.notifier).state = !cur;
-    if (!cur) {
-      if (canSideBySide) {
-        ref.read(infoPanelOpenProvider.notifier).state = false;
-      }
-    } else {
+    // Thanh tìm nằm trong khung chat (kiểu Viber) nên không cần đóng bảng Info.
+    if (cur) {
       // Khi đóng search, dọn dẹp query và results
       ref.read(chatSearchProvider(peerId).notifier).clearAll();
       ref.read(activeSearchIndexProvider(peerId).notifier).state = -1;
@@ -404,39 +422,56 @@ class _HeaderIcon extends StatelessWidget {
   final bool active;
   final Color? color;
 
-  static const double _size = 40;
-  static const double _iconSize = 22;
+  static const double _size = 36;
+  static const double _iconSize = 24;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
+  Widget build(BuildContext context) => _HoverTint(
+    builder: (hovered) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Tooltip(
         message: tooltip,
-        // Nút tròn, biểu tượng xám nét mảnh; đang bật thì tô màu thương hiệu.
-        child: Material(
-          color: active
-              ? AppColors.brandBlue.withValues(alpha: 0.12)
-              : Colors.transparent,
-          shape: const CircleBorder(),
-          child: InkWell(
-            mouseCursor: WidgetStateMouseCursor.clickable,
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(
-              width: _size,
-              height: _size,
-              child: Icon(
-                icon,
-                size: _iconSize,
-                color:
-                    color ??
-                    (active ? AppColors.brandBlue : AppColors.chromeIcon),
-              ),
+        // Viber: biểu tượng 24 không nền, xám; rê chuột hoặc đang bật → tím.
+        child: InkWell(
+          mouseCursor: WidgetStateMouseCursor.clickable,
+          customBorder: const CircleBorder(),
+          hoverColor: Colors.transparent,
+          onTap: onTap,
+          child: SizedBox(
+            width: _size,
+            height: _size,
+            child: Icon(
+              icon,
+              size: _iconSize,
+              color:
+                  color ??
+                  (active || hovered
+                      ? AppColors.brandBlue
+                      : AppColors.chromeIcon),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _HoverTint extends StatefulWidget {
+  const _HoverTint({required this.builder});
+
+  final Widget Function(bool hovered) builder;
+
+  @override
+  State<_HoverTint> createState() => _HoverTintState();
+}
+
+class _HoverTintState extends State<_HoverTint> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _hovered = true),
+    onExit: (_) => setState(() => _hovered = false),
+    child: widget.builder(_hovered),
+  );
 }
