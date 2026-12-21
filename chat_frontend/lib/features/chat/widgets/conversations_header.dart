@@ -30,9 +30,6 @@ class ConversationsHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final activeTab = ref.watch(
-      conversationUiProvider.select((s) => s.activeTab),
-    );
     final l10n = AppLocalizations.of(context)!;
     final tags = ref.watch(tagsProvider).valueOrNull ?? const <UserTag>[];
 
@@ -282,34 +279,15 @@ class ConversationsHeader extends ConsumerWidget {
               ),
             ),
           ),
+          // Kiểu Viber: cùng hàng chip thư mục như bản máy tính, cuộn ngang.
           Container(
-            color: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _TabButton(
-                  label: l10n.tabPriority,
-                  active: activeTab == ConversationTab.uuTien,
-                  activeColor: AppColors.textPrimary,
-                  onTap: () => ref
-                      .read(conversationUiProvider.notifier)
-                      .setTab(ConversationTab.uuTien),
-                ),
-                const SizedBox(width: 24),
-                _TabButton(
-                  label: l10n.tabOther,
-                  active: activeTab == ConversationTab.khac,
-                  activeColor: AppColors.textPrimary,
-                  unreadCount: ref.watch(otherUnreadCountProvider),
-                  showAsDot: true,
-                  onTap: () => ref
-                      .read(conversationUiProvider.notifier)
-                      .setTab(ConversationTab.khac),
-                ),
-              ],
+            color: AppColors.paneBg,
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: _buildFolderChips(context, ref, tags)),
             ),
           ),
-          const Divider(height: 1, color: AppColors.divider),
         ],
       );
     }
@@ -697,68 +675,6 @@ class _FilterChip extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TabButton extends StatelessWidget {
-  const _TabButton({
-    required this.label,
-    required this.active,
-    required this.onTap,
-    this.activeColor,
-    this.unreadCount = 0,
-    this.showAsDot = false,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-  final Color? activeColor;
-  final int unreadCount;
-  final bool showAsDot;
-
-  @override
-  Widget build(BuildContext context) {
-    final finalActiveColor = activeColor ?? AppColors.brandBlue;
-    return InkWell(
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Badge(
-              isLabelVisible: unreadCount > 0,
-              label: showAsDot
-                  ? null
-                  : Text(unreadCount > 99 ? '99+' : unreadCount.toString()),
-              smallSize: 8,
-              backgroundColor: AppColors.unreadRed,
-              offset: showAsDot ? const Offset(12, -2) : const Offset(8, -4),
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8.0),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                    color: active ? finalActiveColor : AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Container(
-              height: 2,
-              width: 28,
-              color: active ? finalActiveColor : Colors.transparent,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
