@@ -32,14 +32,18 @@ void main() {
     senderHeaderName: isRoom && !isMe ? 'Alice' : null,
   );
 
-  /// Khung bubble là Container duy nhất có nền và bo góc 15.
+  /// Khung bubble là Container duy nhất có góc dưới bo 16 (góc trên phía
+  /// người gửi của tin đầu cụm vuông kiểu Viber).
   BoxDecoration bubbleDecoration(WidgetTester tester) {
     final decorated = tester
         .widgetList<Container>(find.byType(Container))
         .map((container) => container.decoration)
         .whereType<BoxDecoration>()
         .where(
-          (decoration) => decoration.borderRadius == BorderRadius.circular(15),
+          (decoration) =>
+              decoration.borderRadius is BorderRadius &&
+              (decoration.borderRadius! as BorderRadius).bottomLeft ==
+                  const Radius.circular(16),
         )
         .toList();
     expect(decorated, hasLength(1), reason: 'chỉ một khung bubble được vẽ');

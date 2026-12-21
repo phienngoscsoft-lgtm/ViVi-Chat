@@ -107,7 +107,7 @@ void main() {
 
         final style = tester.widget<Text>(find.text('Chú Thường')).style!;
         expect(style.color, AppColors.brandBlue);
-        expect(style.fontWeight, FontWeight.w500);
+        expect(style.fontWeight, FontWeight.w600);
       },
     );
 

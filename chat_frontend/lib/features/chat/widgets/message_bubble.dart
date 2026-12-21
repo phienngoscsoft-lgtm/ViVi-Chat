@@ -426,8 +426,8 @@ class _MessageBubbleState extends State<MessageBubble> {
   /// ra ngoài tin, và ngón tay dễ chạm hụt ra khoảng trống cạnh bubble.
   static const double _heartInset = 12;
 
-  static const double _avatarSize = 28;
-  static const double _avatarGutter = 8;
+  static const double _avatarSize = 32;
+  static const double _avatarGutter = 4;
 
   /// Bề rộng tối đa của thẻ xem trước liên kết: ảnh og:image tỉ lệ ngang nên
   /// thẻ giãn theo cả bubble rộng sẽ cao lấn hết khung chat.
@@ -451,18 +451,19 @@ class _MessageBubbleState extends State<MessageBubble> {
   /// khung chat (không phải cả cửa sổ — còn danh sách hội thoại / panel
   /// Thông tin). Trần cố định cũ (520) chỉ chiếm nửa khung chat trên màn PC
   /// thường, tin dài bị bẻ thành cột hẹp; Zalo PC để bubble chiếm ~3/4 khung.
-  static const double _desktopBubbleWidthRatio = 0.75;
+  static const double _desktopBubbleWidthRatio = 0.6;
 
-  /// Trần bề rộng bubble trên máy tính, như Viber desktop (~360px): tin dài
-  /// xuống dòng thành cột gọn thay vì kéo ngang khung chat.
-  static const double _desktopMaxBubbleWidth = 360;
+  /// Trần bề rộng bubble trên máy tính: Viber desktop cho tin chữ 60% bề
+  /// ngang khung tin, khung tin tối đa 1000px → bubble tối đa 600px.
+  static const double _desktopMaxBubbleWidth = 600;
 
   /// Sàn bề rộng cho khung trích dẫn. Trích dẫn bám theo bề rộng nội dung nên
   /// một câu trả lời cực ngắn ("ok") sẽ ép nó co lại chỉ còn dấu "…".
   static const double _minQuoteWidth = 160;
 
-  /// Bo góc bubble như Viber (~15px): tròn đều 4 góc, không tail.
-  static const double _bubbleRadius = 15;
+  /// Bo góc bubble như Viber (16). Tin đầu cụm có góc trên phía người gửi
+  /// vuông — xem [_bubbleBorderRadius].
+  static const double _bubbleRadius = 16;
 
   /// Cụm ảnh (album) không nhận cảm xúc ở tầng cụm — mỗi ô lưới tự lo phần
   /// đó — nhưng vẫn cần hàng nút trả lời / chuyển tiếp, nên toolbar không
@@ -514,6 +515,20 @@ class _MessageBubbleState extends State<MessageBubble> {
     final ratio = isMobile ? _mobileBubbleWidthRatio : _desktopBubbleWidthRatio;
     final cap = isMobile ? _maxBubbleWidth : _desktopMaxBubbleWidth;
     return math.min(rowWidth * ratio, cap);
+  }
+
+  /// Kiểu Viber: tin đầu cụm có góc trên phía người gửi vuông (trên-phải với
+  /// tin của mình, trên-trái với tin người khác) thay cho đuôi bong bóng; các
+  /// tin sau trong cụm bo đủ 4 góc.
+  BorderRadius _bubbleBorderRadius() {
+    const round = Radius.circular(_bubbleRadius);
+    if (!widget.isClusterHead) return const BorderRadius.all(round);
+    return BorderRadius.only(
+      topLeft: widget.isMe ? round : Radius.zero,
+      topRight: widget.isMe ? Radius.zero : round,
+      bottomLeft: round,
+      bottomRight: round,
+    );
   }
 
   /// ✓ đã gửi, ✓✓ đã xem, đồng hồ khi đang gửi — đặt ngay sau giờ.
@@ -1373,8 +1388,9 @@ class _MessageBubbleState extends State<MessageBubble> {
               : useSolidBubble
               ? AppColors.bubbleMeSolid
               : (widget.isMe ? AppColors.bubbleMe : AppColors.bubblePeer),
-          // Bo tròn đều 4 góc, không có đuôi (tail).
-          borderRadius: BorderRadius.circular(noBubble ? 6 : _bubbleRadius),
+          borderRadius: noBubble
+              ? BorderRadius.circular(6)
+              : _bubbleBorderRadius(),
           border: widget.isSelected
               ? Border.all(
                   color: useSolidBubble
@@ -1441,8 +1457,8 @@ class _MessageBubbleState extends State<MessageBubble> {
                                   widget.senderHeaderName!,
                                   // Viber: tên người gửi trong nhóm màu chính.
                                   style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.brandBlue,
                                     height: 1.2,
                                   ),
@@ -1742,7 +1758,7 @@ class _MessageBubbleState extends State<MessageBubble> {
                   Text(
                     _formatHHmm(widget.timestamp),
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: mutedOnBubble,
                       height: 1.0,
                     ),
@@ -2064,7 +2080,8 @@ class _MessageBubbleState extends State<MessageBubble> {
       padding: EdgeInsets.only(
         left: _rowHorizontalPadding,
         right: _rowHorizontalPadding,
-        top: widget.isClusterHead ? 8 : 2,
+        // Viber: tin đầu cụm cách tin trên 12, tin liền nhau cùng người 4.
+        top: widget.isClusterHead ? 12 : 4,
         bottom: widget.isClusterTail ? 6 : 2,
       ),
       child: Row(
@@ -2143,9 +2160,9 @@ class _MessageBubbleState extends State<MessageBubble> {
                           Text(
                             widget.senderHeaderName!,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               color: AppColors.brandBlue,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           if (widget.senderRoleLabel != null) ...[
