@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 
 import '../../core/layout/responsive.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../data/conversation_repository.dart';
 import 'state/conversations_notifier.dart';
 import '../../data/models/avatar.dart';
@@ -101,61 +102,71 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
       child: Scaffold(
         backgroundColor: AppColors.paneBg,
         body: wide || searchOpen ? SafeArea(child: body) : body,
+        // Kiểu Viber: thanh tab trắng phẳng, vạch mảnh phía trên thay bóng đổ,
+        // biểu tượng nét mảnh — tab đang chọn tô đặc màu chính.
         bottomNavigationBar: showBottomNav
-            ? BottomNavigationBar(
-                currentIndex: _currentMobileTab,
-                onTap: (index) {
-                  setState(() {
-                    _currentMobileTab = index;
-                  });
-                },
-                type: BottomNavigationBarType.fixed,
-                selectedItemColor: AppColors.brandBlue,
-                unselectedItemColor: AppColors.textSecondary,
-                selectedFontSize: 11,
-                unselectedFontSize: 11,
-                backgroundColor: Colors.white,
-                elevation: 8,
-                items: [
-                  BottomNavigationBarItem(
-                    icon: Badge(
-                      label: Text('$unreadCount'),
-                      isLabelVisible: unreadCount > 0,
-                      backgroundColor: AppColors.unreadRed,
-                      child: const Icon(Icons.chat_bubble_outline),
+            ? DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: AppColors.divider, width: 1),
+                  ),
+                ),
+                child: BottomNavigationBar(
+                  currentIndex: _currentMobileTab,
+                  onTap: (index) {
+                    setState(() {
+                      _currentMobileTab = index;
+                    });
+                  },
+                  type: BottomNavigationBarType.fixed,
+                  selectedItemColor: AppColors.brandBlue,
+                  unselectedItemColor: AppColors.textSecondary,
+                  selectedFontSize: 11,
+                  unselectedFontSize: 11,
+                  iconSize: 26,
+                  backgroundColor: AppColors.paneBg,
+                  elevation: 0,
+                  items: [
+                    BottomNavigationBarItem(
+                      icon: Badge(
+                        label: Text('$unreadCount'),
+                        isLabelVisible: unreadCount > 0,
+                        backgroundColor: AppColors.unreadBadge,
+                        child: const Icon(AppIcons.chats),
+                      ),
+                      activeIcon: Badge(
+                        label: Text('$unreadCount'),
+                        isLabelVisible: unreadCount > 0,
+                        backgroundColor: AppColors.unreadBadge,
+                        child: const Icon(AppIcons.chatsActive),
+                      ),
+                      label: l10n.messages,
                     ),
-                    activeIcon: Badge(
-                      label: Text('$unreadCount'),
-                      isLabelVisible: unreadCount > 0,
-                      backgroundColor: AppColors.unreadRed,
-                      child: const Icon(Icons.chat_bubble),
+                    // [TẠM ẨN Danh bạ] Bỏ comment để hiện lại tab Danh bạ (nhớ
+                    // khôi phục cả nhánh `case 1 => _MockContactsScreen` và dời
+                    // lại index các tab trong switch ở trên).
+                    // BottomNavigationBarItem(
+                    //   icon: const Icon(Icons.contacts_outlined),
+                    //   activeIcon: const Icon(Icons.contacts),
+                    //   label: l10n.contacts,
+                    // ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(AppIcons.discover),
+                      activeIcon: const Icon(AppIcons.discoverActive),
+                      label: l10n.discover,
                     ),
-                    label: l10n.messages,
-                  ),
-                  // [TẠM ẨN Danh bạ] Bỏ comment để hiện lại tab Danh bạ (nhớ
-                  // khôi phục cả nhánh `case 1 => _MockContactsScreen` và dời
-                  // lại index các tab trong switch ở trên).
-                  // BottomNavigationBarItem(
-                  //   icon: const Icon(Icons.contacts_outlined),
-                  //   activeIcon: const Icon(Icons.contacts),
-                  //   label: l10n.contacts,
-                  // ),
-                  BottomNavigationBarItem(
-                    icon: const Icon(Icons.explore_outlined),
-                    activeIcon: const Icon(Icons.explore),
-                    label: l10n.discover,
-                  ),
-                  BottomNavigationBarItem(
-                    icon: const Icon(Icons.history_toggle_off),
-                    activeIcon: const Icon(Icons.history),
-                    label: l10n.diary,
-                  ),
-                  BottomNavigationBarItem(
-                    icon: const Icon(Icons.person_outline),
-                    activeIcon: const Icon(Icons.person),
-                    label: l10n.personal,
-                  ),
-                ],
+                    BottomNavigationBarItem(
+                      icon: const Icon(AppIcons.diary),
+                      activeIcon: const Icon(AppIcons.diaryActive),
+                      label: l10n.diary,
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(AppIcons.profile),
+                      activeIcon: const Icon(AppIcons.profileActive),
+                      label: l10n.personal,
+                    ),
+                  ],
+                ),
               )
             : null,
       ),

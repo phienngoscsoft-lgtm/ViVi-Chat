@@ -17,6 +17,11 @@ abstract final class AppIcons {
   static const IconData settings = PhosphorIconsLight.gearSix;
   static const IconData admin = PhosphorIconsLight.shieldCheck;
   static const IconData profile = PhosphorIconsLight.user;
+  static const IconData profileActive = PhosphorIconsFill.user;
+  static const IconData discover = PhosphorIconsLight.compass;
+  static const IconData discoverActive = PhosphorIconsFill.compass;
+  static const IconData diary = PhosphorIconsLight.clockCounterClockwise;
+  static const IconData diaryActive = PhosphorIconsFill.clockCounterClockwise;
   static const IconData logout = PhosphorIconsLight.signOut;
   static const IconData lock = PhosphorIconsLight.lock;
   static const IconData verified = PhosphorIconsLight.sealCheck;
