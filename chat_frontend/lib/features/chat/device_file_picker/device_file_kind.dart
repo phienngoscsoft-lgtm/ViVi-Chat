@@ -11,7 +11,7 @@ enum DeviceFileKind {
   archive(Icons.folder_zip, Color(0xFF8A6D3B)),
   audio(Icons.audiotrack, Color(0xFFD13B8C)),
   text(Icons.article, Color(0xFF5F6B7A)),
-  other(Icons.insert_drive_file, Color(0xFF7589A3));
+  other(Icons.insert_drive_file, Color(0xFF7E7E7E));
 
   const DeviceFileKind(this.icon, this.color, {this.hasThumbnail = false});
 

@@ -92,7 +92,7 @@ class _NotificationBannerWidget extends StatefulWidget {
 class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
     with SingleTickerProviderStateMixin {
   static const TextStyle _bodyStyle = TextStyle(
-    color: Color(0xFF7589A3), // Style matching AppColors.textSecondary
+    color: Color(0xFF7E7E7E), // Style matching AppColors.textSecondary
     fontSize: 13,
   );
 
@@ -201,7 +201,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Color(
-                                0xFF081C36,
+                                0xFF323232,
                               ), // Style matching AppColors.textPrimary
                               fontSize: 14,
                             ),
@@ -230,7 +230,7 @@ class _NotificationBannerWidgetState extends State<_NotificationBannerWidget>
                       icon: const Icon(
                         Icons.close,
                         size: 18,
-                        color: Color(0xFF7589A3),
+                        color: Color(0xFF7E7E7E),
                       ),
                       onPressed: _animateOutAndDismiss,
                       padding: EdgeInsets.zero,
