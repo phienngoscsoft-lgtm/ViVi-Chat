@@ -11,6 +11,10 @@ Thu thập ngày 18/12/2026. Mục đích: lấy cách bố trí và cảm giác
   trang chuyển hướng sang chỗ khác. Brand Book 4.0 (PDF) đã bị gỡ (lỗi 404).
 - Viber bản desktop 29.9 đã cài trên máy này (`/Applications/Viber.app`). Đã chụp và đo trực tiếp,
   xem mục "Đo trên Viber desktop". Ảnh chụp đã xoá sau khi đo.
+- Mô tả giao diện (QML) nằm trong gói cài Viber 29.9 trên máy này: số đo, màu, thứ tự mục, thời lượng hiệu ứng.
+  Chỉ đọc, ghi lại bằng lời — xem mục "Đặc tả chi tiết từng phần".
+- Toàn văn các bài trợ giúp help.viber.com (đọc qua API công khai của trung tâm trợ giúp) cho phím tắt, thư
+  mục, menu, cài đặt.
 
 ## Màu
 
@@ -104,7 +108,7 @@ có thể lệch vài đơn vị. Kích thước tính theo px CSS, sai số kho
 | Dòng đang chọn | nền xanh nhạt, bo góc ~10px, thụt vào ~4px mỗi bên (không tràn sát mép) |
 | Dấu hiệu trên dòng | ✓✓ tím (đã xem), loa gạch (tắt thông báo), ghim, dấu tích xanh (đã xác minh), "Tên: " in đậm trước tin trong nhóm |
 | Đầu khung chat | cao ~70px: ảnh 48px, tên ~16px, trạng thái ~12px xám; bên phải 5 biểu tượng nét mảnh xám ~22px |
-| Bong bóng | bo góc ~15px, rộng tối đa ~360px, đệm ~10px; giờ ~11px xám ở góc dưới phải, nằm trong bong bóng |
+| Bong bóng | bo góc ~15px (chuẩn: 16), rộng tối đa ~360px (chuẩn: 60% khung tin), đệm ~10px; giờ ~11px xám ở góc dưới phải, nằm trong bong bóng |
 | Nút cạnh bong bóng | ♡ (thả cảm xúc) và ↪ (chuyển tiếp): tròn viền mảnh ~24px, nằm ngoài, bên phải bong bóng |
 | Nhãn ngày | viên thuốc nhỏ ở giữa, cao ~18px, chữ ~11px |
 | Nút nổi trên ô gõ | viên thuốc trắng có bóng mờ, chữ ~12px, biểu tượng tím, kèm phím tắt |
@@ -355,13 +359,289 @@ Trang trợ giúp chính thức (đọc qua đoạn trích tìm kiếm):
 - Blog cảm xúc 2020: https://www.viber.com/en/blog/2020-09-30/perfectly-react-to-messages-and-everything-else-thats-new-on-viber/
 - Blog 2025 (thả emoji bất kỳ): https://www.viber.com/en/blog/2025-02-17/whats-new-on-rakuten-viber/
 
+## Đặc tả chi tiết từng phần (đọc từ gói cài Viber 29.9)
+
+Thu thập ngày 21/12/2026. Gói cài Viber desktop trên máy này chứa mô tả giao diện (QML) dưới dạng dữ liệu
+nén bên trong tệp chạy. Đọc mô tả đó (không chạy, không sửa gì) cho ra các số đo, màu, thứ tự và thời lượng
+hiệu ứng chính xác hơn đo bằng mắt. Mục này chỉ ghi **sự thật về số đo và cách hoạt động** bằng lời của mình,
+không chép mã hay tài nguyên của Viber. Thông tin chức năng bổ sung lấy từ trang trợ giúp (đọc toàn văn qua
+API công khai của help.viber.com).
+
+Khi số đo ở đây khác với mục "Đo trên Viber desktop" phía trên (đo bằng mắt), **lấy số ở mục này**.
+Ví dụ: bong bóng không rộng tối đa 360px như đo bằng mắt mà rộng tối đa 60% bề ngang khung tin.
+
+Mỗi phần có dòng **ViVi hiện tại** để thấy chỗ còn khác.
+
+### 0. Quy chuẩn chung
+
+| Nhóm | Giá trị |
+|---|---|
+| Chữ chính / phụ / mờ | `#323232` / `#7E7E7E` / `#AFAFAF` |
+| Tím chính | `#7360F2` |
+| Nền trắng / xám nhạt / hover / dòng đang chọn | `#FFFFFF` / `#F6F6F6` / `#F6F6F6` (chip hover `#EFEFEF`) / `#ECF5FF` |
+| Đường kẻ mảnh | `#E4E9F2`, dày 1px |
+| Đỏ / xanh lá | `#E32D42` / `#2AC75A` |
+| Chip đang chọn | nền `#F1EFFE` |
+| Kiểu chữ | tiêu đề lớn 24 đậm · tiêu đề khung chat 18 thường · tiêu đề phụ 16 đậm · tên/nhãn đậm 14 (DemiBold) · thân 14 · chú thích 12 · chú thích đậm 12 · giờ trong danh sách 10 |
+| Bo góc | 4 · 8 · 12 · 14 (ảnh) · 16 (bong bóng) · 20 (menu) · 32 (viên thuốc) |
+| Khoảng cách | bội số của 4: 2, 4, 8, 12, 16, 20, 24, 32… |
+| Ảnh đại diện | 24 · 32 (trong khung tin, thành viên) · 48 (danh sách, đầu khung) · 100 |
+| Phông | phông hệ thống |
+
+**ViVi hiện tại:** chữ chính `#081C36`, chữ phụ `#7589A3` (xanh than kiểu Zalo, nhìn lạnh hơn Viber rõ rệt);
+đường kẻ `#EBECF0`; hover `#F1F2F4`; đỏ `#FF424E`; phông Inter.
+
+### 1. Cột trái và danh sách
+
+**Hiển thị**
+- Cột rộng cố định 300, kẻ mảnh bên phải. Từ trên xuống:
+  1. hàng nút: ảnh mình ▾ (48×28, ảnh 24) · ô tìm (cao 28, bo 16, kính lúp 16) · nút soạn tin (nền xám, bút tím 16);
+  2. hàng chat yêu thích (ảnh 32, tối đa 7, nút +);
+  3. dòng "Chats" (14 đậm) cùng số chưa đọc, nút ··· bên phải;
+  4. dải chip cao 49: chip cao 28, rộng tối thiểu 46, đệm ngang 16, bo 32, viền 1px, chữ 14; cách nhau 8;
+  5. danh sách.
+- Dòng chat cao 72 (ảnh 48 + đệm 12 trên dưới). Nền dòng thụt trái 4, phải 10, bo 12, **không có đường kẻ**
+  giữa các dòng. Đệm trong 8, ảnh cách chữ 12.
+- Tên 14 đậm `#323232`; tin cuối 14 thường `#7E7E7E`, tối đa 2 dòng, cao dòng 18; tên và tin cuối cách 2.
+- Giờ 10px `#AFAFAF`, đổi tím khi có tin chưa đọc. Cuộc gọi nhỡ: chữ đỏ.
+- Sau tên: dấu xác minh 16, rồi loa gạch 16 (tắt tiếng) hoặc mặt trăng (hoãn), cách nhau 4.
+- Số chưa đọc: viên cao 20, bo tròn, chữ trắng 12. Tím; xám `#AFAFAF` khi tắt tiếng/hoãn; đỏ kèm dấu
+  cảnh báo khi có tin gửi lỗi; khi "đánh dấu chưa đọc" thì không có số, chỉ có ngôi sao.
+- Chấm đang hoạt động 12px, viền trắng 1px, cách góc ảnh 2.
+- Đang gõ: chữ nghiêng "… đang gõ" với dấu chấm chạy 0→3 trong 1 giây. Nháp: biểu tượng nháp + "Draft:" màu
+  đỏ + nội dung; chỉ hiện khi không có tin chưa đọc và dòng không đang mở.
+- Danh sách trống: "No conversations"; thư mục Chưa đọc trống: "You're all caught up!".
+
+**Tương tác**
+- Nền dòng: thường trắng, rê chuột `#F6F6F6`, đang mở `#ECF5FF`.
+- Rê chuột lên dòng 0,5 giây (trên desktop): hiện toàn văn tin cuối; kèm một thanh nút dọc rộng 32 ở mép trái
+  dòng: Đánh dấu đọc/chưa đọc · Xoá · Tắt/bật tiếng (hiện mờ dần 100ms).
+- Bấm trái mở chat. Không có xử lý nhấp đúp. Không di chuyển bằng phím mũi tên trong danh sách.
+- Chuột phải trên dòng, theo thứ tự (mỗi mục có điều kiện hiện): Yêu thích → Info → (Kết thúc cuộc gọi) →
+  Gọi / Viber Out / Gọi video → Xoá nội dung → Thông báo ▸ → Tắt tiếng → Hoãn 30 ngày → Rời và xoá / Xoá →
+  Đánh dấu đã đọc/chưa đọc → Chuyển sang hộp thư doanh nghiệp → Thư mục ▸ (danh sách thư mục có ô tick, cuối là
+  "Quản lý thư mục").
+- Chuột phải trên chip thư mục: Thêm/bớt chat → Đổi tên → Quản lý thư mục → Đánh dấu tất cả đã đọc → Ẩn (chỉ
+  chip Chưa đọc) → Xoá thư mục. Chip "All" luôn đứng đầu, không di chuyển; "Unread" không xoá/đổi tên được.
+  Số trên chip là **số chat** có tin chưa đọc. Tối đa 5 thư mục tự tạo, tên 1–15 ký tự.
+- Nút ···: Tin mới nhất trên cùng / Tin chưa đọc trên cùng → Hiện mục yêu thích → Đánh dấu tất cả đã đọc.
+- Kéo một chat thả vào chip thư mục để thêm vào thư mục (All và Unread không nhận), rồi hiện toast
+  "Đã cập nhật thư mục". Giữ vật đang kéo trên một dòng 2 giây thì mở chat đó.
+- Tìm kiếm: khi bấm vào ô hiện "Chat gần đây / Tìm gần đây"; khi gõ (chờ 200ms) có 2 tab Chats / Messages,
+  chấm xanh 5px báo tab kia có kết quả; kết quả chia nhóm thu gọn được. Esc xoá chữ rồi thoát.
+- Desktop không ghim chat; "yêu thích" (tối đa 7) đóng vai trò đó.
+- Hiệu ứng: sắp lại danh sách 220ms (chỉ ở tab Chưa đọc), cuộn dải chip 200ms.
+
+**ViVi hiện tại:** dòng tên 15px, giờ 12px, nền dòng thụt 4/4 bo 10; có thanh điều hướng riêng (Tin đánh dấu,
+Kho, Quản trị) thay cho hàng yêu thích; chip Ưu tiên/Khác/thẻ phân loại; chuột phải là menu riêng của ViVi;
+chưa có thanh nút khi rê chuột, chưa có xem toàn văn tin cuối khi rê chuột, chưa có kéo chat vào chip.
+
+### 2. Đầu khung chat, tìm trong chat, tin ghim
+
+- Đầu khung cao 72, kẻ đáy 1px, đệm 16 ngang, 12 dọc, các phần tử cách 12. Ảnh 48.
+- Tên 18 thường `#323232`, loa gạch 18 ngay sau tên nếu tắt tiếng. Chuột phải lên tên: Chép tên / Chép số.
+- Dòng phụ 14: tin riêng hiện trạng thái hoạt động; nhóm hiện "N thành viên" màu tím, gạch chân khi rê, bấm mở
+  danh sách thành viên. **Không** hiện "đang gõ" ở đầu khung.
+- Nút phải: biểu tượng 24, không nền, xám `#7E7E7E` → tím khi rê/đang bật. Thứ tự: Tìm · Thêm người · Gọi ·
+  Gọi video · Info. Info tô tím khi bảng đang mở.
+- Tìm trong chat: thanh cao 52 trượt xuống dưới đầu khung (100ms); ô tìm bên trái; giữa là ‹ n/tổng ›
+  ("/tổng" màu mờ); ✕ bên phải. Từ khớp tô nền vàng `#FFE891`, chữ `#101010`; kết quả đang chọn nền `#F3B166`.
+- Tin ghim (1 tin mỗi chat): dải cao 52 dưới đầu khung, ảnh nhỏ 32 bo 4, một dòng nội dung + ngày giờ chú thích
+  xám; nút bỏ ghim 24 bên phải (chỉ khi có quyền); bấm dải → nhảy tới tin và tô sáng.
+
+**ViVi hiện tại:** cao 70, nút tròn có nền; thanh tìm và dải ghim theo kiểu riêng.
+
+### 3. Khung tin
+
+**Bố cục**
+- Hàng tin rộng `min(bề ngang, 1000) − 32`, nằm giữa (cửa sổ rất rộng thì tin không dàn sát hai mép).
+- Bong bóng chữ rộng tối đa 60% bề ngang đó. Ảnh/video/album: 50% + 60. Chiều cao ảnh tối đa 1,33 × bề ngang.
+  Rộng tối thiểu: ảnh 160×120, tệp/bình chọn/danh thiếp 240, album 330.
+- Khoảng cách: tin đầu cụm cách tin trên 12; tin liền nhau cùng người 4.
+- Bo 16. **Tin đầu cụm có góc trên phía người gửi vuông** (trên-trái với tin đến, trên-phải với tin đi);
+  các tin sau trong cụm bo đủ 4 góc. Viền 0,5px.
+- Đệm trong tin chữ: ngang 12, dọc 8; chữ cách hàng giờ 4.
+- Nhóm: ảnh 32 chỉ ở tin đầu cụm (tin sau vẫn chừa chỗ 32), cách bong bóng 4. Tên người gửi nằm trong bong
+  bóng, 14 đậm, tím phụ; rê chuột gạch chân, bấm mở chat riêng.
+- Giờ góc dưới-phải trong bong bóng, 12px màu mờ. Tin đã sửa: chữ "Edited" ngay trước giờ.
+- Dấu trạng thái 16: đang gửi (đồng hồ, chỉ hiện nếu quá 1 giây) → đã gửi → đã nhận → đã xem, chuyển mờ 200ms.
+- Trên ảnh: giờ nằm trong viên đen 40%, cách góc 6.
+- Chuyển tiếp: biểu tượng 16 + chữ nghiêng "Forwarded: **Tên**", tên bấm được.
+- Khối trích trong bong bóng: lề 8, nền đậm hơn bong bóng một bậc, bo 8, vạch dọc 3px; ảnh nhỏ 56 bo 4; tên đậm
+  14, nội dung tối đa 3 dòng (ảnh 2, video 1).
+- Tin chỉ có emoji: 30px; đúng 1 emoji: không bong bóng, cỡ ~58px.
+
+**Đa phương tiện**
+- Ảnh trong bong bóng cách viền 2, bo 14; góc phía người gửi ở tin đầu cụm vuông.
+- Album: 2 cột (3 cột khi hơn 5 ảnh), khe 2; ô cuối phủ đen 70% với "+N".
+- Tin thoại: nút phát tròn 36, dải sóng âm (vạch rộng 1,5, khe 1,5), ảnh người gửi 24 bên phải — khi đang phát
+  thì thành nút tốc độ "x1.5"; có nút chuyển thành chữ; thời lượng 12px. Bấm vào sóng âm để tua.
+- Tệp: rộng tối thiểu 240.
+
+**Ngăn cách và cuộn**
+- Nhãn ngày: viên cao 20, chữ đậm 12 trắng trên nền xám. Ngày **nổi** ở đầu khung chỉ hiện khi đang cuộn: hiện
+  200ms, ngừng cuộn 0,5 giây thì ẩn trong 200ms.
+- Vạch "New messages": dải cao 20, bo 4, rộng gần hết khung, nền xám, chữ trắng. Mở chat thì cuộn tới vạch này.
+- Thông báo hệ thống: viên bo tròn, chữ trắng, rộng tối đa 345.
+- Kéo lên đỉnh tự tải thêm.
+- Nút cuộn xuống: viên tròn trắng có viền 1 và bóng, biểu tượng tím 24, cách phải 14 và dưới 8; số chưa đọc
+  nằm trên đỉnh nút. Hiện khi cách đáy hơn 100px (hiện/ẩn 200ms). Bấm: nếu vừa nhảy từ trích dẫn thì quay lại
+  tin trước đó, không thì về đáy.
+- Bấm khối trích: cuộn tin gốc ra giữa và nháy sáng 1 giây.
+- Phím: mũi tên cuộn 30px, PageUp/PageDown một trang, End về đáy.
+
+**ViVi hiện tại:** bong bóng tối đa 360px cố định (Viber: 60% bề ngang, rộng hơn nhiều trên màn lớn); bo 15
+đủ 4 góc; ảnh đại diện 28 cách 8; tên người gửi 13,5; giờ 11; nhãn ngày không nổi khi cuộn; nút cuộn xuống có
+badge đỏ.
+
+### 4. Rê chuột, cảm xúc, chuột phải, chọn nhiều
+
+- Nút cạnh bong bóng **luôn hiện**, cách bong bóng 4, giữa theo chiều dọc: ♡ tròn 24 (chỉ khi mình chưa thả
+  cảm xúc; thả xong thì thu lại trong 200ms) và ↪ chuyển tiếp (**không có ở tin chữ thường**).
+- Rê chuột vào bong bóng: hàng giờ/trạng thái được **thay bằng nút Trả lời** 16.
+- Bảng chọn cảm xúc: mở khi rê lên ♡ 150ms, đóng 150ms sau khi rời chuột hoặc khi cuộn. Nằm trên ♡ cách 4.
+  Thứ tự: ❤️ · 😂 · 😮 · 😢 · 😡 · 👍 · + (mở bộ emoji bất kỳ). Mỗi ô 38×37, bình thường thu 0,8, rê vào phóng
+  1,1. Nền trắng, bo 21, viền 1, có bóng. Mở/đóng bằng phóng + mờ 150ms. Bấm thẳng ♡ = thả tim.
+- Cảm xúc đã có: viên cao 24 nằm dưới bong bóng, chồng lên mép dưới 5px; biểu tượng 16, cách 6, số đếm 12 xám.
+  Bấm viên → bảng "Info" có tab Đã xem và tab từng cảm xúc.
+- Hiệu ứng: cảm xúc mới hiện phóng 0→1 trong 200ms; cảm xúc của mình nảy 1,06 → 0,9 → 1; gỡ 120ms. Gửi tin
+  không có hiệu ứng bong bóng, chỉ cuộn về đáy.
+- Chuột phải trên tin, thứ tự (lọc theo điều kiện): Đặt nhắc → Trả lời → Trả lời riêng (nhóm) → Sửa → Chép ảnh /
+  Chép / Chép chữ → Chép liên kết tin → Chọn → Dịch → Info → ChatGPT ▸ → Ghim → Gửi lại → Hiện trong Finder →
+  Lưu thành → Tải xuống → Báo cáo → Chuyển tiếp → Xem trong cuộc trò chuyện; vạch ngăn; Xoá cho mình → Xoá cho
+  mọi người.
+- Không có xử lý nhấp đúp. Chữ trong tin bôi đen được; bôi đen → chuột phải có "Tìm trên web".
+- Chọn nhiều: ô tick 20 cách mép trái 8, tin đến dịch sang phải tối đa 36 (250ms). Thanh dưới: "N đã chọn" ·
+  Báo cáo · Xoá ▸ · Chép · Chuyển tiếp · ✕.
+
+**ViVi hiện tại:** đã có ♡ luôn hiện và ↪ cho tin tệp; thanh công cụ khi rê nằm trên bong bóng (Viber thay
+hàng giờ bằng nút Trả lời); bộ cảm xúc bắt đầu bằng ❤️ nhưng thứ tự/số lượng khác; cảm xúc hiển thị khác vị trí;
+menu chuột phải theo thứ tự riêng.
+
+### 5. Ô gõ
+
+- Thanh nền trắng, kẻ trên 1px `#E4E9F2`. **Không có ô nhập bo tròn.** Đệm dọc 8, ngang 16; nhóm nút, ô chữ,
+  nút gửi cách nhau 16; nút gửi bám đáy.
+- Thanh thu gọn cao tối thiểu 52, ô chữ tối thiểu 31; ô chữ cao dần tới tối đa ½ chiều cao khung tin rồi cuộn.
+- Chữ 14 `#323232`. Gợi ý `#AFAFAF`: "Type a message…", khi đang trả lời "Reply…".
+- Nút trái (biểu tượng 24, cách 8, xám `#7E7E7E`, rê/bật thành tím), thứ tự:
+  **+** (mở thẳng hộp chọn tệp, không có menu) · Chia sẻ danh bạ · Bình chọn (chỉ nhóm; chấm xanh khi có nháp) ·
+  Nhãn dán/emoji · Hẹn giờ tự huỷ (khi bật thành vòng tím 28 ghi thời gian; chọn 10 giây / 1 phút / 1 giờ /
+  1 tuần / Tắt).
+- Nút phải tròn 36, nền tím, biểu tượng trắng 20: đang sửa → ✓; ô trống → micro; có chữ → gửi.
+- Phía trên ô gõ xếp: gợi ý @ → dải "Sửa tin" → dải trả lời → xem trước liên kết, ngăn nhau bằng kẻ 1px.
+  - Dải trả lời: vạch trái 3px, ảnh nhỏ 40 bo 4, tên 14 đậm, một dòng nội dung, ✕ 16 xám.
+  - Dải sửa: cao 34, chữ "Edit message" xám, ✕ hoặc Esc để huỷ.
+  - Gợi ý @: cao tối đa 170, dòng 38, ảnh 24; dòng đang chọn `#ECF5FF`; ↑/↓ chọn, Enter/Tab xác nhận, Esc đóng.
+  - Xem trước liên kết: ảnh 36 bo 4, tiêu đề 14 đậm, tên miền 12 xám, ✕.
+- Bảng emoji/GIF/nhãn dán: hộp nổi rộng 360, cao tối đa 600, bo 16, có mũi nhọn chỉ xuống nút; **tab ở đáy**
+  (Emoji · GIF · Sticker, tab chọn có nền viên thuốc xám); nhớ tab dùng lần cuối; mở bằng phóng + mờ 150ms.
+  Emoji: lưới 8 cột, ô tìm ở trên, nhóm "Gần đây" đứng đầu. GIF: 2 cột so le.
+- Kéo tệp vào khung chat: phủ xám 60–70%, khung viền trắng đứt nét bo 10, chữ trắng 28. Với ảnh, lớp phủ chia
+  đôi: "Thả để gửi ảnh gốc" / "Thả để gửi nhanh".
+- Dán ảnh: mở màn xem trước phủ đen 90%, trượt lên 250ms, ô chú thích bo 24; Enter gửi, ←/→ chuyển ảnh, Esc đóng.
+- Tin thoại: **bấm một lần** (không giữ); thanh nút mờ đi, khung ghi trượt vào 200ms: nút huỷ · chấm đỏ nhấp
+  nháy · thời gian · ✓ gửi. Không có sóng âm khi ghi, không có khoá. Dưới 1 giây báo lỗi.
+- Phím: Enter gửi; Shift+Enter hoặc ⌘+Enter xuống dòng; ↑ khi ô trống = sửa tin vừa gửi; Alt+↑/↓ chọn tin để
+  trả lời; Esc lần lượt đóng: gợi ý @ → bảng emoji → hẹn giờ → bỏ trả lời → bỏ sửa → bỏ bôi đen → xoá chữ.
+- Bôi đen chữ trong ô gõ → thanh định dạng nổi (bo 12): Đậm ⌘B, Nghiêng ⌘I, Gạch ⌘⇧X, Gạch chân ⌘U,
+  Đơn cách ⌘⇧C, danh sách chấm, danh sách số.
+- "Đang gõ" hiện ở góc dưới-trái khung tin, ngay trên ô gõ (cao 48).
+- Nút nổi "Suggest Replies" (AI) cao 34, bo 16 ở góc dưới-trái khung tin — tính năng AI, ViVi không cần chép.
+
+**ViVi hiện tại:** nút + mở menu nhiều mục; thứ tự nút khác (nhãn dán, ảnh, tệp, định dạng, ···); bảng emoji
+tab ở trên; micro theo kiểu riêng; chưa có ↑ để sửa tin vừa gửi, chưa có chuỗi Esc như Viber.
+
+### 6. Bảng Info
+
+- Rộng 300, **trượt vào 400ms và đẩy** khung tin hẹp lại (cửa sổ hẹp thì thành hộp nổi). ✕ đè góc trên-phải ảnh.
+  Esc đóng.
+- Ảnh đầu cao 250, phủ kín; dải tối phía trên cao 62 (đen 25% → trong), phía dưới cao 134 (trong → đen 45%).
+  Tên trắng 14 có bóng ở góc dưới-trái; nút trắng 20 góc dưới-phải (Sửa tên ở nhóm, Chia sẻ ở tin riêng,
+  Yêu thích). Nhóm: rê vào ảnh phủ đen 70% + "Đổi ảnh nhóm".
+- Dòng thường cao 48: nhãn trái màu mờ, số đếm phải màu chính, kẻ đáy 1px. Dòng công tắc: tiêu đề + mô tả +
+  công tắc tím. Mục Media: "Xem tất cả" tím, lưới ô 54, 1–2 hàng.
+- Thứ tự tin riêng: Media · Nhắc · GIF · Liên kết · Tệp · ─ · Thành viên ("Thêm" tím) · Thêm vào nhóm · Nhóm
+  chung · Tắt tiếng · Tự dịch · Nền · ─ · Chặn / Báo cáo / Xoá cuộc trò chuyện (chữ đỏ).
+- Thứ tự nhóm: Media · Nhắc · GIF · Liên kết · Tệp · ─ · Thành viên · Tắt tiếng nhóm · Dịch · Tóm tắt AI · Nền ·
+  ─ · Hoãn 30 ngày · Rời và xoá / Rời im lặng (đỏ).
+- Trang con: đầu trang cao 40 (‹ + tiêu đề giữa); trang Media là lưới 2 cột ô vuông.
+- Thành viên: nhóm "Quản trị (n)" / "Thành viên (n)" + Thêm; dòng ảnh 32, tên 14 đậm, lần cuối hoạt động xám;
+  rê chuột hiện nút gọi/nhắn 36, quản trị có thêm ✕ xoá; chuột phải: Thêm/bỏ quản trị, Xoá khỏi nhóm.
+
+**ViVi hiện tại:** ảnh đầu 245 không có dải tối phía trên; dòng 44; đã có công tắc cho Tắt thông báo và Ghim;
+thứ tự mục và tên mục theo nghiệp vụ ViVi (Bảng tin nhóm, Nhắc hẹn…); bảng mở không có hiệu ứng trượt.
+
+### 7. Trình xem ảnh
+
+- Phủ toàn cửa sổ, nền đen 95%; bấm vào nền hoặc Esc thì đóng (đang phóng to thì Esc thu về trước).
+- Thanh trên cao 64: trái ảnh 32 + tên người gửi; giữa các nút cách nhau 32: Cảm xúc · Chuyển tiếp · Lưu thành ·
+  Xoay · Xoá · Thêm (Info, Mở, Hiện trong Finder, Xem trong cuộc trò chuyện); phải chữ "Close".
+- Mũi tên trái/phải và bộ đếm n/tổng tự ẩn sau 1 giây không động chuột (mờ 400ms).
+- Chân cao 62: chú thích, số cảm xúc, giờ + ngày.
+- Phóng to: hộp nút −/+ giữa phía trên; Ctrl+cuộn, nhấp đúp, ⌘+ / ⌘− / ⌘0. ←/→ chuyển ảnh, ⌘C chép ảnh.
+- Video: thanh điều khiển 546×32 bo 8, tự ẩn sau 1,5 giây.
+- Không có dải ảnh nhỏ.
+
+**ViVi hiện tại:** đã có tiêu đề trái, chữ "Đóng" phải, dải ảnh nhỏ mặc định tắt; còn khác ở nền, chân trang,
+nút tự ẩn và phóng to bằng nhấp đúp.
+
+### 8. Menu, toast, thanh trên
+
+- Menu nổi: nền trắng, bo 20, bóng vừa, đệm 8; mỗi mục đệm 12×8, biểu tượng 20, chữ 14; rê chuột nền bo 8;
+  vạch ngăn 1px; hiện/ẩn mờ 200ms. Mục nguy hiểm: **chỉ biểu tượng đỏ**, chữ vẫn màu thường.
+- Toast: viên thuốc nền xám đậm (`#323232`), chữ trắng 14, đệm 16×8, tối đa 2 dòng, nằm giữa đáy khung tin cách
+  ô gõ 10; hiện 400ms, giữ 2 giây, ẩn 400ms. Toast có "Hoàn tác": giữ 5 giây, có ✕, vòng đếm ngược 24 và chữ
+  "Undo" gạch chân.
+- Thanh trên cửa sổ cao 40, kẻ đáy: trái ‹ | › (biểu tượng 20, rê nền xám); phải: nút Viber Out, nút ChatGPT,
+  khoá, cài đặt — ViVi không có những tính năng này, chỉ cần nếu muốn giống khung.
+
+**ViVi hiện tại:** menu bo 14, mục xoá đỏ cả chữ; toast ở giữa màn hình (theo quy ước dự án `AppToast`).
+
+### 9. Phím tắt desktop
+
+| Việc | Mac | Windows |
+|---|---|---|
+| Tìm | ⌘F | Ctrl+F |
+| Soạn tin mới | ⌘N | Ctrl+N |
+| Chat kế / trước | ⌃Tab / ⌃⇧Tab | Ctrl+Tab / Ctrl+Shift+Tab |
+| Ẩn/hiện nhãn dán | ⌘S | Ctrl+S |
+| Đậm / nghiêng / gạch chân | ⌘B / ⌘I / ⌘U | Ctrl+B / I / U |
+| Gạch ngang / đơn cách | ⌘⇧X / ⌘⇧M | Ctrl+Shift+X / M |
+| Đóng ô nhập, bảng, xem ảnh | Esc | Esc |
+| Chép ảnh khi xem | ⌘C | Ctrl+C |
+| Khoá màn hình | ⌘L | Ctrl+L |
+
+(Trang trợ giúp ghi đơn cách là ⌘⇧M, mô tả giao diện ghi ⌘⇧C — chưa rõ bản nào đúng.)
+
+### 10. ViVi còn khác Viber ở đâu — xếp theo mức dễ thấy
+
+1. **Màu chữ:** đổi chữ chính/phụ/mờ sang `#323232` / `#7E7E7E` / `#AFAFAF`, kẻ `#E4E9F2`, hover `#F6F6F6`.
+   Đây là khác biệt lớn nhất còn lại về cảm giác.
+2. **Bong bóng:** rộng tối đa 60% khung tin; bo 16 với góc trên phía người gửi vuông ở tin đầu cụm; khoảng
+   cách 4 / 12; ảnh đại diện 32 cách 4; tên người gửi 14 đậm; giờ 12; "Edited" trước giờ.
+3. **Danh sách:** tên 14 đậm, giờ 10, nền dòng thụt 4/10 bo 12; thanh nút dọc khi rê chuột 0,5 giây.
+4. **Rê chuột lên tin:** thay hàng giờ bằng nút Trả lời; bảng cảm xúc mở khi rê lên ♡; bộ ❤️😂😮😢😡👍+;
+   cảm xúc hiển thị thành viên dưới bong bóng, chồng mép 5px.
+5. **Ô gõ:** thứ tự nút + · danh bạ · bình chọn · nhãn dán · hẹn giờ; + mở thẳng chọn tệp; biểu tượng 24 xám;
+   nút gửi/micro 36; bảng emoji tab ở đáy; ↑ để sửa tin vừa gửi; chuỗi Esc.
+6. **Cuộn:** ngày nổi khi cuộn; vạch "Tin mới"; nút cuộn xuống badge tím, quay lại sau khi nhảy trích dẫn.
+7. **Đầu khung:** cao 72, nút không nền; thanh tìm trong chat ‹ n/tổng › với tô vàng/cam.
+8. **Bảng Info:** trượt 400ms; ảnh 250 có dải tối trên dưới; dòng 48; nhãn mờ + số đếm; thứ tự mục.
+9. **Trình xem ảnh:** nền đen 95%, thanh trên 64 với nút ở giữa, nút tự ẩn, chân trang 62.
+10. **Menu & toast:** menu bo 20, mục xoá chỉ đỏ biểu tượng; toast viên thuốc đáy khung tin (cần quyết định vì
+    quy ước dự án đang là toast giữa màn hình).
+11. **Phím tắt:** ⌘F, ⌘N, ⌃Tab, ⌘S.
+
 ## Còn thiếu
 
-- **Tin thoại:** trong các cuộc trò chuyện đã mở không có tin thoại. Tạm làm theo mô tả cũ: nút phát, dải sóng âm
-  bấm vào để tua, chỉnh tốc độ x1 / x1.5 / x2. Trang trợ giúp không nói về dải sóng âm và tốc độ.
-- **Video:** chưa tìm được cuộc trò chuyện có video để xem trình phát của Viber.
-- **Hiệu ứng khi thả cảm xúc:** không có nguồn nào mô tả. Muốn xem tận mắt thì phải thả thật vào một tin, ví dụ
-  trong "My Notes" của chính mình.
-- **Thanh chọn cảm xúc khi rê chuột:** công cụ quan sát không rê chuột được; số đo giữ theo lần đo trước.
-- **Trang trợ giúp:** chưa đọc toàn văn bài nào (trang chặn đọc tự động). Chỗ nào ghi "chưa rõ" là không tìm được nguồn.
-- **Chế độ tối:** chưa đo, vì phải đổi cài đặt của Viber.
+- **Mã màu một số chỗ:** màu riêng của bong bóng (nền khối trích, vạch trích, tím phụ của tên người gửi, nền nhãn
+  ngày) nằm trong bảng màu đã biên dịch, chưa đọc được giá trị; tạm dùng số đo bằng mắt ở mục trên.
+- **Thứ tự menu chuột phải trên tin:** lấy từ mô tả menu; điều kiện hiện từng mục có phần nằm trong mã C++ nên
+  có thể lệch đôi chút với thực tế.
+- **Chưa bấm thử trực tiếp trên Viber:** cửa sổ Viber nằm ở desktop khác với màn hình toàn màn hình đang dùng,
+  nên chỉ chụp được ảnh, không rê chuột/bấm được. Hiệu ứng thực tế (độ nảy cảm xúc, trượt bảng) mới biết qua
+  thời lượng ghi trong mô tả.
+- **Chế độ tối:** chưa đo.
+- **Ghép ảnh đại diện nhóm** (ảnh ghép từ thành viên) và định dạng giờ trong danh sách: do mã C++ dựng, không
+  đọc được quy tắc.
