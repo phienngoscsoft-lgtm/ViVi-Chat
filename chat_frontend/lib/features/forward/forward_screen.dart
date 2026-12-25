@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/layout/responsive.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/status_bar_style.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/message_repository.dart';
 import '../../data/room_repository.dart';
@@ -22,6 +24,7 @@ import '../../l10n/app_localizations.dart';
 import '../chat/state/tags_notifier.dart';
 import '../chat/widgets/avatar_with_presence.dart';
 import '../../core/errors/user_facing_error.dart';
+import 'widgets/forward_content_preview.dart';
 
 enum ForwardTab { recent, groups }
 
@@ -32,7 +35,8 @@ enum ForwardTab { recent, groups }
 ///  - Tab bar: Gần đây (Recent), Nhóm (Groups) & dropdown Phân loại (Labels).
 ///  - Ô tìm kiếm text.
 ///  - Checkbox tròn, hiển thị avatar và tên hiển thị.
-///  - Dưới cùng: Box xám preview tin nhắn và Ô nhập mô tả (lời nhắn).
+///  - Dưới cùng: khung xem trước nội dung (kèm công tắc "Đính kèm mô tả" khi có
+///    ảnh/tệp mang chữ) và ô nhập lời nhắn.
 ///  - Hai nút góc dưới cùng bên phải: Hủy và Chia sẻ.
 class ForwardScreen extends ConsumerStatefulWidget {
   const ForwardScreen({super.key, required this.messages});
@@ -45,6 +49,10 @@ class ForwardScreen extends ConsumerStatefulWidget {
 
 class _ForwardScreenState extends ConsumerState<ForwardScreen> {
   static const _debounce = Duration(milliseconds: 300);
+
+  /// Dưới mức này, đủ các phần cố định thì danh sách người nhận còn chưa tới hai
+  /// dòng.
+  static const double _minHeightForContentPreview = 480;
   final _searchCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   Timer? _debounceTimer;
@@ -70,6 +78,9 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
   List<UserSummary>? _searchResults;
   bool _isSearching = false;
   bool _isSending = false;
+
+  /// Gửi kèm chữ gốc của ảnh/video/tệp hay chỉ gửi tệp.
+  bool _includeCaption = true;
 
   @override
   void dispose() {
@@ -141,12 +152,14 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
       return;
     }
     setState(() => _isSending = true);
+    final l10n = AppLocalizations.of(context)!;
     try {
       final request = ForwardRequest(
         messageIds: widget.messages.map((m) => m.id).toList(growable: false),
         recipientUserIds: _selectedRecipients.toList(growable: false),
         recipientRoomIds: _selectedRooms.toList(growable: false),
         clientBatchId: 'fwd-${DateTime.now().microsecondsSinceEpoch}',
+        includeCaption: _includeCaption,
       );
       final res = await ref.read(messageRepositoryProvider).forward(request);
 
@@ -173,12 +186,14 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
 
       // Đẩy mọi cuộc trò chuyện vừa được chia sẻ lên đầu danh sách. DM khớp
       // theo peer userId, nhóm khớp theo conversationId (roomId).
-      final forwardedPreview = _forwardPreviewText();
+      final forwardedPreview = forwardPreviewText(
+        l10n,
+        widget.messages,
+        includeCaption: _includeCaption,
+      );
       final bumpPreview = desc.isNotEmpty
           ? desc
-          : (forwardedPreview.isNotEmpty
-                ? forwardedPreview
-                : AppLocalizations.of(context)!.forwardTag);
+          : (forwardedPreview.isNotEmpty ? forwardedPreview : l10n.forwardTag);
       ref
           .read(conversationsProvider.notifier)
           .bumpConversationsToTop(
@@ -223,7 +238,10 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
         const Divider(height: 1),
 
         // Bottom Message Preview & Description Box
-        _buildBottomPreviewAndDesc(context),
+        _buildBottomPreviewAndDesc(
+          context,
+          showContentPreview: !_isCrampedByKeyboard(context),
+        ),
         const Divider(height: 1),
 
         // Footer Actions
@@ -249,9 +267,12 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.paneBg,
-      body: SafeArea(child: content),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: darkStatusBarIcons,
+      child: Scaffold(
+        backgroundColor: AppColors.paneBg,
+        body: SafeArea(child: content),
+      ),
     );
   }
 
@@ -656,63 +677,38 @@ class _ForwardScreenState extends ConsumerState<ForwardScreen> {
     );
   }
 
-  /// Ghép nội dung các tin đang forward thành một dòng preview ngắn (dùng cho
-  /// box xám ở footer và cho preview khi đẩy hội thoại lên đầu danh sách).
-  String _forwardPreviewText() => widget.messages
-      .map(
-        (m) => m.isRecalled
-            ? AppLocalizations.of(context)!.messageRecalled
-            : m.previewSnippet,
-      )
-      .join(' · ');
+  /// Bàn phím mở trên điện thoại nhỏ chỉ chừa chỗ cho danh sách và ô đang gõ;
+  /// khung xem trước tạm ẩn, đóng bàn phím là hiện lại.
+  bool _isCrampedByKeyboard(BuildContext context) {
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final visibleHeight = MediaQuery.sizeOf(context).height - keyboardHeight;
+    return keyboardHeight > 0 && visibleHeight < _minHeightForContentPreview;
+  }
 
-  Widget _buildBottomPreviewAndDesc(BuildContext context) {
-    final previewText = _forwardPreviewText();
-    final label = widget.messages.length == 1
-        ? AppLocalizations.of(context)!.forwardTitle
-        : AppLocalizations.of(
-            context,
-          )!.forwardCountMessages(widget.messages.length);
-
+  Widget _buildBottomPreviewAndDesc(
+    BuildContext context, {
+    required bool showContentPreview,
+  }) {
     return Container(
       color: AppColors.paneAltBg,
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Gray preview box
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: AppColors.divider),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  previewText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
+          // Ẩn bằng Visibility để ô nhập phía dưới giữ nguyên vị trí trong cây —
+          // bỏ hẳn phần tử thì ô nhập dựng lại và bàn phím đóng ngay khi vừa mở.
+          Visibility(
+            visible: showContentPreview,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: ForwardContentPreview(
+                messages: widget.messages,
+                includeCaption: _includeCaption,
+                onIncludeCaptionChanged: (value) =>
+                    setState(() => _includeCaption = value),
+              ),
             ),
           ),
-          const SizedBox(height: 10),
           // Description input field
           TextField(
             controller: _descCtrl,

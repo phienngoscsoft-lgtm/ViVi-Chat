@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_preparing">Preparing files to share. Please stay on this screen…</string>
+    <string name="share_cancelled">Sharing stopped before the files were ready. Please share again.</string>
+</resources>

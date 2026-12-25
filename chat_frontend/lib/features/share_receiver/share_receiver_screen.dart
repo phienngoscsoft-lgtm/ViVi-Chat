@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_image_compress/flutter_image_compress.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/layout/responsive.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/status_bar_style.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/attachment_repository.dart';
 import '../../data/message_repository.dart';
@@ -518,9 +520,12 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.paneBg,
-      body: SafeArea(child: content),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: darkStatusBarIcons,
+      child: Scaffold(
+        backgroundColor: AppColors.paneBg,
+        body: SafeArea(child: content),
+      ),
     );
   }
 

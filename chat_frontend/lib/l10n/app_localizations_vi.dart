@@ -1098,6 +1098,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nhập từ khóa để tìm kiếm liên hệ, tin nhắn';
 
   @override
+  String get globalSearchRecentTitle => 'Tìm gần đây';
+
+  @override
+  String get globalSearchRecentRemove => 'Xoá khỏi danh sách tìm gần đây';
+
+  @override
   String get globalSearchFilterFileType => 'Loại';
 
   @override
@@ -2057,6 +2063,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addNoteHint => 'Thêm lời nhắn...';
+
+  @override
+  String get forwardIncludeCaption => 'Đính kèm mô tả';
+
+  @override
+  String forwardImagesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chia sẻ $count hình ảnh',
+      one: 'Chia sẻ hình ảnh',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shareSystemTitle => 'Nhận chia sẻ từ hệ thống';
@@ -3755,6 +3775,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get grantPermission => 'Cấp quyền';
+
+  @override
+  String get takePhoto => 'Chụp ảnh';
 
   @override
   String get photoLimitedAccessNotice =>
@@ -5480,4 +5503,20 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get auditActionUserDataErased => 'Xoá dữ liệu cá nhân';
+
+  @override
+  String draftImageCount(int count) {
+    return '$count ảnh';
+  }
+
+  @override
+  String draftFileCount(int count) {
+    return '$count tệp';
+  }
+
+  @override
+  String get draftRemoveAll => 'Xoá tất cả';
+
+  @override
+  String get draftAddImages => 'Thêm ảnh';
 }

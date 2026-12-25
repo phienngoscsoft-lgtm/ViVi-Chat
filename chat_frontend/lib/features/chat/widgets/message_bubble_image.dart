@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import '../../../data/attachment_repository.dart';
 import '../../../data/models/attachment.dart';
 import '../media_window/media_viewer_launcher.dart';
 import '../media_window/media_viewer_open_request.dart';
+import 'single_media_box.dart';
 
 /// Feature 008 — Render ảnh inline trong bubble. Tap → mở [MediaViewer]
 /// fullscreen với Hero animation. Aspect ratio dùng từ metadata
@@ -23,6 +26,8 @@ class MessageBubbleImage extends ConsumerStatefulWidget {
     required this.heroTag,
     this.onTap,
     this.tileSize,
+    this.maxWidth = double.infinity,
+    this.borderRadius = kDefaultBorderRadius,
   });
 
   final Attachment attachment;
@@ -34,12 +39,19 @@ class MessageBubbleImage extends ConsumerStatefulWidget {
   final VoidCallback? onTap;
 
   /// Non-null → ảnh LẤP ĐẦY ô của cụm album (`BoxFit.cover`, không bo góc
-  /// riêng vì cụm tự bo góc ngoài). Giá trị là BỀ NGANG của ô, dùng làm gợi ý
+  /// riêng vì cụm tự bo góc ngoài). Giá trị là kích thước ô, dùng làm gợi ý
   /// kích thước giải mã ảnh.
-  final double? tileSize;
+  final Size? tileSize;
 
-  static const _maxWidth = 240.0;
-  static const _maxHeight = 320.0;
+  /// Bề ngang bong bóng chừa cho ảnh gửi lẻ. Khung cha đã tự chặn kích thước vẽ;
+  /// con số này chỉ để không giải mã ảnh lớn hơn chỗ nó thật sự chiếm.
+  final double maxWidth;
+
+  /// Bo góc của ảnh gửi lẻ. Bong bóng có khung truyền giá trị khác để ảnh dán
+  /// sát mép khung.
+  final BorderRadius borderRadius;
+
+  static const kDefaultBorderRadius = BorderRadius.all(Radius.circular(10));
 
   @override
   ConsumerState<MessageBubbleImage> createState() => _MessageBubbleImageState();
@@ -159,7 +171,7 @@ class _MessageBubbleImageState extends ConsumerState<MessageBubbleImage> {
     final imageUrl = _currentUrl;
     final child = tileSize != null
         ? _buildTileImage(context, imageUrl, tileSize)
-        : _buildStandaloneImage(imageUrl);
+        : _buildStandaloneImage(context, imageUrl);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
@@ -172,7 +184,9 @@ class _MessageBubbleImageState extends ConsumerState<MessageBubbleImage> {
         child: Hero(
           tag: widget.heroTag,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(tileSize != null ? 0 : 10),
+            borderRadius: tileSize != null
+                ? BorderRadius.zero
+                : widget.borderRadius,
             child: child,
           ),
         ),
@@ -181,15 +195,14 @@ class _MessageBubbleImageState extends ConsumerState<MessageBubbleImage> {
   }
 
   /// Ảnh trong cụm album: chiếm trọn ô cha, phần thừa bị cắt đều hai phía.
-  Widget _buildTileImage(
-    BuildContext context,
-    String imageUrl,
-    double tileWidth,
-  ) {
+  Widget _buildTileImage(BuildContext context, String imageUrl, Size tileSize) {
     // Chỉ ghim BỀ NGANG khi giải mã: đặt cả hai chiều là ép ảnh vào đúng khung
     // đó và ảnh bị bóp méo tỉ lệ ngay từ lúc decode, trước cả khi `cover` cắt.
-    // Chiều cao cứ để trôi theo tỉ lệ gốc.
-    final cacheWidth = (tileWidth * MediaQuery.devicePixelRatioOf(context))
+    // Chiều cao cứ để trôi theo tỉ lệ gốc — nên ảnh ngang hơn ô phải giải mã
+    // rộng hơn ô, để chiều cao vẫn đủ nét khi `cover` phủ kín ô.
+    final aspectRatio = _attachment.aspectRatio ?? tileSize.aspectRatio;
+    final coverWidth = math.max(tileSize.width, tileSize.height * aspectRatio);
+    final cacheWidth = (coverWidth * MediaQuery.devicePixelRatioOf(context))
         .round();
     return SizedBox.expand(
       child: _networkImage(imageUrl, fit: BoxFit.cover, cacheWidth: cacheWidth),
@@ -197,22 +210,25 @@ class _MessageBubbleImageState extends ConsumerState<MessageBubbleImage> {
   }
 
   /// Ảnh đứng một mình: giữ tỉ lệ gốc, không vượt khung tối đa của bong bóng.
-  Widget _buildStandaloneImage(String imageUrl) {
+  Widget _buildStandaloneImage(BuildContext context, String imageUrl) {
     final ratio = _attachment.aspectRatio ?? 1.0;
-    double w = MessageBubbleImage._maxWidth;
-    double h = w / ratio;
-    if (h > MessageBubbleImage._maxHeight) {
-      h = MessageBubbleImage._maxHeight;
-      w = h * ratio;
-    }
+    final box = singleMediaBoxSize(
+      aspectRatio: ratio,
+      naturalWidth: _attachment.width,
+    );
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: w, maxHeight: h),
+      constraints: BoxConstraints.loose(box),
       child: AspectRatio(
         aspectRatio: ratio,
         child: _networkImage(
           imageUrl,
           fit: BoxFit.cover,
-          cacheWidth: w.round(),
+          // Giải mã theo điểm ảnh THẬT của màn hình, nếu không ảnh mờ trên màn
+          // Retina.
+          cacheWidth:
+              (singleMediaDecodeWidth(box, maxWidth: widget.maxWidth) *
+                      MediaQuery.devicePixelRatioOf(context))
+                  .round(),
         ),
       ),
     );

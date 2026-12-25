@@ -2,6 +2,7 @@
 //
 // Điều đáng khoá lại: chỉ liệt kê người ĐANG giữ vai trò, trưởng nhóm không gỡ
 // được ở đây, và thành viên thường chỉ xem chứ không bổ nhiệm được ai.
+import 'package:chat_frontend/data/conversation_repository.dart';
 import 'package:chat_frontend/data/models/conversation_info.dart';
 import 'package:chat_frontend/data/models/room.dart';
 import 'package:chat_frontend/data/room_repository.dart';
@@ -15,6 +16,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _FakeRoomRepository extends Mock implements RoomRepository {}
+
+/// Đổi vai trò xong màn hình đồng bộ lại danh sách hội thoại; danh sách rỗng là
+/// đủ, bài test này không kiểm nội dung danh sách.
+class _FakeConversationRepository extends Mock
+    implements ConversationRepository {}
 
 const _roomId = 'c_room029';
 const _ownerId = 'u_owner';
@@ -51,9 +57,15 @@ ConversationInfo _info({required bool amIAdmin, bool amIOwner = true}) =>
 
 void main() {
   late _FakeRoomRepository repository;
+  late _FakeConversationRepository conversations;
 
   setUp(() {
     repository = _FakeRoomRepository();
+    conversations = _FakeConversationRepository();
+    when(() => conversations.getCachedConversationsSync()).thenReturn(const []);
+    when(
+      () => conversations.syncConversationsDirect(),
+    ).thenAnswer((_) async => const []);
     when(
       () => repository.listRoomMembers(_roomId),
     ).thenAnswer((_) async => _members);
@@ -74,6 +86,7 @@ void main() {
       ProviderScope(
         overrides: [
           roomRepositoryProvider.overrideWithValue(repository),
+          conversationRepositoryProvider.overrideWithValue(conversations),
           myUserIdProvider.overrideWith((ref) async => myUserId),
         ],
         child: MaterialApp(

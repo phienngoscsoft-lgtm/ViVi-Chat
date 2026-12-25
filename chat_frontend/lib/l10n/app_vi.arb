@@ -720,6 +720,8 @@
   "globalSearchEmptyResult": "Không tìm thấy kết quả",
   "globalSearchEmptyHint": "Vui lòng thử lại từ khóa khác",
   "globalSearchInitialHint": "Nhập từ khóa để tìm kiếm liên hệ, tin nhắn",
+  "globalSearchRecentTitle": "Tìm gần đây",
+  "globalSearchRecentRemove": "Xoá khỏi danh sách tìm gần đây",
   "globalSearchFilterFileType": "Loại",
   "globalSearchFilterFileTypeFilterLabel": "Lọc loại file",
   "globalSearchFilterDateFilterLabel": "Lọc ngày gửi",
@@ -1299,6 +1301,15 @@
     }
   },
   "addNoteHint": "Thêm lời nhắn...",
+  "forwardIncludeCaption": "Đính kèm mô tả",
+  "forwardImagesTitle": "{count, plural, =1{Chia sẻ hình ảnh} other{Chia sẻ {count} hình ảnh}}",
+  "@forwardImagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareSystemTitle": "Nhận chia sẻ từ hệ thống",
   "shareUploadingProgress": "Đang tải lên tệp {current}/{total}...",
   "@shareUploadingProgress": {
@@ -2395,6 +2406,7 @@
   "searchGifHint": "Tìm ảnh GIF",
   "photoPermissionForSend": "Ứng dụng cần quyền truy cập thư viện ảnh để gửi hình ảnh.",
   "grantPermission": "Cấp quyền",
+  "takePhoto": "Chụp ảnh",
   "photoLimitedAccessNotice": "Bạn chỉ cho phép truy cập một số ảnh.",
   "photoLimitedAccessManage": "Quản lý",
   "photoLimitedAccessSelectMore": "Chọn thêm ảnh",
@@ -3486,5 +3498,23 @@
   "adminEraseConfirm": "Xoá vĩnh viễn",
   "adminEraseDone": "Đã xoá dữ liệu cá nhân",
   "auditActionUserDataExported": "Xuất dữ liệu người dùng",
-  "auditActionUserDataErased": "Xoá dữ liệu cá nhân"
+  "auditActionUserDataErased": "Xoá dữ liệu cá nhân",
+  "draftImageCount": "{count} ảnh",
+  "@draftImageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "draftFileCount": "{count} tệp",
+  "@draftFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "draftRemoveAll": "Xoá tất cả",
+  "draftAddImages": "Thêm ảnh"
 }

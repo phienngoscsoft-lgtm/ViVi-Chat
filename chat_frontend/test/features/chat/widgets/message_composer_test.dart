@@ -9,12 +9,14 @@ import 'package:chat_frontend/features/chat/emoji/chomp_emoticon.dart';
 import 'package:chat_frontend/features/chat/widgets/composer_draft.dart';
 import 'package:chat_frontend/features/chat/widgets/draft_attachments_preview.dart';
 import 'package:chat_frontend/features/chat/widgets/gif_inline_bar.dart';
+import 'package:chat_frontend/features/chat/widgets/inline_image_picker.dart';
 import 'package:chat_frontend/features/chat/widgets/mention_suggestions.dart';
 import 'package:chat_frontend/features/chat/widgets/message_composer.dart';
 import 'package:chat_frontend/features/chat/widgets/unified_composer_picker.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 import 'package:chat_frontend/services/clipboard_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -628,6 +630,91 @@ void main() {
     });
   });
 
+  group('Lưới chọn ảnh (mobile) — gửi kèm chữ đang gõ', () {
+    const photoChannel = MethodChannel('com.fluttercandies/photo_manager');
+    final photo = ClipboardFile(
+      bytes: Uint8List.fromList([1, 2, 3]),
+      name: 'a.jpg',
+      mimeType: 'image/jpeg',
+    );
+
+    /// Mở lưới chọn ảnh sau khi gõ [text]; trả về các lượt gửi nhận được.
+    Future<List<(String, List<ClipboardFile>)>> openPickerWithText(
+      WidgetTester tester,
+      String text,
+    ) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(photoChannel, (_) async => null);
+      addTearDown(() => messenger.setMockMethodCallHandler(photoChannel, null));
+      final sent = <(String, List<ClipboardFile>)>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('vi'),
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: MessageComposer(
+                  onSend:
+                      (
+                        text, [
+                        files = const <ClipboardFile>[],
+                        _ = const [],
+                        _ = false,
+                        _,
+                      ]) async => sent.add((text, files)),
+                  enabled: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tester.tap(find.byIcon(AppIcons.image));
+      await tester.pump();
+      return sent;
+    }
+
+    Future<void> sendPhoto(WidgetTester tester) async {
+      final picker = tester.widget<InlineImagePicker>(
+        find.byType(InlineImagePicker),
+      );
+      await picker.onSendImages([photo]);
+      await tester.pump();
+    }
+
+    testWidgets('Đã gõ chữ → chữ đi cùng ảnh trong một lượt, ô soạn trống', (
+      tester,
+    ) async {
+      final sent = await openPickerWithText(tester, 'ảnh sáng nay');
+
+      await sendPhoto(tester);
+
+      expect(sent, hasLength(1));
+      expect(sent.single.$1, 'ảnh sáng nay');
+      expect(sent.single.$2, [photo]);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.controller!.text, isEmpty);
+      expect(find.byType(InlineImagePicker), findsNothing);
+    });
+
+    testWidgets('Chưa gõ gì → gửi ảnh không kèm chữ', (tester) async {
+      final sent = await openPickerWithText(tester, '');
+
+      await sendPhoto(tester);
+
+      expect(sent.single.$1, isEmpty);
+      expect(sent.single.$2, [photo]);
+    });
+  });
+
   // Shift+Enter chỉ có nghĩa trên máy có bàn phím vật lý; mobile dùng Enter
   // để xuống dòng (xem group "Phím Enter"). flutter_test mặc định giả lập
   // Android nên các test dưới đây phải khai báo variant desktop.
@@ -1106,6 +1193,49 @@ void main() {
         expect(composerText(tester), 'chào bạn');
         expect(find.byType(DraftAttachmentsPreview), findsNothing);
       });
+
+      /// Bấm chuột phải vào ô soạn rồi chọn "Dán" (chạy với đồng hồ thật vì
+      /// đọc tệp trong clipboard chạm đĩa, như [pressCtrlV]).
+      Future<void> pasteFromContextMenu(WidgetTester tester) async {
+        await tester.tap(find.byType(TextField), buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await tester.tap(find.text('Dán'));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets(
+        'Clipboard chỉ có tệp, ô soạn trống → chuột phải chọn "Dán" đưa tệp '
+        'vào khung chờ gửi',
+        (tester) async {
+          final document = File('${tempDir.path}/bao-gia.pdf')
+            ..writeAsBytesSync([1, 2, 3]);
+          await pumpComposer(tester);
+          mockSystemClipboard(tester, filePaths: [document.path]);
+
+          await pasteFromContextMenu(tester);
+
+          expect(draftFiles(tester).single.name, 'bao-gia.pdf');
+          expect(find.text('Dán'), findsNothing, reason: 'Menu phải đóng lại');
+        },
+        variant: TargetPlatformVariant.desktop(),
+      );
+
+      testWidgets(
+        'Clipboard chỉ có chữ → chuột phải chọn "Dán" chèn chữ',
+        (tester) async {
+          await pumpComposer(tester);
+          mockSystemClipboard(tester, text: 'chào bạn');
+
+          await pasteFromContextMenu(tester);
+
+          expect(composerText(tester), 'chào bạn');
+          expect(find.byType(DraftAttachmentsPreview), findsNothing);
+        },
+        variant: TargetPlatformVariant.desktop(),
+      );
 
       testWidgets(
         'Dán text khi con trỏ đang ở cuối câu → chèn tiếp, không ghi đè',

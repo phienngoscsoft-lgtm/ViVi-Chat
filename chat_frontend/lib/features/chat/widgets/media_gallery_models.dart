@@ -16,6 +16,7 @@ class MediaGalleryItem {
     this.senderAvatar,
     required this.attachment,
     required this.ts,
+    this.unsentBytes,
   });
 
   /// Một tệp đứng riêng, không gắn với tin nhắn nào — ảnh/video mở thẳng từ
@@ -29,6 +30,21 @@ class MediaGalleryItem {
         ts: DateTime.now(),
       );
 
+  /// Ảnh còn nằm trong ô soạn, chưa gửi: chưa có trên máy chủ nên không có URL,
+  /// trình xem vẽ thẳng từ [bytes]. [id] chỉ cần khác nhau trong một lần mở.
+  factory MediaGalleryItem.unsent({
+    required String id,
+    required Uint8List bytes,
+    required String mime,
+  }) => MediaGalleryItem(
+    messageId: id,
+    senderId: '',
+    senderName: '',
+    attachment: Attachment(url: '', mime: mime, size: bytes.length),
+    ts: DateTime.now(),
+    unsentBytes: bytes,
+  );
+
   final String messageId;
   final String senderId;
   final String senderName;
@@ -37,6 +53,12 @@ class MediaGalleryItem {
   final Avatar? senderAvatar;
   final Attachment attachment;
   final DateTime ts;
+
+  /// Nội dung ảnh chưa gửi; null với mọi ảnh đã nằm trên máy chủ.
+  final Uint8List? unsentBytes;
+
+  /// Ảnh chưa gửi thì chỉ xem được: tải về, copy, chia sẻ đều cần URL.
+  bool get isUnsent => unsentBytes != null;
 }
 
 /// Một trang ảnh/video nạp thêm cho gallery: [items] xếp mới → cũ,

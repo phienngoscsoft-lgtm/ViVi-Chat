@@ -4,6 +4,7 @@ import 'package:chat_frontend/data/models/user.dart';
 import 'package:chat_frontend/features/auth/login_screen.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -68,6 +69,29 @@ AuthResult _okResult() => AuthResult(
 );
 
 void main() {
+  testWidgets(
+    'Vào từ splash nền xanh → biểu tượng thanh trạng thái màu tối',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
+      );
+      await tester.pump();
+
+      await tester.pumpWidget(
+        _wrap(_FakeAuthRepository((_, _) async => _okResult())),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        Brightness.dark,
+      );
+    },
+    variant: TargetPlatformVariant.mobile(),
+  );
+
   testWidgets(
     'render: hiển thị 2 trường nhập + nút "Đăng nhập với mật khẩu" + link sang Đăng ký',
     (tester) async {

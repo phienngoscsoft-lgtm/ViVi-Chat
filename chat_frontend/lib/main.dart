@@ -26,6 +26,8 @@ import 'services/app_secure_storage.dart';
 import 'services/notification_service.dart';
 import 'services/desktop_tray_manager.dart';
 import 'services/local_cache_service.dart';
+import 'services/main_window_placement.dart';
+import 'services/visible_screen_areas.dart';
 import 'core/l10n/current_l10n.dart';
 
 /// Ghi mọi ngoại lệ chưa bắt vào `sync_diag.log`.
@@ -122,6 +124,16 @@ Future<void> _wipeResidualKeychainOnFirstRun() async {
     DiagLog.log('[AUTH] đã dọn keychain còn sót của lần cài trước (một lần).');
   } catch (e) {
     DiagLog.log('[AUTH] dọn keychain còn sót thất bại: $e');
+  }
+}
+
+/// Không đọc được màn hình thì mở cửa sổ ở khung đã lưu, không chặn khởi động.
+Future<List<Rect>> _visibleScreenAreas() async {
+  try {
+    return await readVisibleScreenAreas();
+  } catch (e) {
+    DiagLog.log('[WINDOW] không đọc được vùng màn hình: $e');
+    return const [];
   }
 }
 
@@ -240,25 +252,24 @@ void main() async {
     await StartupGuard.run('tray', DesktopTrayManager.initialize);
 
     final prefs = await SharedPreferences.getInstance();
-    final width = prefs.getDouble('window_width') ?? 1000.0;
-    final height = prefs.getDouble('window_height') ?? 750.0;
-    final x = prefs.getDouble('window_x');
-    final y = prefs.getDouble('window_y');
+    final placement = restoreMainWindowPlacement(
+      prefs,
+      visibleAreas: await _visibleScreenAreas(),
+    );
+    final position = placement.position;
 
     WindowOptions windowOptions = WindowOptions(
-      size: Size(width, height),
+      size: placement.size,
       // Đủ nhỏ để thu về chế độ một khung (danh sách HOẶC chat) kiểu Zalo PC —
       // xem Breakpoints.desktopSinglePaneBelow.
       minimumSize: const Size(420, 520),
-      center: x == null || y == null,
+      center: position == null,
       title: "ViVi Chat",
       skipTaskbar: false,
     );
 
     windowManager.waitUntilReadyToShow(windowOptions, () async {
-      if (x != null && y != null) {
-        await windowManager.setPosition(Offset(x, y));
-      }
+      if (position != null) await windowManager.setPosition(position);
       await windowManager.show();
       await windowManager.focus();
     });

@@ -41,14 +41,32 @@ void main() {
     });
   });
 
+  group('Bong bóng lời nhắn trên cụm', () {
+    final header = ChatItem.albumHeader(image(0), isClusterHead: true);
+
+    test(
+      'Tra tin mở đầu cụm → trỏ về cụm ảnh, không về bong bóng lời nhắn',
+      () {
+        final items = [header, albumOf(4)];
+
+        expect(items.indexWhere((item) => item.containsMessage('m0')), 1);
+      },
+    );
+
+    test('Không nhận làm mốc dò cuộn vì GlobalKey của tin nằm ở ô ảnh', () {
+      expect(header.renderedMessageId, isNull);
+    });
+  });
+
   group('Neo cuộn tới một ảnh trong cụm', () {
     test('Ảnh còn nằm trong phần lưới vẽ được → neo vào chính nó', () {
       expect(albumOf(4).visibleAnchorIdFor('m2'), 'm2');
     });
 
     test('Ảnh nằm sau nhãn "+N" → neo vào ô cuối cùng còn hiện', () {
-      // 12 ảnh, lưới chỉ vẽ 9 ô → m11 không có widget nào để bám vào.
-      final anchorId = albumOf(12).visibleAnchorIdFor('m11');
+      // Ảnh cuối vượt số ô lưới vẽ được → không có widget nào để bám vào.
+      const count = kAlbumMaxVisibleImages + 3;
+      final anchorId = albumOf(count).visibleAnchorIdFor('m${count - 1}');
 
       expect(anchorId, 'm${kAlbumMaxVisibleImages - 1}');
     });
@@ -58,7 +76,10 @@ void main() {
     });
 
     test('Cụm dài hơn số ô vẽ được → tin đại diện là ô cuối CÒN HIỆN', () {
-      expect(albumOf(12).renderedMessageId, 'm${kAlbumMaxVisibleImages - 1}');
+      expect(
+        albumOf(kAlbumMaxVisibleImages + 3).renderedMessageId,
+        'm${kAlbumMaxVisibleImages - 1}',
+      );
     });
   });
 }

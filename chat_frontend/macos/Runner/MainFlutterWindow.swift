@@ -13,6 +13,11 @@ import window_manager
 
 class MainFlutterWindow: NSWindow {
   override func awakeFromNib() {
+    // Khi app đang toàn màn hình, macOS tự gộp cửa sổ mới thành tab của cửa sổ
+    // đang có — cửa sổ xem ảnh phải là cửa sổ riêng.
+    NSWindow.allowsAutomaticWindowTabbing = false
+    MainFlutterWindow.keepViewerWindowOnCurrentSpace()
+
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
@@ -47,6 +52,27 @@ class MainFlutterWindow: NSWindow {
     }
 
     super.awakeFromNib()
+  }
+
+  /// Cửa sổ xem ảnh luôn hiện trên Space người dùng đang nhìn, kể cả khi app
+  /// đang toàn màn hình.
+  ///
+  /// Mặc định macOS đưa cửa sổ mới của app đang toàn màn hình vào một Space
+  /// toàn màn hình riêng; đóng ra nó về cỡ lúc tạo (800x600) và lần mở sau nằm
+  /// khác Space với app chat. macOS quyết định việc đó ngay trong `orderFront`
+  /// mà desktop_multi_window gọi khi tạo cửa sổ — TRƯỚC onWindowCreatedCallback,
+  /// nên phải khai báo ở lần đặt cỡ đầu tiên, sự kiện duy nhất tới sớm hơn.
+  private static func keepViewerWindowOnCurrentSpace() {
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.didResizeNotification, object: nil, queue: nil
+    ) { notification in
+      guard let window = notification.object as? NSWindow,
+        !(window is MainFlutterWindow),
+        window.contentViewController is FlutterViewController,
+        !window.collectionBehavior.contains(.fullScreenAuxiliary)
+      else { return }
+      window.collectionBehavior = [.fullScreenAuxiliary, .moveToActiveSpace]
+    }
   }
 
   /// Plugin cho engine của cửa sổ xem ảnh riêng (Feature 038).

@@ -327,6 +327,7 @@ class _MediaViewerState extends State<MediaViewer>
   /// của bong bóng tin, rút gọn còn những gì có nghĩa khi xem toàn màn hình.
   Future<void> _showImageMenu(Offset globalPosition) async {
     final item = _current;
+    if (item.isUnsent) return;
     final action = await showMediaViewerMenu(
       context,
       globalPosition: globalPosition,
@@ -592,10 +593,13 @@ class _MediaViewerState extends State<MediaViewer>
                     // Footer (có nút tải về) chỉ hiện khi có context người gửi.
                     // Chế độ single (senderId rỗng) không có footer → đưa nút
                     // "Tải về máy" lên header để luôn tải được (Feature 019).
-                    onDownload: _current.senderId.isEmpty ? _download : null,
+                    onDownload: _current.senderId.isEmpty && !_current.isUnsent
+                        ? _download
+                        : null,
                     // Chế độ single không có footer → nút copy ảnh lên header.
                     onCopyImage:
                         _current.senderId.isEmpty &&
+                            !_current.isUnsent &&
                             _current.attachment.isImage &&
                             supportsImageClipboard
                         ? _copyImage
@@ -864,14 +868,26 @@ class _ImageStage extends StatelessWidget {
     // `mouse_tracker.dart:199` khi Hero + InteractiveViewer + PageView cùng
     // tồn tại (tương tự lý do router project chuyển sang NoTransitionPage).
     // Bubble vẫn giữ Hero của riêng nó — không có dest → không flight → an toàn.
-    Widget image = CachedNetworkImage(
-      imageUrl: item.attachment.url,
-      fit: BoxFit.contain,
-      placeholder: (_, _) =>
-          const Center(child: CircularProgressIndicator(color: Colors.white)),
-      errorWidget: (_, _, _) =>
-          const Icon(Icons.broken_image, color: Colors.white54, size: 64),
+    const brokenImage = Icon(
+      Icons.broken_image,
+      color: Colors.white54,
+      size: 64,
     );
+    final unsentBytes = item.unsentBytes;
+    Widget image = unsentBytes != null
+        ? Image.memory(
+            unsentBytes,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => brokenImage,
+          )
+        : CachedNetworkImage(
+            imageUrl: item.attachment.url,
+            fit: BoxFit.contain,
+            placeholder: (_, _) => const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
+            errorWidget: (_, _, _) => brokenImage,
+          );
     if (rotationQuarters != 0) {
       image = RotatedBox(quarterTurns: rotationQuarters, child: image);
     }
@@ -1529,23 +1545,32 @@ class _Thumb extends StatelessWidget {
                     ),
                   ],
                 )
-              : CachedNetworkImage(
-                  imageUrl: item.attachment.url,
-                  fit: BoxFit.cover,
-                  memCacheWidth: 120,
-                  memCacheHeight: 120,
-                  placeholder: (_, _) => Container(color: Colors.white12),
-                  errorWidget: (_, _, _) => Container(
-                    color: Colors.white12,
-                    child: const Icon(
-                      Icons.broken_image,
-                      color: Colors.white38,
-                      size: 18,
-                    ),
-                  ),
-                ),
+              : _buildImagePreview(),
         ),
       ),
+    );
+  }
+
+  Widget _buildImagePreview() {
+    const brokenImage = ColoredBox(
+      color: Colors.white12,
+      child: Icon(Icons.broken_image, color: Colors.white38, size: 18),
+    );
+    final unsentBytes = item.unsentBytes;
+    if (unsentBytes != null) {
+      return Image.memory(
+        unsentBytes,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => brokenImage,
+      );
+    }
+    return CachedNetworkImage(
+      imageUrl: item.attachment.url,
+      fit: BoxFit.cover,
+      memCacheWidth: 120,
+      memCacheHeight: 120,
+      placeholder: (_, _) => Container(color: Colors.white12),
+      errorWidget: (_, _, _) => brokenImage,
     );
   }
 }

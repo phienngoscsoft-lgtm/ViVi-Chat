@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,10 +20,12 @@ import '../chat/state/conversations_notifier.dart';
 import '../chat/state/hidden_chat_pin_service.dart';
 import '../chat/widgets/conversation_action_dialogs.dart';
 import 'global_search_state.dart';
+import 'recent_search_state.dart';
 import 'widgets/contact_hit_tile.dart';
 import 'widgets/group_hit_tile.dart';
 import 'widgets/message_hit_tile.dart';
 import 'widgets/search_empty.dart';
+import 'widgets/recent_search_list.dart';
 import 'widgets/global_search_sender_dropdown.dart';
 import 'widgets/global_search_date_dropdown.dart';
 import 'widgets/global_search_file_type_dropdown.dart';
@@ -75,6 +79,18 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
         .setTab(SearchTab.values[_tab.index]);
   }
 
+  /// Đưa người/nhóm vừa mở vào "Tìm gần đây". Không gọi với hội thoại ẩn: để
+  /// lại tên ở đó là lộ hội thoại.
+  void _rememberOpened(RecentSearch opened) =>
+      unawaited(ref.read(recentSearchesProvider.notifier).remember(opened));
+
+  void _clearQuery() {
+    _input.clear();
+    ref.read(globalSearchControllerProvider.notifier).clear();
+    setState(() => _isPinUnlocked = false);
+    _focus.requestFocus();
+  }
+
   void _onQueryChanged(String query) async {
     ref.read(globalSearchControllerProvider.notifier).onQueryChanged(query);
 
@@ -108,7 +124,6 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
 
   @override
   Widget build(BuildContext context) {
-    final controller = ref.read(globalSearchControllerProvider.notifier);
     final state = ref.watch(globalSearchControllerProvider);
 
     return Material(
@@ -119,14 +134,7 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
             input: _input,
             focus: _focus,
             onChanged: _onQueryChanged,
-            onClear: () {
-              _input.clear();
-              controller.clear();
-              setState(() {
-                _isPinUnlocked = false;
-              });
-              _focus.requestFocus();
-            },
+            onClear: _clearQuery,
             onClose: widget.onClose,
           ),
           if (!_isPinUnlocked) _SearchTabBar(controller: _tab),
@@ -135,6 +143,8 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
                 ? _HiddenConversationsBody(
                     onSelectConversation: _openChatForHiddenConv,
                   )
+                : state.query.isEmpty
+                ? RecentSearchList(onSelected: _openRecent)
                 : TabBarView(
                     controller: _tab,
                     physics: const NeverScrollableScrollPhysics(),
@@ -182,6 +192,14 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
         ref.read(currentAccountIdProvider),
       );
       if (!verified || !mounted) return;
+    } else {
+      _rememberOpened(
+        RecentSearch(
+          chatKey: user.id,
+          name: user.displayName,
+          avatar: user.avatar,
+        ),
+      );
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -202,6 +220,10 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
         ref.read(currentAccountIdProvider),
       );
       if (!verified || !mounted) return;
+    } else {
+      _rememberOpened(
+        RecentSearch(chatKey: group.id, name: group.name, avatar: group.avatar),
+      );
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -228,6 +250,16 @@ class _GlobalSearchPaneState extends ConsumerState<GlobalSearchPane>
       if (mounted) {
         widget.onClose();
         context.go('/chat/${hit.peer.id}', extra: hit.peer.displayName);
+      }
+    });
+  }
+
+  void _openRecent(RecentSearch entry) {
+    _rememberOpened(entry);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onClose();
+        context.go('/chat/${entry.chatKey}', extra: entry.name);
       }
     });
   }
@@ -423,7 +455,6 @@ class _AllTabBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (query.isEmpty) return const SearchInitial();
     if (state.loading && state.result.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -516,7 +547,6 @@ class _ContactsTabBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (query.isEmpty) return const SearchInitial();
     if (state.loading && state.result.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -585,7 +615,6 @@ class _MessagesTabBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (query.isEmpty) return const SearchInitial();
     if (state.loading && state.result.isEmpty) {
       return Column(
         children: const [
@@ -653,7 +682,6 @@ class _FilesTabBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (query.isEmpty) return const SearchInitial();
     if (state.loading && state.result.isEmpty) {
       return Column(
         children: const [

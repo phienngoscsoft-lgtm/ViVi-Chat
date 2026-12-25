@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:chat_frontend/data/models/avatar.dart';
@@ -42,6 +43,21 @@ Object? _throughChannel(Object? value) => switch (value) {
 
 void main() {
   group('MediaWindowCodec — mã hoá phiên xem ảnh qua IPC', () {
+    test('Ảnh chưa gửi đi qua kênh thật → giữ nguyên nội dung ảnh', () {
+      final bytes = Uint8List.fromList([137, 80, 78, 71]);
+      final encoded = MediaWindowCodec.encodeItem(
+        MediaGalleryItem.unsent(id: 'draft-0', bytes: bytes, mime: 'image/png'),
+      );
+
+      const channelCodec = StandardMessageCodec();
+      final decoded = MediaWindowCodec.decodeItem(
+        channelCodec.decodeMessage(channelCodec.encodeMessage(encoded)),
+      );
+
+      expect(decoded.isUnsent, isTrue);
+      expect(decoded.unsentBytes, bytes);
+    });
+
     test('Phiên đầy đủ đi qua kênh rồi giải mã → giữ nguyên mọi trường', () {
       // given — phiên mở từ khung chat, có cảm xúc
       final session = MediaViewerSession(

@@ -16,6 +16,7 @@ import 'package:chat_frontend/features/share_receiver/incoming_share.dart';
 import 'package:chat_frontend/features/share_receiver/share_receiver_screen.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -438,6 +439,36 @@ void main() {
     await tester.tap(find.text('Nhóm Kinh doanh'));
     await tester.pump();
   }
+
+  testWidgets(
+    'Mở từ màn nền xanh → biểu tượng thanh trạng thái đổi sang màu tối',
+    (tester) async {
+      tester.view.physicalSize = const Size(500, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
+      );
+      await tester.pump();
+
+      await tester.pumpWidget(
+        wrap(
+          const IncomingShare(files: [], text: 'https://example.com'),
+          _FakeChatRepo(),
+          _FakeAttachmentRepo(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final style = SystemChrome.latestStyle;
+      expect(style?.statusBarIconBrightness, Brightness.dark);
+      expect(style?.statusBarBrightness, Brightness.light);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 
   group('Chia sẻ tới nhiều người nhận', () {
     testWidgets(

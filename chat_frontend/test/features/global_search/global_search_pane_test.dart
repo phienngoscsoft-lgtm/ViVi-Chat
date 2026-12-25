@@ -1,14 +1,20 @@
+import 'package:chat_frontend/data/models/conversation_summary.dart';
+import 'package:chat_frontend/data/models/group_hit.dart';
 import 'package:chat_frontend/data/models/message_hit.dart';
 import 'package:chat_frontend/data/models/message_search_filter.dart';
 import 'package:chat_frontend/data/models/search_result.dart';
 import 'package:chat_frontend/data/models/user_summary.dart';
 import 'package:chat_frontend/data/search_repository.dart';
+import 'package:chat_frontend/features/chat/state/conversations_notifier.dart';
 import 'package:chat_frontend/features/global_search/global_search_pane.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
+import 'package:chat_frontend/services/auth_storage.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stub repository — không gọi HTTP, trả kết quả theo callback do test inject.
 class _FakeSearchRepository implements SearchRepository {
@@ -57,7 +63,20 @@ class _PaneHostState extends State<_PaneHost> {
   }
 }
 
-Widget _wrap(SearchRepository repo) {
+class _StubConversations extends ConversationsNotifier {
+  _StubConversations(this._items);
+
+  final List<ConversationSummary> _items;
+
+  @override
+  Future<List<ConversationSummary>> build() async => _items;
+}
+
+Widget _wrap(
+  SearchRepository repo, {
+  String? accountId,
+  List<ConversationSummary> conversations = const [],
+}) {
   final router = GoRouter(
     initialLocation: '/host',
     routes: [
@@ -70,7 +89,14 @@ Widget _wrap(SearchRepository repo) {
     ],
   );
   return ProviderScope(
-    overrides: [searchRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      searchRepositoryProvider.overrideWithValue(repo),
+      conversationsProvider.overrideWith(
+        () => _StubConversations(conversations),
+      ),
+      if (accountId != null)
+        currentAccountIdProvider.overrideWithValue(accountId),
+    ],
     child: MaterialApp.router(
       routerConfig: router,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -345,4 +371,158 @@ void main() {
       expect(find.text('Ngày gửi'), findsNothing);
     },
   );
+
+  group('Tìm gần đây', () {
+    final mai = _user('u_mai', 'mai', 'Mai Anh');
+    const projectRoom = GroupHit(
+      id: 'room_1',
+      name: 'Nhóm dự án',
+      memberCount: 5,
+    );
+    late _FakeSearchRepository repo;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      repo = _FakeSearchRepository(
+        (q, s) async => SearchResult(
+          query: q,
+          contacts: [mai],
+          groups: const [projectRoom],
+          messages: [
+            _hit(id: 'm1', text: 'nội dung tin', peer: mai, senderIsMe: false),
+          ],
+        ),
+      );
+    });
+
+    // Bỏ hẳn cây widget cũ để giống mở lại panel từ đầu; dữ liệu còn lại là
+    // phần đã lưu xuống máy.
+    Future<void> openPane(
+      WidgetTester tester, {
+      List<ConversationSummary> conversations = const [],
+    }) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        _wrap(repo, accountId: 'alice', conversations: conversations),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> search(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField), 'a');
+      await tester.pump(const Duration(milliseconds: 320));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> searchAndOpen(WidgetTester tester, String name) async {
+      await openPane(tester);
+      await search(tester);
+      await tester.tap(find.text(name).first);
+      await tester.pumpAndSettle();
+    }
+
+    Finder recentEntry(String chatKey) =>
+        find.byKey(ValueKey('recent_search_$chatKey'));
+
+    testWidgets('Mở một người rồi một nhóm → cả hai hiện, nhóm đứng trên', (
+      tester,
+    ) async {
+      await searchAndOpen(tester, 'Mai Anh');
+      await searchAndOpen(tester, 'Nhóm dự án');
+      await openPane(tester);
+
+      expect(find.text('Tìm gần đây'), findsOneWidget);
+      expect(
+        tester.getTopLeft(recentEntry('room_1')).dy,
+        lessThan(tester.getTopLeft(recentEntry('u_mai')).dy),
+      );
+    });
+
+    testWidgets('Bấm một người trong danh sách → vào thẳng đoạn chat', (
+      tester,
+    ) async {
+      await searchAndOpen(tester, 'Mai Anh');
+      await openPane(tester);
+      final callsBefore = repo.callCount;
+
+      await tester.tap(recentEntry('u_mai'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('chat-stub-u_mai'), findsOneWidget);
+      expect(repo.callCount, callsBefore);
+    });
+
+    testWidgets('Chỉ gõ tìm mà không mở ai → không lưu gì', (tester) async {
+      await openPane(tester);
+      await search(tester);
+      await tester.tap(find.byTooltip('Xóa'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tìm gần đây'), findsNothing);
+    });
+
+    testWidgets(
+      'Rê chuột vào một mục rồi bấm X → mục đó biến mất',
+      (tester) async {
+        await searchAndOpen(tester, 'Mai Anh');
+        await searchAndOpen(tester, 'Nhóm dự án');
+        await openPane(tester);
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(tester.getCenter(recentEntry('u_mai')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: recentEntry('u_mai'),
+            matching: find.byIcon(Icons.close),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(recentEntry('u_mai'), findsNothing);
+        expect(recentEntry('room_1'), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+
+    testWidgets('Hội thoại bị ẩn sau đó → không hiện trong danh sách', (
+      tester,
+    ) async {
+      await searchAndOpen(tester, 'Mai Anh');
+      await searchAndOpen(tester, 'Nhóm dự án');
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('hidden_conversations_alice', ['c_mai']);
+
+      await openPane(tester, conversations: [_dmWith(mai)]);
+
+      expect(recentEntry('u_mai'), findsNothing);
+      expect(recentEntry('room_1'), findsOneWidget);
+    });
+
+    testWidgets('Người đó đổi tên → hiện tên mới theo danh sách hội thoại', (
+      tester,
+    ) async {
+      await searchAndOpen(tester, 'Mai Anh');
+      await openPane(
+        tester,
+        conversations: [_dmWith(_user('u_mai', 'mai', 'Mai Anh Trần'))],
+      );
+
+      expect(find.text('Mai Anh Trần'), findsOneWidget);
+      expect(find.text('Mai Anh'), findsNothing);
+    });
+  });
 }
+
+ConversationSummary _dmWith(UserSummary peer) => ConversationSummary(
+  conversationId: 'c_mai',
+  peer: peer,
+  lastMessage: const LastMessagePreview(
+    id: 'm1',
+    text: '',
+    ts: 0,
+    senderIsMe: false,
+  ),
+);

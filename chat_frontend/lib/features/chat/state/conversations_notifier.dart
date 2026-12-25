@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/api_client.dart';
 import '../../../data/bookmark_repository.dart';
 import '../../../data/conversation_repository.dart';
 import '../../../data/media_repository.dart';
@@ -17,6 +18,7 @@ import '../../../data/models/user_summary.dart';
 import '../../../services/auth_storage.dart';
 import '../../../services/notification_service.dart';
 import '../../../core/l10n/current_l10n.dart';
+import 'coalesced_task.dart';
 
 final conversationsProvider =
     AsyncNotifierProvider.autoDispose<
@@ -56,6 +58,28 @@ class ConversationsNotifier
   Timer? _saveDebounceTimer;
   List<ConversationSummary>? _pendingSave;
   ConversationRepository? _pendingSaveRepo;
+
+  /// Trần cho trọn một lượt tải (kể cả làm mới phiên rồi gửi lại). Các lượt tải
+  /// xếp hàng sau nhau nên một lượt treo sẽ chặn mọi lần đồng bộ về sau.
+  static const Duration _syncTimeout = Duration(seconds: 45);
+
+  /// Khoảng chờ giữa các lần tự tải lại khi màn hình đang đứng ở trạng thái lỗi;
+  /// hết bảng thì lặp lại giá trị cuối.
+  static const List<Duration> _errorRetryDelays = [
+    Duration(seconds: 3),
+    Duration(seconds: 6),
+    Duration(seconds: 15),
+    Duration(seconds: 30),
+  ];
+  Timer? _errorRetryTimer;
+  int _errorRetryCount = 0;
+
+  /// Khi nối lại mạng, mỗi kênh hội thoại không khôi phục được đều đòi đồng bộ —
+  /// không gộp thì một máy bắn ~60 GET /api/conversations cùng lúc.
+  late CoalescedTask _backgroundSync;
+
+  /// Danh sách máy chủ đã về trong lần [build] này, `null` nếu chưa lần nào.
+  List<ConversationSummary>? _loadedInThisBuild;
 
   /// Tài khoản mà danh sách trong instance này thuộc về, chụp lúc [build].
   String? _ownerAccountId;
@@ -127,9 +151,15 @@ class ConversationsNotifier
     // hội thoại (kèm tên + avatar) của tài khoản A.
     _ownerAccountId = ref.watch(currentAccountIdProvider);
     _authStorage = ref.read(authStorageProvider);
+    final backgroundSync = CoalescedTask(_syncFromServer);
+    _backgroundSync = backgroundSync;
+    _loadedInThisBuild = null;
+    _errorRetryCount = 0;
 
     ref.onDispose(() {
       _mounted = false;
+      backgroundSync.cancel();
+      _errorRetryTimer?.cancel();
       _flushPendingSave();
     });
 
@@ -145,11 +175,49 @@ class ConversationsNotifier
       // instance giữa chừng → mọi triggerBackgroundSync đang chạy rơi vào
       // instance đã dispose (_mounted=false) → cập nhật realtime bị mất
       // (nhóm mới không hiện ở thành viên cho tới khi restart).
-      _refreshFromServer();
+      unawaited(triggerBackgroundSync());
       _preFetchTopConversations(cached);
       return cached;
     }
-    return repo.syncConversationsDirect();
+    return _loadFirstTime(repo);
+  }
+
+  /// Tải lần đầu khi máy chưa có danh sách lưu sẵn. Thất bại thì màn hình hiện
+  /// lỗi, và app tự tải lại ngầm tới khi được.
+  Future<List<ConversationSummary>> _loadFirstTime(
+    ConversationRepository repo,
+  ) async {
+    final backgroundSync = _backgroundSync;
+    try {
+      return await repo.syncConversationsDirect().timeout(_syncTimeout);
+    } catch (e) {
+      // Đã sang lần build khác: kết quả này không còn ai dùng.
+      if (!identical(backgroundSync, _backgroundSync)) rethrow;
+      // Một lượt đồng bộ ngầm có thể đã về trước — đừng lấy lỗi đè lên nó.
+      final loaded = _loadedInThisBuild;
+      if (loaded != null) return loaded;
+      _scheduleErrorRetry(e);
+      rethrow;
+    }
+  }
+
+  void _scheduleErrorRetry(Object error) {
+    if (!_mounted || !_isWorthRetrying(error)) return;
+    final delayIndex = _errorRetryCount.clamp(0, _errorRetryDelays.length - 1);
+    _errorRetryCount++;
+    _errorRetryTimer?.cancel();
+    _errorRetryTimer = Timer(
+      _errorRetryDelays[delayIndex],
+      () => unawaited(triggerBackgroundSync()),
+    );
+  }
+
+  /// Máy chủ đã từ chối dứt khoát (4xx) thì gọi lại cũng vậy. Riêng 401 vẫn thử:
+  /// phiên còn đó mà gặp 401 nghĩa là lượt làm mới phiên vừa hỏng vì mạng.
+  static bool _isWorthRetrying(Object error) {
+    if (error is StaleSessionException) return false;
+    if (error is! ApiException) return true;
+    return error.status >= 500 || const {401, 408, 429}.contains(error.status);
   }
 
   /// Đổi ngay tên đối phương trong danh sách sau khi người dùng đặt tên gợi nhớ.
@@ -185,21 +253,6 @@ class ConversationsNotifier
     _scheduleSaveConversations(next);
   }
 
-  /// Fetch danh sách mới nhất từ server và đẩy vào state (không huỷ instance).
-  Future<void> _refreshFromServer() async {
-    final repo = ref.read(conversationRepositoryProvider);
-    final genAtStart = _prefMutationGen;
-    try {
-      final fresh = await repo.syncConversationsDirect();
-      debugPrint(
-        'triggerBackgroundSync thành công, lấy được ${fresh.length} hội thoại',
-      );
-      _applyServerList(fresh, genAtStart);
-    } catch (_) {
-      // Bỏ qua khi offline; giữ nguyên cache đang hiển thị.
-    }
-  }
-
   /// Đẩy danh sách vừa fetch từ server vào state. Nếu user vừa đổi preference
   /// cục bộ (mute/pin/tag) TRONG lúc fetch ([_prefMutationGen] đã đổi so với
   /// [genAtStart]), snapshot server có thể cũ hơn → merge giữ lại preference cục
@@ -207,6 +260,8 @@ class ConversationsNotifier
   /// bị hiện lại trên mobile sau app-resume). Các field còn lại vẫn lấy từ server.
   void _applyServerList(List<ConversationSummary> fresh, int genAtStart) {
     if (!_mounted) return;
+    _errorRetryTimer?.cancel();
+    _errorRetryCount = 0;
     var next = fresh;
     if (_prefMutationGen != genAtStart) {
       final localById = {
@@ -228,6 +283,7 @@ class ConversationsNotifier
       // lại bản đã merge để lần khởi động sau không đọc phải preference cũ.
       _scheduleSaveConversations(next);
     }
+    _loadedInThisBuild = next;
     state = AsyncValue.data(next);
     _preFetchTopConversations(next);
   }
@@ -352,17 +408,25 @@ class ConversationsNotifier
     }
   }
 
-  Future<void> triggerBackgroundSync() async {
+  /// Đồng bộ danh sách với máy chủ. Gọi dồn dập bao nhiêu lần cũng chỉ có tối đa
+  /// một lượt đang tải và một lượt chờ; `await` luôn thấy dữ liệu tải SAU lúc gọi.
+  Future<void> triggerBackgroundSync() => _backgroundSync.run();
+
+  Future<void> _syncFromServer() async {
+    final backgroundSync = _backgroundSync;
     final repo = ref.read(conversationRepositoryProvider);
     final genAtStart = _prefMutationGen;
     try {
-      final fresh = await repo.syncConversationsDirect();
+      final fresh = await repo.syncConversationsDirect().timeout(_syncTimeout);
+      if (!identical(backgroundSync, _backgroundSync)) return;
       debugPrint(
         'triggerBackgroundSync thành công, lấy được ${fresh.length} hội thoại',
       );
       _applyServerList(fresh, genAtStart);
     } catch (e, st) {
       debugPrint('triggerBackgroundSync thất bại: $e\n$st');
+      final stillCurrent = identical(backgroundSync, _backgroundSync);
+      if (stillCurrent && _mounted && state.hasError) _scheduleErrorRetry(e);
     }
   }
 

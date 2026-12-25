@@ -55,6 +55,7 @@ class MessageComposer extends ConsumerStatefulWidget {
     this.onTyping,
     this.onQuickLike,
     this.onPickImages,
+    this.onPickDraftImages,
     this.onPickFile,
     this.onPickSticker,
     this.onPickGif,
@@ -124,6 +125,11 @@ class MessageComposer extends ConsumerStatefulWidget {
   /// `null` = nút hiển thị stub "sắp ra mắt".
   final VoidCallback? onPickImages;
 
+  /// Bấm ô "+" trong khung ảnh chờ gửi: chọn thêm tối đa `limit` ảnh để gửi
+  /// cùng lượt; trả thừa thì ô soạn bỏ phần thừa và báo quá giới hạn. Trả từng ảnh ngay khi nén xong để khung hiện dần thay vì đứng
+  /// chờ cả lô. `null` = không có ô "+".
+  final Stream<ClipboardFile> Function(int limit)? onPickDraftImages;
+
   /// Feature 009 — Tap nút "Đính kèm" (📎). Parent mở file_picker, upload
   /// qua AttachmentRepository, rồi gọi sendDm với attachment (contentType=file).
   /// `null` = nút hiển thị stub "sắp ra mắt".
@@ -181,6 +187,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
   /// Độ dài ô soạn tính theo UTF-16 code unit — cùng đơn vị với
   /// [kMessageTextMaxLength] và với `@Size` phía backend.
   int _textLength = 0;
+  static const int _maxDraftFiles = 10;
   final List<ClipboardFile> _draftFiles = [];
   // Feature 006/040 — Toggle hiển thị `ComposerFormatToolbar` ngay dưới hàng
   // icon. Mở/đóng bằng nút `Aa` hoặc `Cmd/Ctrl+Shift+X`.
@@ -456,15 +463,30 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
     }
   }
 
+  int get _remainingDraftSlots => _maxDraftFiles - _draftFiles.length;
+
+  Future<void> _addDraftImages() async {
+    // Khung soạn thuộc về một hội thoại: người dùng đã bấm sang hội thoại khác
+    // thì `mounted` là false và phần ảnh còn lại bị bỏ.
+    await for (final image in widget.onPickDraftImages!(_remainingDraftSlots)) {
+      if (!mounted) return;
+      final isOverLimit = _remainingDraftSlots == 0;
+      await _onPaste([image]);
+      // Đã báo quá giới hạn: thôi nén các ảnh còn lại.
+      if (isOverLimit) break;
+    }
+    if (mounted) _focus.requestFocus();
+  }
+
   Future<void> _onPaste(List<ClipboardFile> files) async {
     if (!mounted || !widget.enabled) return;
     setState(() {
-      if (_draftFiles.length + files.length > 10) {
+      if (files.length > _remainingDraftSlots) {
         AppToast.show(
           context,
           AppLocalizations.of(context)!.maxAttachmentsReached,
         );
-        _draftFiles.addAll(files.take(10 - _draftFiles.length));
+        _draftFiles.addAll(files.take(_remainingDraftSlots));
       } else {
         _draftFiles.addAll(files);
       }
@@ -514,6 +536,46 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
         ),
       },
       child: textField,
+    );
+  }
+
+  /// Menu chuột phải của ô soạn. Menu mặc định chỉ có mục "Dán" khi clipboard
+  /// chứa CHỮ: vừa chụp màn hình xong, bấm chuột phải vào ô trống là không hiện
+  /// gì. Ở nơi dán được tệp thì mục "Dán" luôn có và đi cùng đường với
+  /// Ctrl/Cmd+V.
+  Widget _buildComposerContextMenu(
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) {
+    if (!_supportsClipboardFilePaste) {
+      // Giữ đúng menu mặc định của TextField (iOS dùng menu hệ thống).
+      return SystemContextMenu.isSupportedByField(editableTextState)
+          ? SystemContextMenu.editableText(editableTextState: editableTextState)
+          : AdaptiveTextSelectionToolbar.editableText(
+              editableTextState: editableTextState,
+            );
+    }
+
+    const typesBeforePaste = {
+      ContextMenuButtonType.cut,
+      ContextMenuButtonType.copy,
+    };
+    final defaultItems = editableTextState.contextMenuButtonItems.where(
+      (item) => item.type != ContextMenuButtonType.paste,
+    );
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: editableTextState.contextMenuAnchors,
+      buttonItems: [
+        ...defaultItems.where((item) => typesBeforePaste.contains(item.type)),
+        ContextMenuButtonItem(
+          type: ContextMenuButtonType.paste,
+          onPressed: () {
+            editableTextState.hideToolbar();
+            unawaited(_pasteFromSystemClipboard());
+          },
+        ),
+        ...defaultItems.where((item) => !typesBeforePaste.contains(item.type)),
+      ],
     );
   }
 
@@ -872,6 +934,19 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
   Future<void> _submit() async {
     // Ô soạn đang giữ lệnh `@GIF`, không phải nội dung để gửi đi.
     if (_gifQuery != null) return;
+    if (await _sendComposed(_draftFiles) && mounted) _focus.requestFocus();
+  }
+
+  /// Gửi ảnh vừa chọn từ lưới ảnh trên điện thoại, kèm chữ đang gõ dở nếu có.
+  ///
+  /// Không gọi lại bàn phím như [_submit]: người dùng đang ở lưới ảnh, bàn phím
+  /// bật lên sẽ che mất ảnh vừa gửi.
+  Future<void> _sendPickedImages(List<ClipboardFile> images) =>
+      _sendComposed([..._draftFiles, ...images]);
+
+  /// Gửi chữ trong ô soạn cùng [files] rồi dọn ô. Trả `false` khi không gửi —
+  /// ô soạn giữ nguyên để người dùng sửa.
+  Future<bool> _sendComposed(List<ClipboardFile> files) async {
     // Emoticon cuối câu (`hí hí :)`) chưa có khoảng trắng phía sau nên chưa
     // được [EmoticonInputFormatter] chốt — đổi nốt trước khi gửi.
     // Feature 040 — dựng chữ gửi đi KÈM định dạng theo đúng chữ đó (mention đổi
@@ -881,7 +956,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
       transformPlainText: messageTextFromComposer,
     );
     final text = outgoing.text;
-    if ((text.isEmpty && _draftFiles.isEmpty) || !widget.enabled) return;
+    if ((text.isEmpty && files.isEmpty) || !widget.enabled) return false;
     // Chốt chặn cuối, đo trên text SẼ GỬI: emoji/mention chèn qua controller
     // không đi qua inputFormatters, và `@Tên` đổi thành `<@userId>` dài hơn —
     // ô soạn chưa tới trần vẫn có thể vượt trần máy chủ.
@@ -890,17 +965,18 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
         context,
         AppLocalizations.of(context)!.messageTooLong(kMessageTextMaxLength),
       );
-      return;
+      return false;
     }
 
+    // Chép trước khi dọn: [files] có thể chính là [_draftFiles].
+    final filesToSend = List<ClipboardFile>.of(files);
     _ctrl.clear();
     _ctrl.resetHistory();
-
-    final filesToSend = List<ClipboardFile>.from(_draftFiles);
     setState(() {
       _draftFiles.clear();
       _hasText = false;
       _isComposerExpanded = false;
+      _showImagePicker = false;
     });
     await widget.onSend(
       text,
@@ -909,7 +985,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
       outgoing.mentionsAll,
       outgoing.format,
     );
-    if (mounted) _focus.requestFocus();
+    return true;
   }
 
   /// Cụm nút bên phải input (style Zalo): Emoji popover + (QuickLike/Send).
@@ -1346,6 +1422,13 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
     }
   }
 
+  Widget _buildImagePickerButton(AppLocalizations l10n) => IconButton(
+    tooltip: _galleryLabel(l10n),
+    icon: Icon(_showImagePicker ? Icons.image : AppIcons.image, size: 24),
+    color: _showImagePicker ? AppColors.brandBlue : AppColors.textSecondary,
+    onPressed: widget.enabled ? _toggleImagePicker : null,
+  );
+
   void _toggleImagePicker() {
     if (_showImagePicker) {
       setState(() {
@@ -1686,6 +1769,13 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                         _draftFiles.removeAt(index);
                       });
                     },
+                    onRemoveAll: () => setState(_draftFiles.clear),
+                    onAddImages:
+                        widget.enabled &&
+                            widget.onPickDraftImages != null &&
+                            _remainingDraftSlots > 0
+                        ? _addDraftImages
+                        : null,
                   ),
                 if (!isMobileLayout && _showFormatPanel)
                   _buildFormatToolbar(isMobileLayout),
@@ -1793,6 +1883,8 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                       controller: _ctrl,
                                       focusNode: _focus,
                                       enabled: widget.enabled,
+                                      contextMenuBuilder:
+                                          _buildComposerContextMenu,
                                       minLines: _isComposerExpanded
                                           ? _expandedMinLines
                                           : 1,
@@ -1877,21 +1969,11 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                                   color: AppColors.textSecondary,
                                   onPressed: startVoiceRecording,
                                 ),
-                                IconButton(
-                                  icon: Icon(
-                                    _showImagePicker
-                                        ? Icons.image
-                                        : AppIcons.image,
-                                    size: 24,
-                                  ),
-                                  color: _showImagePicker
-                                      ? AppColors.brandBlue
-                                      : AppColors.textSecondary,
-                                  onPressed: widget.enabled
-                                      ? _toggleImagePicker
-                                      : null,
-                                ),
+                                _buildImagePickerButton(l10n),
                               ] else ...[
+                                // Giữ nút ảnh khi đã gõ chữ: đó là lúc cần nó để
+                                // gửi ảnh kèm lời nhắn.
+                                _buildImagePickerButton(l10n),
                                 _SolidRoundButton(
                                   icon: AppIcons.send,
                                   tooltip: l10n.send,
@@ -1944,14 +2026,7 @@ class MessageComposerState extends ConsumerState<MessageComposer> {
                   SwipeDownDismissPanel(
                     height: _imagePickerHeight,
                     onDismissed: () => setState(() => _showImagePicker = false),
-                    child: InlineImagePicker(
-                      onSendImages: (files) async {
-                        setState(() {
-                          _showImagePicker = false;
-                        });
-                        await widget.onSend('', files);
-                      },
-                    ),
+                    child: InlineImagePicker(onSendImages: _sendPickedImages),
                   ),
               ],
             ),

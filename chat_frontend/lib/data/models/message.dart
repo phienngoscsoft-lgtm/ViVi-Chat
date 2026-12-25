@@ -294,6 +294,11 @@ class ChatMessage {
       ? (format != null ? text : stripInlineMarkdown(text))
       : contentTypeSnippet(contentType, fileName: attachment?.name);
 
+  /// Tin có tệp đính kèm (ảnh, video, tệp) kèm lời nhắn — phần chữ tách được khỏi
+  /// tệp khi chuyển tiếp.
+  bool get hasAttachmentCaption =>
+      !isRecalled && attachment != null && text.trim().isNotEmpty;
+
   /// Loại tin backend từ chối thu hồi (`409 RECALL_NOT_ALLOWED`): tin hệ thống
   /// và lịch sử cuộc gọi do server sinh, bình chọn và nhắc hẹn vì còn dữ liệu
   /// con của người khác (phiếu bầu, lời nhắc) mà thu hồi không dọn được.

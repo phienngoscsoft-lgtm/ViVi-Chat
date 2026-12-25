@@ -1119,6 +1119,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter keywords to search contacts, messages';
 
   @override
+  String get globalSearchRecentTitle => 'Recent searches';
+
+  @override
+  String get globalSearchRecentRemove => 'Remove from recent searches';
+
+  @override
   String get globalSearchFilterFileType => 'Type';
 
   @override
@@ -2078,6 +2084,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addNoteHint => 'Add a note...';
+
+  @override
+  String get forwardIncludeCaption => 'Include caption';
+
+  @override
+  String forwardImagesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Share $count photos',
+      one: 'Share photo',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shareSystemTitle => 'Received system share';
@@ -3805,6 +3825,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grantPermission => 'Allow access';
+
+  @override
+  String get takePhoto => 'Take photo';
 
   @override
   String get photoLimitedAccessNotice =>
@@ -5540,4 +5563,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditActionUserDataErased => 'Personal data erased';
+
+  @override
+  String draftImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String draftFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get draftRemoveAll => 'Remove all';
+
+  @override
+  String get draftAddImages => 'Add photos';
 }

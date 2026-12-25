@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:image_picker/image_picker.dart';
 import 'package:image_picker_android/image_picker_android.dart';
@@ -30,23 +32,35 @@ void useSystemPhotoPickerOnAndroid() {
 }
 
 /// Mở trình chọn ảnh/video của hệ thống. Trả rỗng khi người dùng huỷ.
-Future<List<XFile>> pickGalleryMedia() {
-  final picker = ImagePicker();
+Future<List<XFile>> pickGalleryMedia() async {
   if (!galleryPickerIncludesVideo) {
-    // Web: để plugin nén vì `flutter_image_compress` không chạy trên web, và
-    // plugin đã tự chừa GIF ra (maxWidth/imageQuality không áp cho gif).
-    return picker.pickMultiImage(
-      limit: maxGalleryPickCount,
-      imageQuality: 80,
-      maxWidth: 1600,
-      maxHeight: 1600,
-    );
+    final images = await pickGalleryImages(limit: maxGalleryPickCount);
+    return images.take(maxGalleryPickCount).toList();
   }
   // Native: không truyền tham số nén — plugin re-encode MỌI ảnh kể cả GIF
   // (ImageResizer của image_picker_android không xét định dạng). Ảnh được
   // `prepareImageForSend` nén lại, video do hàng đợi gửi nén trước khi tải lên.
-  return picker.pickMultipleMedia(limit: maxGalleryPickCount);
+  return ImagePicker().pickMultipleMedia(limit: maxGalleryPickCount);
 }
+
+/// Mở trình chọn CHỈ ảnh; rỗng khi người dùng huỷ.
+///
+/// Có thể trả NHIỀU hơn [limit]: macOS, Windows bỏ qua giới hạn. Không cắt ở
+/// đây để nơi gọi còn biết mà báo cho người dùng ảnh nào không được nhận.
+Future<List<XFile>> pickGalleryImages({required int limit}) {
+  return ImagePicker().pickMultiImage(
+    limit: math.max(limit, _minMultiPickLimit),
+    // Web: để plugin nén vì `flutter_image_compress` không chạy trên web, và
+    // plugin đã tự chừa GIF ra (maxWidth/imageQuality không áp cho gif).
+    // Native không truyền, lý do như ở [pickGalleryMedia].
+    imageQuality: kIsWeb ? 80 : null,
+    maxWidth: kIsWeb ? 1600 : null,
+    maxHeight: kIsWeb ? 1600 : null,
+  );
+}
+
+/// image_picker báo lỗi nếu `limit` nhỏ hơn 2.
+const int _minMultiPickLimit = 2;
 
 /// Tệp chọn được là video. Android/iOS thường không báo mime cho tệp
 /// image_picker trả về nên phải suy từ đuôi tệp.

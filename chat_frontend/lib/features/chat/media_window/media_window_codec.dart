@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../data/models/avatar.dart';
 import '../../../data/models/message.dart';
 import '../widgets/media_gallery_models.dart';
@@ -52,6 +54,7 @@ abstract final class MediaWindowCodec {
     'senderAvatar': item.senderAvatar?.toJson(),
     'attachment': item.attachment.toJson(),
     'tsMillis': item.ts.toUtc().millisecondsSinceEpoch,
+    'unsentBytes': item.unsentBytes,
   };
 
   static MediaGalleryItem decodeItem(Object? raw) {
@@ -68,6 +71,7 @@ abstract final class MediaWindowCodec {
         (map['tsMillis'] as num).toInt(),
         isUtc: true,
       ).toLocal(),
+      unsentBytes: map['unsentBytes'] as Uint8List?,
     );
   }
 
@@ -172,6 +176,8 @@ abstract final class MediaWindowCodec {
 
   static Object? _normalize(Object? value) => switch (value) {
     Map() => _stringMapOrNull(value),
+    // Cũng là List nhưng phải giữ nguyên kiểu, không tách ra từng số.
+    Uint8List() => value,
     List() => value.map(_normalize).toList(),
     _ => value,
   };

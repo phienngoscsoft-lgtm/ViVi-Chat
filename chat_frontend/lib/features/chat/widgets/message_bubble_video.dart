@@ -6,6 +6,7 @@ import '../../../data/models/attachment.dart';
 import '../media_window/media_viewer_launcher.dart';
 import '../media_window/media_viewer_open_request.dart';
 import '../media_window/media_viewer_window_host.dart';
+import 'single_media_box.dart';
 import 'video_poster.dart';
 import 'video_viewer.dart';
 
@@ -16,13 +17,20 @@ import 'video_viewer.dart';
 /// link hết hạn thì xin link mới đúng một lần; URL mới cũng được dùng lại cho
 /// trình phát fullscreen.
 class MessageBubbleVideo extends ConsumerStatefulWidget {
-  const MessageBubbleVideo({super.key, required this.attachment, this.onOpen});
+  const MessageBubbleVideo({
+    super.key,
+    required this.attachment,
+    this.onOpen,
+    this.borderRadius = kDefaultBorderRadius,
+  });
 
   final Attachment attachment;
   final VoidCallback? onOpen;
 
-  static const _maxWidth = 240.0;
-  static const _maxHeight = 320.0;
+  /// Xem [MessageBubbleImage.borderRadius].
+  final BorderRadius borderRadius;
+
+  static const kDefaultBorderRadius = BorderRadius.all(Radius.circular(10));
   static const _defaultRatio = 16 / 9;
 
   @override
@@ -66,36 +74,36 @@ class _MessageBubbleVideoState extends ConsumerState<MessageBubbleVideo> {
   @override
   Widget build(BuildContext context) {
     final ratio = _attachment.aspectRatio ?? MessageBubbleVideo._defaultRatio;
-    double w = MessageBubbleVideo._maxWidth;
-    double h = w / ratio;
-    if (h > MessageBubbleVideo._maxHeight) {
-      h = MessageBubbleVideo._maxHeight;
-      w = h * ratio;
-    }
+    final box = singleMediaBoxSize(
+      aspectRatio: ratio,
+      naturalWidth: _attachment.width,
+    );
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: widget.onOpen ?? () => _openVideo(context),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: SizedBox(
-            width: w,
-            height: h,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                VideoPoster(url: _url, onExpired: _requestFreshUrl),
-                // Lớp phủ tối nhẹ để nút play luôn nổi bật trên mọi frame.
-                Container(color: Colors.black.withValues(alpha: 0.15)),
-                const Center(
-                  child: Icon(
-                    Icons.play_circle_filled,
-                    color: Colors.white,
-                    size: 56,
+          borderRadius: widget.borderRadius,
+          child: ConstrainedBox(
+            constraints: BoxConstraints.loose(box),
+            child: AspectRatio(
+              aspectRatio: ratio,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  VideoPoster(url: _url, onExpired: _requestFreshUrl),
+                  // Lớp phủ tối nhẹ để nút play luôn nổi bật trên mọi frame.
+                  Container(color: Colors.black.withValues(alpha: 0.15)),
+                  const Center(
+                    child: Icon(
+                      Icons.play_circle_filled,
+                      color: Colors.white,
+                      size: 56,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

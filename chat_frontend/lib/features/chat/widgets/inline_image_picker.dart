@@ -521,14 +521,15 @@ class _TakePhotoTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         color: Colors.grey.shade200,
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.camera_alt_outlined, size: 32, color: Colors.grey),
-            SizedBox(height: 8),
+            const Icon(Icons.camera_alt_outlined, size: 32, color: Colors.grey),
+            const SizedBox(height: 8),
             Text(
-              'Take Photo',
-              style: TextStyle(
+              AppLocalizations.of(context)!.takePhoto,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w500,

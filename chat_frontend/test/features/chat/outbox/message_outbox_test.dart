@@ -10,8 +10,10 @@ import 'package:chat_frontend/data/outbox/outbox_entry.dart';
 import 'package:chat_frontend/data/outbox/outbox_store.dart';
 import 'package:chat_frontend/features/chat/outbox/message_outbox.dart';
 import 'package:chat_frontend/features/chat/outbox/outbox_dispatcher.dart';
+import 'package:chat_frontend/features/chat/outbox/outbox_message_mapper.dart';
 import 'package:chat_frontend/features/chat/outbox/outbox_retry_policy.dart';
 import 'package:chat_frontend/features/chat/outbox/send_failure_classifier.dart';
+import 'package:chat_frontend/features/chat/state/message_timeline_order.dart';
 import 'package:chat_frontend/services/auth_storage.dart';
 import 'package:chat_frontend/services/local_cache_service.dart';
 import 'package:fake_async/fake_async.dart';
@@ -198,6 +200,27 @@ void main() {
         expect(h.deliveries.map((d) => d.message.text), ['A', 'B', 'C']);
       });
     });
+
+    test(
+      'Nhiều tin vào hàng cùng một mili giây → vẫn hiện đúng thứ tự bấm',
+      () {
+        _run((h) {
+          // given — tin đầu lỗi mạng nên cả lượt còn nằm chờ; đồng hồ đứng yên
+          h.dispatcher.failNext('0', _networkDown);
+          final texts = [for (var i = 0; i < 10; i++) '$i'];
+          texts.forEach(h.enqueueText);
+
+          // when
+          final shown = [
+            for (final entry in h.entries())
+              toPendingChatMessage(entry, 'u_me'),
+          ]..sort(compareTimelineOrder);
+
+          // then
+          expect(shown.map((message) => message.text), texts);
+        });
+      },
+    );
 
     test('Tin đầu lỗi mạng thì tin sau KHÔNG vượt lên trước (FR-011)', () {
       _run((h) {

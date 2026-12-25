@@ -10,6 +10,7 @@ import 'package:chat_frontend/data/models/message.dart';
 import 'package:chat_frontend/data/models/user.dart';
 import 'package:chat_frontend/data/models/user_summary.dart';
 import 'package:chat_frontend/data/user_repository.dart';
+import 'package:chat_frontend/features/chat/widgets/message_bubble_image.dart';
 import 'package:chat_frontend/features/forward/forward_screen.dart';
 import 'package:chat_frontend/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -222,4 +223,168 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     },
   );
+
+  group('Đính kèm mô tả', () {
+    ChatMessage captionedImage(String id, String caption) => ChatMessage(
+      id: id,
+      from: 'u_bob',
+      to: 'u_alice',
+      text: caption,
+      ts: DateTime.now().millisecondsSinceEpoch,
+      contentType: 'image',
+      attachment: Attachment(
+        id: 'att_$id',
+        url: 'https://cdn.example.com/$id.jpg',
+        mime: 'image/jpeg',
+        size: 2048,
+        name: '$id.jpg',
+        width: 800,
+        height: 600,
+      ),
+    );
+
+    // Ảnh thu nhỏ quay vòng "đang tải" mãi trong môi trường test nên không dùng
+    // pumpAndSettle được.
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<_FakeChatRepo> openScreen(
+      WidgetTester tester,
+      List<ChatMessage> messages,
+    ) async {
+      final chatRepo = _FakeChatRepo();
+      await tester.pumpWidget(
+        wrap(
+          ForwardScreen(messages: messages),
+          chatRepo,
+          _FakeUserRepo(const []),
+        ),
+      );
+      await settle(tester);
+      return chatRepo;
+    }
+
+    Future<void> shareToCarol(WidgetTester tester) async {
+      await tester.tap(find.text('Carol Nguyen'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Chia sẻ'));
+      await settle(tester);
+      // Chờ AppToast tự tắt để không còn timer treo.
+      await tester.pump(const Duration(seconds: 3));
+    }
+
+    testWidgets(
+      'ảnh kèm chữ → hiện ảnh thu nhỏ, chữ gốc và công tắc đang bật',
+      (tester) async {
+        await openScreen(tester, [captionedImage('m_1', 'Bảng giá mới')]);
+
+        expect(find.byType(MessageBubbleImage), findsOneWidget);
+        expect(find.text('Chia sẻ hình ảnh'), findsOneWidget);
+        expect(find.text('Bảng giá mới'), findsOneWidget);
+        expect(find.text('Đính kèm mô tả'), findsOneWidget);
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      },
+    );
+
+    testWidgets('để nguyên công tắc → gửi kèm mô tả', (tester) async {
+      final chatRepo = await openScreen(tester, [
+        captionedImage('m_1', 'Bảng giá mới'),
+      ]);
+
+      await shareToCarol(tester);
+
+      expect(chatRepo.lastRequest!.includeCaption, isTrue);
+      expect(chatRepo.lastRequest!.toJson()['includeCaption'], isTrue);
+    });
+
+    testWidgets(
+      'tắt công tắc → chữ biến khỏi khung xem trước và không gửi kèm',
+      (tester) async {
+        final chatRepo = await openScreen(tester, [
+          captionedImage('m_1', 'Bảng giá mới'),
+        ]);
+
+        await tester.tap(find.text('Đính kèm mô tả'));
+        await settle(tester);
+        expect(find.text('Bảng giá mới'), findsNothing);
+        expect(find.byType(MessageBubbleImage), findsOneWidget);
+
+        await shareToCarol(tester);
+        expect(chatRepo.lastRequest!.includeCaption, isFalse);
+        expect(chatRepo.lastRequest!.toJson()['includeCaption'], isFalse);
+      },
+    );
+
+    testWidgets('chạm thẳng vào nút gạt cũng tắt được (không bị đảo hai lần)', (
+      tester,
+    ) async {
+      await openScreen(tester, [captionedImage('m_1', 'Bảng giá mới')]);
+
+      await tester.tap(find.byType(Switch));
+      await settle(tester);
+
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    });
+
+    testWidgets('ảnh không có chữ → không hiện công tắc', (tester) async {
+      await openScreen(tester, [captionedImage('m_1', '')]);
+
+      expect(find.text('Chia sẻ hình ảnh'), findsOneWidget);
+      expect(find.text('Đính kèm mô tả'), findsNothing);
+    });
+
+    testWidgets('tin chỉ có chữ → không hiện công tắc lẫn ảnh thu nhỏ', (
+      tester,
+    ) async {
+      await openScreen(tester, [msg('m_1', 'hello carol')]);
+
+      expect(find.text('hello carol'), findsOneWidget);
+      expect(find.text('Đính kèm mô tả'), findsNothing);
+      expect(find.byType(MessageBubbleImage), findsNothing);
+    });
+
+    testWidgets('cụm nhiều ảnh, chữ ở ảnh đầu → đếm số ảnh, chỉ hiện chữ gốc', (
+      tester,
+    ) async {
+      await openScreen(tester, [
+        captionedImage('m_1', 'Bảng giá mới'),
+        captionedImage('m_2', ''),
+        captionedImage('m_3', ''),
+      ]);
+
+      expect(find.text('Chia sẻ 3 hình ảnh'), findsOneWidget);
+      expect(find.text('Bảng giá mới'), findsOneWidget);
+      expect(find.byType(MessageBubbleImage), findsOneWidget);
+    });
+
+    testWidgets(
+      'điện thoại nhỏ mở bàn phím → tạm ẩn khung xem trước, không tràn, giữ ô đang gõ và lựa chọn',
+      (tester) async {
+        // Font của môi trường test rộng gấp đôi font thật nên màn phải rộng hơn
+        // điện thoại thật; thứ cần kiểm ở đây là chiều cao.
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(500, 640);
+        addTearDown(tester.view.reset);
+        await openScreen(tester, [captionedImage('m_1', 'Bảng giá mới')]);
+        await tester.tap(find.text('Đính kèm mô tả'));
+        await tester.enterText(find.byType(TextField).last, 'xem giúp em');
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+        await settle(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Đính kèm mô tả'), findsNothing);
+        expect(find.text('Carol Nguyen'), findsOneWidget);
+        expect(find.text('xem giúp em'), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isTrue);
+
+        tester.view.viewInsets = FakeViewPadding.zero;
+        await settle(tester);
+
+        expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      },
+    );
+  });
 }

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/message.dart';
+import '../widgets/single_media_box.dart';
 import 'message_outbox.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -113,14 +116,19 @@ class PendingAttachmentPreview extends ConsumerWidget {
     required this.clientMessageId,
     required this.attachment,
     required this.isSending,
+    this.tileSize,
+    this.imageBorderRadius = const BorderRadius.all(Radius.circular(12)),
   });
 
-  static const double _maxImageSide = 240;
   static const double _fileRowHeight = 56;
 
   final String clientMessageId;
   final Attachment attachment;
   final bool isSending;
+
+  /// Khác null = ảnh là một ô trong cụm ảnh: phủ kín ô, không bo góc riêng.
+  final Size? tileSize;
+  final BorderRadius imageBorderRadius;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -130,7 +138,12 @@ class PendingAttachmentPreview extends ConsumerWidget {
       ),
     );
     final body = attachment.mime.startsWith('image/')
-        ? _LocalImage(clientMessageId: clientMessageId, maxWidth: _maxImageSide)
+        ? _LocalImage(
+            clientMessageId: clientMessageId,
+            aspectRatio: attachment.aspectRatio,
+            tileSize: tileSize,
+            borderRadius: imageBorderRadius,
+          )
         : _PendingFileRow(
             name:
                 attachment.name ??
@@ -158,10 +171,17 @@ class PendingAttachmentPreview extends ConsumerWidget {
 }
 
 class _LocalImage extends ConsumerStatefulWidget {
-  const _LocalImage({required this.clientMessageId, required this.maxWidth});
+  const _LocalImage({
+    required this.clientMessageId,
+    required this.aspectRatio,
+    required this.tileSize,
+    required this.borderRadius,
+  });
 
   final String clientMessageId;
-  final double maxWidth;
+  final double? aspectRatio;
+  final Size? tileSize;
+  final BorderRadius borderRadius;
 
   @override
   ConsumerState<_LocalImage> createState() => _LocalImageState();
@@ -176,10 +196,13 @@ class _LocalImageState extends ConsumerState<_LocalImage> {
 
   @override
   Widget build(BuildContext context) {
+    final tileSize = widget.tileSize;
+    if (tileSize != null) return _buildTileImage(tileSize);
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: widget.maxWidth,
-        maxHeight: widget.maxWidth,
+      // Cùng khung với ảnh đã gửi xong để bong bóng không nhảy cỡ khi gửi xong.
+      constraints: const BoxConstraints(
+        maxWidth: kSingleMediaMaxWidth,
+        maxHeight: kSingleMediaMaxHeight,
         minWidth: 120,
         minHeight: 120,
       ),
@@ -189,6 +212,8 @@ class _LocalImageState extends ConsumerState<_LocalImage> {
           final bytes = snapshot.data;
           if (bytes == null) {
             return Container(
+              width: kSingleMediaMinWidth,
+              height: kSingleMediaMinWidth,
               color: AppColors.paneAltBg,
               alignment: Alignment.center,
               child: const Icon(
@@ -198,7 +223,7 @@ class _LocalImageState extends ConsumerState<_LocalImage> {
             );
           }
           return ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: widget.borderRadius,
             child: Image.memory(
               bytes,
               fit: BoxFit.cover,
@@ -208,6 +233,36 @@ class _LocalImageState extends ConsumerState<_LocalImage> {
         },
       ),
     );
+  }
+
+  Widget _buildTileImage(Size tileSize) => SizedBox.fromSize(
+    size: tileSize,
+    child: FutureBuilder<Uint8List?>(
+      future: _bytes,
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        if (bytes == null) {
+          return const ColoredBox(
+            color: AppColors.paneAltBg,
+            child: Icon(Icons.image_outlined, color: AppColors.textSecondary),
+          );
+        }
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          cacheWidth: _tileDecodeWidth(tileSize),
+        );
+      },
+    ),
+  );
+
+  /// Một lượt gửi có tới cả chục ảnh cùng hiện: giải mã vừa đủ phủ kín ô thay
+  /// vì trọn ảnh gốc, kẻo ngốn bộ nhớ máy yếu.
+  int _tileDecodeWidth(Size tileSize) {
+    final aspectRatio = widget.aspectRatio ?? tileSize.aspectRatio;
+    final coverWidth = math.max(tileSize.width, tileSize.height * aspectRatio);
+    return (coverWidth * MediaQuery.devicePixelRatioOf(context)).round();
   }
 }
 

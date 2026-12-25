@@ -690,6 +690,8 @@
   "globalSearchEmptyResult": "No results found",
   "globalSearchEmptyHint": "Please try another keyword",
   "globalSearchInitialHint": "Enter keywords to search contacts, messages",
+  "globalSearchRecentTitle": "Recent searches",
+  "globalSearchRecentRemove": "Remove from recent searches",
   "globalSearchFilterFileType": "Type",
   "globalSearchFilterFileTypeFilterLabel": "Filter by file type",
   "globalSearchFilterDateFilterLabel": "Filter by date sent",
@@ -1266,6 +1268,15 @@
     }
   },
   "addNoteHint": "Add a note...",
+  "forwardIncludeCaption": "Include caption",
+  "forwardImagesTitle": "{count, plural, =1{Share photo} other{Share {count} photos}}",
+  "@forwardImagesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareSystemTitle": "Received system share",
   "shareUploadingProgress": "Uploading file {current}/{total}...",
   "@shareUploadingProgress": {
@@ -2362,6 +2373,7 @@
   "searchGifHint": "Search GIFs",
   "photoPermissionForSend": "The app needs access to your photo library to send photos.",
   "grantPermission": "Allow access",
+  "takePhoto": "Take photo",
   "photoLimitedAccessNotice": "You've allowed access to only some photos.",
   "photoLimitedAccessManage": "Manage",
   "photoLimitedAccessSelectMore": "Select more photos",
@@ -3442,5 +3454,9 @@
   "adminEraseConfirm": "Erase permanently",
   "adminEraseDone": "Personal data erased",
   "auditActionUserDataExported": "User data exported",
-  "auditActionUserDataErased": "Personal data erased"
+  "auditActionUserDataErased": "Personal data erased",
+  "draftImageCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "draftFileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "draftRemoveAll": "Remove all",
+  "draftAddImages": "Add photos"
 }

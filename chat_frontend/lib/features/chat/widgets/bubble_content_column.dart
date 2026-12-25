@@ -38,13 +38,27 @@ class BubbleContentColumn extends MultiChildRenderObjectWidget {
 /// Đánh dấu con của [BubbleContentColumn] nhận bề rộng bằng phần nội dung còn
 /// lại thay vì tự đo theo nội dung của chính nó.
 class StretchToContentWidth extends ParentDataWidget<BubbleContentParentData> {
-  const StretchToContentWidth({super.key, required super.child});
+  const StretchToContentWidth({
+    super.key,
+    this.countsTowardContentWidth = false,
+    required super.child,
+  });
+
+  /// `true`: bề rộng tự nhiên của con cũng được tính vào bề rộng nội dung, tức
+  /// con chỉ giãn THÊM khi có con khác rộng hơn. Dùng cho ảnh kèm chữ: ảnh rộng
+  /// thì khung theo ảnh, ảnh hẹp thì khung theo chữ.
+  final bool countsTowardContentWidth;
 
   @override
   void applyParentData(RenderObject renderObject) {
     final parentData = renderObject.parentData! as BubbleContentParentData;
-    if (parentData.stretchToContentWidth) return;
-    parentData.stretchToContentWidth = true;
+    if (parentData.stretchToContentWidth &&
+        parentData.countsTowardContentWidth == countsTowardContentWidth) {
+      return;
+    }
+    parentData
+      ..stretchToContentWidth = true
+      ..countsTowardContentWidth = countsTowardContentWidth;
     renderObject.parent?.markNeedsLayout();
   }
 
@@ -54,6 +68,7 @@ class StretchToContentWidth extends ParentDataWidget<BubbleContentParentData> {
 
 class BubbleContentParentData extends ContainerBoxParentData<RenderBox> {
   bool stretchToContentWidth = false;
+  bool countsTowardContentWidth = false;
 }
 
 class RenderBubbleContentColumn extends RenderBox
@@ -83,14 +98,18 @@ class RenderBubbleContentColumn extends RenderBox
   bool _isStretchChild(RenderBox child) =>
       (child.parentData! as BubbleContentParentData).stretchToContentWidth;
 
+  bool _countsTowardContentWidth(RenderBox child) =>
+      !_isStretchChild(child) ||
+      (child.parentData! as BubbleContentParentData).countsTowardContentWidth;
+
   @override
   void performLayout() {
     final looseConstraints = BoxConstraints(maxWidth: constraints.maxWidth);
 
-    // Lượt 1 — đo nội dung thật (bỏ qua con co giãn) để biết bubble rộng bao nhiêu.
+    // Lượt 1 — đo nội dung thật (bỏ qua con chỉ co giãn) để biết bubble rộng bao nhiêu.
     var contentWidth = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      if (_isStretchChild(child)) continue;
+      if (!_countsTowardContentWidth(child)) continue;
       child.layout(looseConstraints, parentUsesSize: true);
       contentWidth = math.max(contentWidth, child.size.width);
     }
@@ -132,7 +151,7 @@ class RenderBubbleContentColumn extends RenderBox
   double _intrinsicWidth(double Function(RenderBox child) measure) {
     var width = minStretchWidth;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      if (_isStretchChild(child)) continue;
+      if (!_countsTowardContentWidth(child)) continue;
       width = math.max(width, measure(child));
     }
     return width;
@@ -160,10 +179,10 @@ class RenderBubbleContentColumn extends RenderBox
     var contentWidth = 0.0;
     var height = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      if (_isStretchChild(child)) continue;
+      if (!_countsTowardContentWidth(child)) continue;
       final size = child.getDryLayout(looseConstraints);
       contentWidth = math.max(contentWidth, size.width);
-      height += size.height;
+      if (!_isStretchChild(child)) height += size.height;
     }
     final stretchWidth = math
         .max(contentWidth, minStretchWidth)

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,12 +46,17 @@ class OutboxDispatcher {
   }
 
   /// Ghi tin thật vào cache hội thoại và nhờ danh sách hội thoại đồng bộ lại.
+  ///
+  /// Không chờ lượt đồng bộ: hàng đợi gửi lần lượt từng tin, chờ ở đây thì mạng
+  /// yếu là tin này kẹt "Đang gửi…" dù đã tới nơi và chặn luôn tin kế tiếp.
   Future<void> afterDelivered(OutboxEntry entry, ChatMessage delivered) async {
     await _ref
         .read(messageRepositoryProvider)
         .replaceTempMessage(entry.chatId, entry.clientMessageId, delivered);
     try {
-      await _ref.read(conversationsProvider.notifier).triggerBackgroundSync();
+      unawaited(
+        _ref.read(conversationsProvider.notifier).triggerBackgroundSync(),
+      );
     } catch (e) {
       // Danh sách hội thoại tự đồng bộ ở nhịp sau; tin đã gửi xong rồi.
       debugPrint('[OUTBOX] đồng bộ danh sách hội thoại lỗi: $e');

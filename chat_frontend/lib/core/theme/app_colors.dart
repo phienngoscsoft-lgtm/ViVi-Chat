@@ -108,6 +108,10 @@ class AppColors {
   /// nhóm có nhiều người gửi xen kẽ nên cần đường ranh rõ để tách từng tin.
   static const Color bubbleRoomPeerBorder = Color(0xFFD5D8E0);
 
+  /// Khoảng trống hai bên ảnh hẹp nằm trong bong bóng rộng. Phải đậm hơn nền
+  /// khung chat ([divider]): trùng màu thì bong bóng trông như bị khoét.
+  static const Color bubbleMediaBackdrop = Color(0xFFD5D8E0);
+
   // Feature 028 — bảng màu cho thẻ phân loại. Người dùng tự đặt tên thẻ nên
   // màu không còn tra được theo tên: thẻ lưu mã màu, đây chỉ là các lựa chọn
   // hiển thị ở hộp chọn màu.

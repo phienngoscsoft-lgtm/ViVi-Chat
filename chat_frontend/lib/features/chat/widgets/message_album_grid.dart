@@ -5,8 +5,10 @@ import '../../../core/widgets/safe_hover_region.dart';
 import '../../../data/models/attachment.dart';
 import '../album_layout.dart';
 import '../message_album.dart';
+import '../outbox/unsent_message_actions.dart';
 import 'bubble_anchor.dart';
 import 'message_bubble_image.dart';
+import 'message_mark_icons.dart';
 import 'reaction_quick_action.dart';
 import 'reaction_users_sheet.dart';
 import 'reactions_badge.dart';
@@ -20,12 +22,15 @@ class AlbumImageCell {
     required this.messageId,
     required this.attachment,
     this.cellKey,
+    this.isUploading = false,
     this.onTap,
     this.onLongPressAt,
     this.onReply,
     this.onForward,
     this.isSelected = false,
     this.isHighlighted = false,
+    this.isPinned = false,
+    this.isBookmarked = false,
     this.reactionEmojis = const [],
     this.reactionCount = 0,
     this.reactionUsers = const [],
@@ -41,6 +46,10 @@ class AlbumImageCell {
   /// ghim), chứ không chỉ tới cụm.
   final GlobalKey? cellKey;
 
+  /// Ảnh chưa lên tới server nên chưa có URL: ô vẽ bản xem trước giữ trên máy
+  /// kèm vòng tiến trình, tra theo [messageId] (chính là mã tin tạm).
+  final bool isUploading;
+
   final VoidCallback? onTap;
   final void Function(BubbleAnchor anchor)? onLongPressAt;
 
@@ -51,6 +60,11 @@ class AlbumImageCell {
   final VoidCallback? onForward;
   final bool isSelected;
   final bool isHighlighted;
+
+  /// Dấu ghim / đánh dấu của ĐÚNG ảnh này, vẽ ở góc ô — cụm gồm nhiều tin nên
+  /// dòng giờ chung phía dưới không nói được dấu đó thuộc ảnh nào.
+  final bool isPinned;
+  final bool isBookmarked;
   final List<String> reactionEmojis;
   final int reactionCount;
   final List<ReactionUser> reactionUsers;
@@ -67,10 +81,8 @@ class AlbumImageCell {
 
 /// Cụm ảnh kiểu Zalo cho nhiều ảnh gửi liền nhau (xem [canJoinAlbum]).
 ///
-/// Các ảnh cùng dáng đứng chung một hàng (tối đa 3, cùng chiều cao, bề ngang
-/// chia theo tỉ lệ từng ảnh); ảnh lệch dáng hoặc quá khổ chiếm trọn một hàng.
-/// Mọi ô giữ ĐÚNG tỉ lệ gốc nên không ảnh nào bị cắt hay kéo giãn — quy tắc
-/// xếp hàng nằm ở [computeAlbumLayout].
+/// Ảnh xếp theo dáng: giữ tỉ lệ gốc và chung hàng khi còn đủ chỗ, nhiều ảnh dọc
+/// liền nhau thì thành lưới ô vuông — quy tắc nằm ở [computeAlbumLayout].
 ///
 /// Quá [kAlbumMaxVisibleImages] ảnh thì ảnh cuối phủ "+N" — chạm vào mở trình
 /// xem ảnh, nơi lướt được hết.
@@ -83,17 +95,18 @@ class MessageAlbumGrid extends StatelessWidget {
     this.alignRowsToEnd = false,
   });
 
-  /// Bề ngang tối đa của cả khối album, giúp ảnh hiển thị to rõ chuẩn Zalo.
-  static const double kAlbumMaxWidth = 320;
+  /// Bề ngang tối đa của cả khối album, bằng Zalo PC: ảnh chụp màn hình máy
+  /// tính chiếm trọn hàng vẫn đọc được chữ.
+  static const double kAlbumMaxWidth = 446;
 
   static const double _radius = 10;
 
   final List<AlbumImageCell> cells;
   final double maxWidth;
 
-  /// Hàng hẹp hơn cả cụm (ảnh dọc quá khổ bị hạ chiều cao) phải nép về phía
-  /// bong bóng đứng: tin của mình căn phải, nếu không mép ảnh hụt vào trong
-  /// trong khi các hàng rộng vẫn sát lề.
+  /// Hàng hẹp hơn cả cụm (hàng cuối thiếu ảnh, ảnh dọc đứng một mình) phải nép
+  /// về phía bong bóng đứng: tin của mình căn phải, nếu không mép ảnh hụt vào
+  /// trong trong khi các hàng đủ vẫn sát lề.
   final bool alignRowsToEnd;
 
   /// Báo lên bong bóng cụm mỗi khi con trỏ vào một ảnh.
@@ -148,12 +161,12 @@ class MessageAlbumGrid extends StatelessWidget {
     for (final row in layout.rows) {
       if (rows.isNotEmpty) rows.add(const SizedBox(height: kAlbumTileGap));
       final tiles = <Widget>[];
-      for (final box in row.tiles) {
+      for (final tileSize in row) {
         if (tiles.isNotEmpty) tiles.add(const SizedBox(width: kAlbumTileGap));
         tiles.add(
           _buildTile(
             visible[index],
-            box: box,
+            size: tileSize,
             // Số ảnh còn lại chỉ hiện trên ảnh CUỐI của cụm.
             hiddenCount: index == visible.length - 1 ? hiddenCount : 0,
           ),
@@ -177,7 +190,7 @@ class MessageAlbumGrid extends StatelessWidget {
 
   Widget _buildTile(
     AlbumImageCell cell, {
-    required AlbumTileBox box,
+    required Size size,
     required int hiddenCount,
   }) {
     return KeyedSubtree(
@@ -186,8 +199,7 @@ class MessageAlbumGrid extends StatelessWidget {
         key: ValueKey('album_tile_${cell.messageId}'),
         cell: cell,
         onHovered: onTileHovered,
-        width: box.width,
-        height: box.height,
+        size: size,
         hiddenCount: hiddenCount,
       ),
     );
@@ -198,16 +210,14 @@ class _AlbumTile extends StatefulWidget {
   const _AlbumTile({
     super.key,
     required this.cell,
-    required this.width,
-    required this.height,
+    required this.size,
     required this.hiddenCount,
     this.onHovered,
   });
 
   final AlbumImageCell cell;
   final ValueChanged<AlbumImageCell>? onHovered;
-  final double width;
-  final double height;
+  final Size size;
   final int hiddenCount;
 
   @override
@@ -215,6 +225,12 @@ class _AlbumTile extends StatefulWidget {
 }
 
 class _AlbumTileState extends State<_AlbumTile> {
+  /// Xám trung tính chứ không phải đen: phủ đen lên ảnh chụp màn hình tối thì
+  /// không thấy khác gì.
+  static const Color _hoverTint = Color(0x40808080);
+  static const Duration _hoverTintDuration = Duration(milliseconds: 120);
+  static const double _uploadingOpacity = 0.6;
+
   /// Bọc riêng từng ô để menu tương tác chụp được ĐÚNG ảnh được chạm — lớp phủ
   /// kiểu Zalo mobile vẽ lại ảnh đó nổi trên nền mờ.
   final GlobalKey _boundaryKey = GlobalKey();
@@ -242,6 +258,25 @@ class _AlbumTileState extends State<_AlbumTile> {
     if (hovered) widget.onHovered?.call(widget.cell);
   }
 
+  /// Chỉ làm mờ đúng ô đang gửi: các ảnh gửi xong trong cùng cụm vẫn rõ, nhìn
+  /// là biết đã đi được tới đâu.
+  Widget _buildImage(AlbumImageCell cell) => cell.isUploading
+      ? Opacity(
+          opacity: _uploadingOpacity,
+          child: PendingAttachmentPreview(
+            clientMessageId: cell.messageId,
+            attachment: cell.attachment,
+            isSending: true,
+            tileSize: widget.size,
+          ),
+        )
+      : MessageBubbleImage(
+          attachment: cell.attachment,
+          heroTag: 'img_${cell.attachment.url}',
+          tileSize: widget.size,
+          onTap: cell.onTap,
+        );
+
   @override
   Widget build(BuildContext context) {
     final cell = widget.cell;
@@ -249,17 +284,20 @@ class _AlbumTileState extends State<_AlbumTile> {
 
     final tile = RepaintBoundary(
       key: _boundaryKey,
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
+      child: SizedBox.fromSize(
+        size: widget.size,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            MessageBubbleImage(
-              attachment: cell.attachment,
-              heroTag: 'img_${cell.attachment.url}',
-              tileSize: widget.width,
-              onTap: cell.onTap,
+            _buildImage(cell),
+            // Cho biết con trỏ đang nhắm vào ảnh nào trong cụm.
+            IgnorePointer(
+              child: AnimatedOpacity(
+                key: const ValueKey('album_tile_hover_tint'),
+                opacity: _onTile ? 1 : 0,
+                duration: _hoverTintDuration,
+                child: const ColoredBox(color: _hoverTint),
+              ),
             ),
             if (widget.hiddenCount > 0)
               // Ô cuối gánh phần dư: nền tối + "+N" là cách duy nhất nói được
@@ -302,32 +340,60 @@ class _AlbumTileState extends State<_AlbumTile> {
                   ),
                 ),
               ),
+            if (cell.isPinned || cell.isBookmarked)
+              Positioned(
+                left: 4,
+                top: 4,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    // Nền sáng để dấu vẫn rõ trên ảnh tối hoặc nhiều chi tiết.
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: MessageMarkIcons(
+                        isPinned: cell.isPinned,
+                        isBookmarked: cell.isBookmarked,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (cell.reactionEmojis.isNotEmpty || showQuickLike)
               Positioned(
+                left: 4,
                 right: 4,
                 bottom: 4,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (cell.reactionEmojis.isNotEmpty)
-                      ReactionsBadge(
-                        emojis: cell.reactionEmojis,
-                        totalCount: cell.reactionCount,
-                        users: cell.reactionUsers,
-                        onTap: () =>
-                            showReactionUsers(context, cell.reactionUsers),
-                      ),
-                    if (showQuickLike) ...[
+                // Ô nhỏ (điện thoại) không đủ chỗ cho nhiều loại cảm xúc cạnh
+                // nhau: thu nhỏ cả cụm thay vì để tràn ra ngoài ảnh.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       if (cell.reactionEmojis.isNotEmpty)
-                        const SizedBox(width: 4),
-                      ReactionQuickAction(
-                        mySelectedEmoji: cell.mySelectedEmoji,
-                        onSelect: cell.onReactionSelect!,
-                        onPickerOpenChanged: (open) =>
-                            setState(() => _pickerOpen = open),
-                      ),
+                        ReactionsBadge(
+                          emojis: cell.reactionEmojis,
+                          totalCount: cell.reactionCount,
+                          users: cell.reactionUsers,
+                          onTap: () =>
+                              showReactionUsers(context, cell.reactionUsers),
+                        ),
+                      if (showQuickLike) ...[
+                        if (cell.reactionEmojis.isNotEmpty)
+                          const SizedBox(width: 4),
+                        ReactionQuickAction(
+                          mySelectedEmoji: cell.mySelectedEmoji,
+                          onSelect: cell.onReactionSelect!,
+                          onPickerOpenChanged: (open) =>
+                              setState(() => _pickerOpen = open),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
           ],

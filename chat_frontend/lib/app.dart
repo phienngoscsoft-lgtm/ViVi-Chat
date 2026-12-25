@@ -14,6 +14,7 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/focus_tracker.dart';
 import 'core/utils/diag_log.dart';
 import 'features/chat/media_window/media_viewer_window_host.dart';
+import 'services/main_window_placement.dart';
 import 'services/window_full_screen.dart';
 import 'features/profile/profile_state.dart';
 import 'features/profile/settings_state.dart';
@@ -173,28 +174,20 @@ class _ChatAppState extends ConsumerState<ChatApp> with WindowListener {
   }
 
   @override
-  void onWindowResized() async {
-    if (kIsWeb) return;
-    try {
-      final size = await windowManager.getSize();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble('window_width', size.width);
-      await prefs.setDouble('window_height', size.height);
-    } catch (e) {
-      debugPrint('Failed to save window size: $e');
-    }
-  }
+  void onWindowResized() => unawaited(_saveWindowBounds());
 
   @override
-  void onWindowMoved() async {
+  void onWindowMoved() => unawaited(_saveWindowBounds());
+
+  Future<void> _saveWindowBounds() async {
     if (kIsWeb) return;
     try {
-      final pos = await windowManager.getPosition();
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble('window_x', pos.dx);
-      await prefs.setDouble('window_y', pos.dy);
+      // Cỡ lúc toàn màn hình không phải cỡ người dùng chọn cho cửa sổ thường.
+      if (await windowManager.isFullScreen()) return;
+      final bounds = await windowManager.getBounds();
+      await saveMainWindowBounds(await SharedPreferences.getInstance(), bounds);
     } catch (e) {
-      debugPrint('Failed to save window position: $e');
+      debugPrint('Failed to save window bounds: $e');
     }
   }
 

@@ -13,6 +13,7 @@ import '../../../data/outbox/outbox_entry.dart';
 import '../../../data/outbox/outbox_store.dart';
 import '../../../services/auth_storage.dart';
 import '../../../services/device_network_status.dart';
+import '../media/image_dimensions.dart';
 import 'outbox_dispatcher.dart';
 import 'outbox_retry_policy.dart';
 import 'send_failure_classifier.dart';
@@ -157,6 +158,18 @@ class MessageOutbox extends Notifier<OutboxSnapshot> {
   Stream<OutboxDelivery> get deliveries => _deliveries.stream;
 
   DateTime get _now => ref.read(outboxClockProvider)();
+
+  int _lastComposedAtMs = 0;
+
+  /// Mốc soạn cho tin vừa vào hàng, luôn lớn hơn mốc của tin trước.
+  ///
+  /// Khung chat xếp tin chờ gửi theo mốc này. Nhiều ảnh gửi một lượt hay rơi vào
+  /// cùng một mili giây; trùng mốc thì thứ tự thành ngẫu nhiên và ảnh mang lời
+  /// nhắn có thể nằm sau các ảnh khác.
+  int _nextComposedAtMs() => _lastComposedAtMs = max(
+    _now.millisecondsSinceEpoch,
+    _lastComposedAtMs + 1,
+  );
   OutboxRetryPolicy get _policy => ref.read(outboxRetryPolicyProvider);
   OutboxDispatcher get _dispatcher => ref.read(outboxDispatcherProvider);
 
@@ -224,7 +237,7 @@ class MessageOutbox extends Notifier<OutboxSnapshot> {
     await _ready;
     final stores = _requireStores();
     final clientMessageId = _newClientMessageId();
-    final now = _now.millisecondsSinceEpoch;
+    final composedAt = _nextComposedAtMs();
     var payload = draft.payload;
     final file = draft.file;
     if (file != null) {
@@ -237,8 +250,8 @@ class MessageOutbox extends Notifier<OutboxSnapshot> {
       target: draft.target,
       chatId: draft.chatId,
       sequence: await stores.entries.nextSequence(),
-      createdAt: now,
-      windowStartedAt: now,
+      createdAt: composedAt,
+      windowStartedAt: composedAt,
       payload: payload,
     );
     await _save(entry);
@@ -255,7 +268,7 @@ class MessageOutbox extends Notifier<OutboxSnapshot> {
     if (stores == null || entry == null || !entry.isFailed) return;
     final requeued = entry.copyWith(
       sequence: await stores.entries.nextSequence(),
-      windowStartedAt: _now.millisecondsSinceEpoch,
+      windowStartedAt: _nextComposedAtMs(),
       state: OutboxEntryState.queued,
       attempts: 0,
       nextAttemptAt: () => null,
@@ -598,25 +611,32 @@ OutboxPayload _withPendingFile(
   OutboxPayload payload,
   PendingFileDraft file,
   String blobKey,
-) => OutboxPayload(
-  text: payload.text,
-  replyToMessageId: payload.replyToMessageId,
-  sticker: payload.sticker,
-  contact: payload.contact,
-  location: payload.location,
-  mentionedUserIds: payload.mentionedUserIds,
-  mentionsAll: payload.mentionsAll,
-  format: payload.format,
-  pendingFile: PendingFile(
-    blobKey: blobKey,
-    name: file.name,
-    mime: file.mime,
-    size: file.bytes.length,
-    width: file.width,
-    height: file.height,
-    durationMs: file.durationMs,
-  ),
-);
+) {
+  // Cần dáng ảnh ngay từ lúc chờ gửi: lưới ảnh xếp theo tỉ lệ, thiếu nó thì cả
+  // khối đổi hình khi từng ảnh gửi xong.
+  final dimensions = file.width == null && file.mime.startsWith('image/')
+      ? readImageDimensions(file.bytes)
+      : null;
+  return OutboxPayload(
+    text: payload.text,
+    replyToMessageId: payload.replyToMessageId,
+    sticker: payload.sticker,
+    contact: payload.contact,
+    location: payload.location,
+    mentionedUserIds: payload.mentionedUserIds,
+    mentionsAll: payload.mentionsAll,
+    format: payload.format,
+    pendingFile: PendingFile(
+      blobKey: blobKey,
+      name: file.name,
+      mime: file.mime,
+      size: file.bytes.length,
+      width: file.width ?? dimensions?.width,
+      height: file.height ?? dimensions?.height,
+      durationMs: file.durationMs,
+    ),
+  );
+}
 
 /// Nội dung của tin cũ đủ để gửi lại, hoặc `null` (tệp chưa từng tải lên, tin
 /// bình chọn / nhắc hẹn / cuộc gọi không đi qua đường gửi tin).

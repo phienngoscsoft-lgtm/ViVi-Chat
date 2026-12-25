@@ -203,8 +203,8 @@ void main() {
         await tester.pump(Duration.zero);
         await tester.pump(); // lets paint happen
 
-        // First item in the grid should be "Take Photo"
-        expect(find.text('Take Photo'), findsOneWidget);
+        // First item in the grid should be "Chụp ảnh"
+        expect(find.text('Chụp ảnh'), findsOneWidget);
         expect(find.byIcon(Icons.camera_alt_outlined), findsOneWidget);
 
         // Verify that the GridView is populated

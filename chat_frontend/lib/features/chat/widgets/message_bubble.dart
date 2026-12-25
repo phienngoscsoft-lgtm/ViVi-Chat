@@ -25,7 +25,9 @@ import 'media_viewer.dart';
 import 'message_album_grid.dart';
 import 'message_bubble_contact.dart';
 import 'message_bubble_file.dart';
+import 'message_mark_icons.dart';
 import 'message_bubble_video.dart';
+import 'single_media_box.dart';
 import 'message_bubble_image.dart';
 import 'message_bubble_sticker.dart';
 import 'message_bubble_appointment.dart';
@@ -111,6 +113,7 @@ class MessageBubble extends StatefulWidget {
     this.roomMembers = const [],
     this.readers = const [],
     this.isSeen = false,
+    this.showDeliveryTick = true,
     this.appointment,
     this.onViewAppointment,
     this.status = MessageStatus.sent,
@@ -142,6 +145,10 @@ class MessageBubble extends StatefulWidget {
   /// Tin của mình đã được người kia (hoặc ít nhất một thành viên nhóm) xem tới
   /// → dấu ✓✓ cạnh giờ; chưa thì ✓.
   final bool isSeen;
+
+  /// Tắt cho bong bóng lời nhắn đứng trên cụm ảnh: lúc ảnh còn đang tải lên mà
+  /// bong bóng này đã hiện ✓ thì người gửi tưởng cả lượt đã gửi xong.
+  final bool showDeliveryTick;
 
   final String peerDisplayName;
   final String peerSeed;
@@ -465,6 +472,14 @@ class _MessageBubbleState extends State<MessageBubble> {
   /// vuông — xem [_bubbleBorderRadius].
   static const double _bubbleRadius = 16;
 
+  /// Đệm trong bong bóng, gọn như Viber.
+  static const double _bubblePaddingX = 12;
+  static const double _bubblePaddingY = 9;
+
+  /// Ảnh rộng từ chừng này thì chữ xuống dòng theo bề ngang ảnh là vừa đọc.
+  /// Hẹp hơn (ảnh dọc), bó chữ theo ảnh sẽ thành một cột dài rất khó đọc.
+  static const double _minReadableCaptionWidth = 400;
+
   /// Cụm ảnh (album) không nhận cảm xúc ở tầng cụm — mỗi ô lưới tự lo phần
   /// đó — nhưng vẫn cần hàng nút trả lời / chuyển tiếp, nên toolbar không
   /// phụ thuộc vào [MessageBubble.onReactionSelect].
@@ -506,8 +521,22 @@ class _MessageBubbleState extends State<MessageBubble> {
     Scrollable.maybeOf(context)?.context.findRenderObject(),
   );
 
-  /// Vùng để dán nút thả nhanh: đáy **nội dung** với tin không khung (ảnh),
-  /// đáy thẻ với bubble thường. Fallback về rect thẻ nếu chưa layout xong.
+  /// Lời nhắn xuống dòng theo bề ngang ảnh phía trên; để tự do thì câu dài kéo
+  /// khung rộng hơn ảnh và ảnh trông như bị thu nhỏ lại.
+  ///
+  /// Riêng ảnh hẹp thì ngược lại, kiểu Zalo: chữ được trải rộng, ảnh nằm giữa
+  /// khung (xem `frameCaptionedMedia` trong [build]).
+  double _captionMaxWidthUnderMedia() {
+    final attachment = widget.attachment!;
+    final mediaWidth = singleMediaBoxSize(
+      aspectRatio: attachment.aspectRatio ?? 1,
+      naturalWidth: attachment.width,
+    ).width;
+    return mediaWidth < _minReadableCaptionWidth
+        ? kSingleMediaMaxWidth
+        : mediaWidth;
+  }
+
   /// Trần chiều rộng bubble: một tỉ lệ bề ngang còn lại của hàng (khung chat
   /// trừ lề + avatar) để luôn chừa lề ở phía đối diện, chặn trên bởi
   /// [_maxBubbleWidth].
@@ -547,6 +576,19 @@ class _MessageBubbleState extends State<MessageBubble> {
     );
   }
 
+  /// Góc trên của ảnh dán sát mép bong bóng — theo đúng góc bong bóng, kể cả
+  /// góc vuông của tin đầu cụm; nhỏ hơn 1px để không đè lên viền.
+  BorderRadius _captionedMediaTopRadius() {
+    final bubble = _bubbleBorderRadius();
+    Radius inner(Radius outer) => outer == Radius.zero
+        ? Radius.zero
+        : const Radius.circular(_bubbleRadius - 1);
+    return BorderRadius.only(
+      topLeft: inner(bubble.topLeft),
+      topRight: inner(bubble.topRight),
+    );
+  }
+
   /// ✓ đã gửi, ✓✓ đã xem, đồng hồ khi đang gửi — đặt ngay sau giờ.
   Widget _buildDeliveryTick({
     required bool onSolid,
@@ -565,6 +607,8 @@ class _MessageBubbleState extends State<MessageBubble> {
     return Icon(icon, size: 13, color: color);
   }
 
+  /// Vùng để dán nút thả nhanh: đáy **nội dung** với tin không khung (ảnh),
+  /// đáy thẻ với bubble thường. Fallback về rect thẻ nếu chưa layout xong.
   Rect _likeAnchorRect(Rect bubbleRect) {
     if (!_anchorLikeToContent) return bubbleRect;
     return finiteGlobalRectOf(_contentKey.currentContext?.findRenderObject()) ??
@@ -1217,6 +1261,10 @@ class _MessageBubbleState extends State<MessageBubble> {
         hasAttachment &&
         !hasCaption &&
         (widget.contentType == 'image' || widget.contentType == 'video');
+    // Kiểu Zalo: ảnh/video có lời nhắn dán sát mép khung, chỉ chữ mới có lề.
+    final isCaptionedMedia =
+        hasCaption &&
+        (widget.contentType == 'image' || widget.contentType == 'video');
     // Album ảnh: lưới tự bo góc nên cũng thuộc nhóm "không khung" như ảnh đơn.
     final isAlbum = widget.albumCells?.isNotEmpty ?? false;
     // Feature 011 — Tin sticker: render `MessageBubbleSticker` (cap 120), không
@@ -1301,6 +1349,36 @@ class _MessageBubbleState extends State<MessageBubble> {
         !widget.isMe &&
         widget.isClusterHead &&
         (widget.senderHeaderName?.isNotEmpty ?? false);
+
+    // Phần đứng TRÊN ảnh trong khung; có nó thì ảnh không còn chạm mép trên.
+    final hasHeaderAboveMedia =
+        showSenderNameInside || widget.isForwarded || widget.replyTo != null;
+    final captionedMediaRadius = hasHeaderAboveMedia
+        ? BorderRadius.zero
+        : _captionedMediaTopRadius();
+
+    /// Lề hai bên cho phần chữ khi khung bỏ lề để ảnh dán sát mép.
+    Widget insetBesideMedia(Widget child) => isCaptionedMedia
+        ? Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _bubblePaddingX),
+            child: child,
+          )
+        : child;
+
+    /// Kiểu Zalo: chữ dài dưới ảnh hẹp kéo khung rộng ra thì ảnh nằm giữa trên
+    /// nền xám, không dính lệch một bên. Ảnh rộng bằng khung thì không thấy nền.
+    Widget frameCaptionedMedia(Widget media) => isCaptionedMedia
+        ? StretchToContentWidth(
+            countsTowardContentWidth: true,
+            child: ClipRRect(
+              borderRadius: captionedMediaRadius,
+              child: ColoredBox(
+                color: AppColors.bubbleMediaBackdrop,
+                child: Align(widthFactor: 1, heightFactor: 1, child: media),
+              ),
+            ),
+          )
+        : media;
 
     // Cụm reaction dán ở mép dưới-phải bubble. Nút 👍 thả nhanh ẩn khi đang
     // chọn nhiều tin: lúc đó badge chỉ còn vai trò hiển thị.
@@ -1405,8 +1483,15 @@ class _MessageBubbleState extends State<MessageBubble> {
         // giờ, nới nữa thì thẻ giãn ra ngay khi có người thả cảm xúc.
         padding: noBubble
             ? const EdgeInsets.fromLTRB(4, 2, 4, 4)
-            // Đệm gọn như Viber (~10px).
-            : const EdgeInsets.fromLTRB(12, 9, 12, 9),
+            : isCaptionedMedia
+            ? EdgeInsets.only(
+                top: hasHeaderAboveMedia ? _bubblePaddingY : 0,
+                bottom: _bubblePaddingY,
+              )
+            : const EdgeInsets.symmetric(
+                horizontal: _bubblePaddingX,
+                vertical: _bubblePaddingY,
+              ),
         decoration: BoxDecoration(
           color: noBubble
               ? Colors.transparent
@@ -1474,68 +1559,74 @@ class _MessageBubbleState extends State<MessageBubble> {
                         // ROOM — tên người gửi là dòng đầu trong khung, gói chung với
                         // nội dung và giờ (kiểu Zalo nhóm).
                         if (showSenderNameInside) ...[
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  widget.senderHeaderName!,
-                                  // Viber: tên người gửi trong nhóm màu chính.
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.brandBlue,
-                                    height: 1.2,
+                          insetBesideMedia(
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    widget.senderHeaderName!,
+                                    // Viber: tên người gửi trong nhóm màu chính.
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.brandBlue,
+                                      height: 1.2,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (widget.senderRoleLabel != null) ...[
-                                const SizedBox(width: 6),
-                                _SenderRoleBadge(
-                                  label: widget.senderRoleLabel!,
-                                  isFormerMember: widget.senderLeftRoom,
-                                ),
+                                if (widget.senderRoleLabel != null) ...[
+                                  const SizedBox(width: 6),
+                                  _SenderRoleBadge(
+                                    label: widget.senderRoleLabel!,
+                                    isFormerMember: widget.senderLeftRoom,
+                                  ),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
                           const SizedBox(height: 6),
                         ],
                         // Feature 003 — Forward label (nếu có, và tin chưa recall).
                         if (widget.isForwarded && !widget.isRecalled) ...[
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.shortcut,
-                                size: 11,
-                                color: mutedOnBubble,
-                              ),
-                              SizedBox(width: 2),
-                              Text(
-                                AppLocalizations.of(context)!.forwardedLabel,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontStyle: FontStyle.italic,
+                          insetBesideMedia(
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.shortcut,
+                                  size: 11,
                                   color: mutedOnBubble,
                                 ),
-                              ),
-                            ],
+                                SizedBox(width: 2),
+                                Text(
+                                  AppLocalizations.of(context)!.forwardedLabel,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontStyle: FontStyle.italic,
+                                    color: mutedOnBubble,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 4),
                         ],
                         // Feature 003 — Reply quote panel (nếu có, và tin chưa recall).
                         if (widget.replyTo != null && !widget.isRecalled) ...[
                           StretchToContentWidth(
-                            child: _ReplyQuotePanel(
-                              ref: widget.replyTo!,
-                              onSolidBubble: useSolidBubble,
-                              mentionNames: widget.mentionNames,
-                              // Snippet server chụp sẵn đã dịch `<@userId>`,
-                              // nhưng snippet vá tại chỗ (tin cũ, snippet rỗng)
-                              // thì còn id thô — thiếu danh sách này panel chỉ
-                              // vẽ được "@Người dùng".
-                              roomMembers: widget.roomMembers,
-                              onTap: widget.onTapQuote,
+                            child: insetBesideMedia(
+                              _ReplyQuotePanel(
+                                ref: widget.replyTo!,
+                                onSolidBubble: useSolidBubble,
+                                mentionNames: widget.mentionNames,
+                                // Snippet server chụp sẵn đã dịch `<@userId>`,
+                                // nhưng snippet vá tại chỗ (tin cũ, snippet rỗng)
+                                // thì còn id thô — thiếu danh sách này panel chỉ
+                                // vẽ được "@Người dùng".
+                                roomMembers: widget.roomMembers,
+                                onTap: widget.onTapQuote,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -1575,10 +1666,15 @@ class _MessageBubbleState extends State<MessageBubble> {
                             widget.status != MessageStatus.sent)
                           // Feature 033 — Tệp chưa lên server: chưa có URL,
                           // xem trước từ bản giữ trên máy + tiến trình tải lên.
-                          PendingAttachmentPreview(
-                            clientMessageId: widget.messageId ?? '',
-                            attachment: widget.attachment!,
-                            isSending: widget.status == MessageStatus.sending,
+                          frameCaptionedMedia(
+                            PendingAttachmentPreview(
+                              clientMessageId: widget.messageId ?? '',
+                              attachment: widget.attachment!,
+                              isSending: widget.status == MessageStatus.sending,
+                              imageBorderRadius: isCaptionedMedia
+                                  ? BorderRadius.zero
+                                  : MessageBubbleImage.kDefaultBorderRadius,
+                            ),
                           )
                         else if (isStickerMessage)
                           // Feature 011 — Sticker bubble không khung. `sticker` có thể null
@@ -1591,10 +1687,16 @@ class _MessageBubbleState extends State<MessageBubble> {
                           // Feature 008 — Bubble image inline. Tap → MediaViewer fullscreen.
                           // `onOpenMedia` (nếu có) cho phép parent mở viewer ở chế độ
                           // gallery (swipe giữa nhiều ảnh trong cuộc trò chuyện).
-                          MessageBubbleImage(
-                            attachment: widget.attachment!,
-                            heroTag: 'img_${widget.attachment!.url}',
-                            onTap: widget.onOpenMedia,
+                          frameCaptionedMedia(
+                            MessageBubbleImage(
+                              attachment: widget.attachment!,
+                              heroTag: 'img_${widget.attachment!.url}',
+                              maxWidth: maxBubbleWidth,
+                              onTap: widget.onOpenMedia,
+                              borderRadius: isCaptionedMedia
+                                  ? BorderRadius.zero
+                                  : MessageBubbleImage.kDefaultBorderRadius,
+                            ),
                           )
                         else if (widget.contact != null &&
                             widget.contentType == 'contact')
@@ -1641,9 +1743,14 @@ class _MessageBubbleState extends State<MessageBubble> {
                         else if (hasAttachment && widget.contentType == 'video')
                           // Feature 008 — Poster = khung hình đầu của video + nút play.
                           // Tap → mở VideoViewer fullscreen hoặc Gallery.
-                          MessageBubbleVideo(
-                            attachment: widget.attachment!,
-                            onOpen: widget.onOpenMedia,
+                          frameCaptionedMedia(
+                            MessageBubbleVideo(
+                              attachment: widget.attachment!,
+                              onOpen: widget.onOpenMedia,
+                              borderRadius: isCaptionedMedia
+                                  ? BorderRadius.zero
+                                  : MessageBubbleVideo.kDefaultBorderRadius,
+                            ),
                           )
                         else if (isLinkOnlyMessage)
                           // Feature 017 — Tin chỉ có đúng một URL + đã fetch OG
@@ -1684,6 +1791,10 @@ class _MessageBubbleState extends State<MessageBubble> {
                               ),
                             ),
                           )
+                        else if (widget.replyTo != null && _bubbleText.isEmpty)
+                          // Trả lời bằng nhiều ảnh, không gõ chữ: bong bóng trên
+                          // lưới chỉ có trích dẫn, đừng chừa một dòng trống.
+                          const SizedBox.shrink()
                         else
                           // Feature 006 — Inline markdown: *bold*, _italic_, ~strike~,
                           // `code`, auto-link. Parser pure trả List<InlineSpan>.
@@ -1718,18 +1829,27 @@ class _MessageBubbleState extends State<MessageBubble> {
                         // Caption của tin đính kèm: nằm ngay dưới ảnh/video/thẻ
                         // tệp, trong cùng khung bubble (xem [hasCaption]).
                         if (hasCaption) ...[
-                          const SizedBox(height: 6),
-                          SelectableMessageText(
-                            onSecondaryTapAt: widget.onLongPressAt == null
-                                ? null
-                                : _openMessageMenuAt,
-                            child: FormattedMessageText(
-                              key: const ValueKey('attachment_caption'),
-                              text: _bubbleText,
-                              format: widget.format,
-                              base: _bubbleTextStyle,
-                              mentionNames: widget.mentionNames,
-                              roomMembers: widget.roomMembers,
+                          SizedBox(height: isCaptionedMedia ? 10 : 6),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: isCaptionedMedia
+                                  ? _captionMaxWidthUnderMedia()
+                                  : double.infinity,
+                            ),
+                            child: insetBesideMedia(
+                              SelectableMessageText(
+                                onSecondaryTapAt: widget.onLongPressAt == null
+                                    ? null
+                                    : _openMessageMenuAt,
+                                child: FormattedMessageText(
+                                  key: const ValueKey('attachment_caption'),
+                                  text: _bubbleText,
+                                  format: widget.format,
+                                  base: _bubbleTextStyle,
+                                  mentionNames: widget.mentionNames,
+                                  roomMembers: widget.roomMembers,
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -1763,61 +1883,55 @@ class _MessageBubbleState extends State<MessageBubble> {
               const SizedBox(height: 4),
               // Giờ nằm góc dưới phải bong bóng như Viber; rê chuột lên tin
               // thì chỗ này thành nút Trả lời.
-              if (_replySlotHovered &&
-                  _viberHoverMode &&
-                  widget.onReply != null)
-                _ReplySlotButton(
-                  color: mutedOnBubble,
-                  tooltip: AppLocalizations.of(context)!.reply,
-                  onTap: widget.onReply!,
-                )
-              else
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (widget.isPinned) ...[
-                      Icon(
-                        Icons.push_pin,
-                        size: 11,
-                        color: useSolidBubble
-                            ? AppColors.onBubbleMeSolid
-                            : AppColors.brandBlue,
-                      ),
-                      const SizedBox(width: 2),
-                    ],
-                    if (widget.isBookmarked) ...[
-                      const Icon(
-                        Icons.star,
-                        size: 11,
-                        color: Color(0xFFF5B100),
-                      ),
-                      const SizedBox(width: 2),
-                    ],
-                    Text(
-                      _formatHHmm(widget.timestamp),
-                      style: TextStyle(
-                        fontSize: 12,
+              insetBesideMedia(
+                _replySlotHovered && _viberHoverMode && widget.onReply != null
+                    ? _ReplySlotButton(
                         color: mutedOnBubble,
-                        height: 1.0,
+                        tooltip: AppLocalizations.of(context)!.reply,
+                        onTap: widget.onReply!,
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (widget.isPinned || widget.isBookmarked) ...[
+                            MessageMarkIcons(
+                              isPinned: widget.isPinned,
+                              isBookmarked: widget.isBookmarked,
+                              pinColor: useSolidBubble
+                                  ? AppColors.onBubbleMeSolid
+                                  : AppColors.brandBlue,
+                            ),
+                            const SizedBox(width: 2),
+                          ],
+                          Text(
+                            _formatHHmm(widget.timestamp),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: mutedOnBubble,
+                              height: 1.0,
+                            ),
+                          ),
+                          if (widget.isMe &&
+                              !isFailed &&
+                              widget.showDeliveryTick) ...[
+                            const SizedBox(width: 3),
+                            _buildDeliveryTick(
+                              onSolid: useSolidBubble,
+                              mutedColor: mutedOnBubble,
+                            ),
+                          ],
+                        ],
                       ),
-                    ),
-                    if (widget.isMe && !isFailed) ...[
-                      const SizedBox(width: 3),
-                      _buildDeliveryTick(
-                        onSolid: useSolidBubble,
-                        mutedColor: mutedOnBubble,
-                      ),
-                    ],
-                  ],
-                ),
+              ),
             ],
           ],
         ),
       ),
     );
 
-    final bubble = isSending
+    // Cụm ảnh tự làm mờ từng ô đang gửi (xem [MessageAlbumGrid]).
+    final bubble = isSending && !isAlbum
         ? Opacity(opacity: 0.6, child: rawBubble)
         : rawBubble;
 

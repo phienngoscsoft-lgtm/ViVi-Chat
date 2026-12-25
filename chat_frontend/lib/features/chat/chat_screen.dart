@@ -97,6 +97,7 @@ import 'media_window/media_viewer_open_request.dart';
 import 'media_window/media_viewer_window_host.dart';
 import 'widgets/media_viewer.dart';
 import 'widgets/message_bubble.dart';
+import 'widgets/single_media_box.dart';
 import 'composer_disabled_reason.dart';
 import 'widgets/composer_draft.dart';
 import 'widgets/message_composer.dart';
@@ -697,9 +698,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         setState(() {
           _mergePreservingOptimistic(items);
           _messages.sort(compareTimelineOrder);
-          _nextBefore = items.isEmpty ? null : items.first.id;
+          // Kho trả tin mới → cũ: tin cuối trang mới là mốc xin trang cũ hơn.
+          _nextBefore = items.isEmpty ? null : items.last.id;
           _hasMore = items.length >= 50;
         });
+        _container
+            .read(chatInteractionsProvider(_channel).notifier)
+            .hydrateBookmarks(items);
       } else if (_isRoom) {
         // Mốc cũ nhất đang hiển thị — chốt TRƯỚC khi merge trang mới để làm
         // cận trên cho cửa sổ lấy dấu vết ghim.
@@ -1435,10 +1440,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         setState(() {
           _mergePreservingOptimistic(items);
           _messages.sort(compareTimelineOrder);
-          _nextBefore = items.isEmpty ? null : items.first.id;
+          _nextBefore = items.isEmpty ? null : items.last.id;
           _hasMore = items.length >= 50;
           _historyLoaded = true;
         });
+        _container
+            .read(chatInteractionsProvider(_channel).notifier)
+            .hydrateBookmarks(items);
       } else if (_isRoom) {
         // Feature 025 — Song song: lịch sử nhóm và tin ghim. Tách 2 request vì
         // history nhóm trả mảng thuần, không bọc pins như DM (xem research R4).
@@ -2638,6 +2646,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     }
   }
 
+  /// Chọn thêm ảnh vào khung chờ gửi của ô soạn (chưa gửi). Ảnh hỏng chỉ báo
+  /// lỗi cho riêng nó, các ảnh khác vẫn vào khung.
+  Stream<ClipboardFile> _pickDraftImages(int limit) async* {
+    final List<XFile> picked;
+    try {
+      picked = await pickGalleryImages(limit: limit);
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        _showError(l10n.errImageSelectFailed(friendlyErrorMessage(e)));
+      }
+      return;
+    }
+    for (final file in picked) {
+      final PreparedImage prepared;
+      try {
+        prepared = await prepareImageForSend(file);
+      } catch (_) {
+        if (mounted) {
+          final l10n = AppLocalizations.of(context)!;
+          _showError(l10n.errFileReadFailed(file.name));
+        }
+        continue;
+      }
+      yield ClipboardFile(
+        bytes: prepared.bytes,
+        name: prepared.name,
+        mimeType: prepared.mimeType,
+      );
+    }
+  }
+
   Future<void> _sendPickedImage(XFile file, OutboxTarget target) async {
     try {
       final prepared = await prepareImageForSend(file);
@@ -3658,6 +3698,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       // gắn ở hai chỗ.
       return ValueKey('album_${item.albumMessages!.first.id}');
     }
+    if (item.isAlbumHeader) {
+      return ValueKey('album_header_${item.message!.id}');
+    }
     final m = item.message!;
     if (m.contentType == 'system') {
       return ValueKey('system_msg_${m.id}');
@@ -3778,6 +3821,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           lastMyMergedIndex >= i &&
           lastMyMergedIndex <= lastIndex;
 
+      final hasAlbumHeader = album != null && albumNeedsHeader(album.first);
+      if (hasAlbumHeader) {
+        out.add(
+          ChatItem.albumHeader(album.first, isClusterHead: isClusterHead),
+        );
+      }
+
       out.add(
         album == null
             ? ChatItem.bubble(
@@ -3788,7 +3838,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
               )
             : ChatItem.album(
                 album,
-                isClusterHead: isClusterHead,
+                // Tên và avatar đầu cụm đã nằm ở bong bóng lời nhắn phía trên.
+                isClusterHead: isClusterHead && !hasAlbumHeader,
                 isClusterTail: isClusterTail,
                 isLastFromMe: isLastFromMe,
               ),
@@ -3799,7 +3850,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   }
 
   /// Chuỗi tin ảnh gộp được thành album, bắt đầu tại [start]. Trả `null` khi
-  /// tin ở đó không mở đầu được một cụm (ảnh lẻ, có caption, tin thường…).
+  /// tin ở đó không mở đầu được một cụm (ảnh lẻ, tin thường…).
   ///
   /// Chỉ gộp các entry tin nhắn **liền kề nhau**: một pin event chen vào giữa
   /// là một dòng riêng trong khung chat, nuốt nó vào lưới sẽ làm mốc ghim nhảy
@@ -3809,7 +3860,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     int start,
   ) {
     final first = merged[start].message;
-    if (first == null || !isAlbumImage(first)) return null;
+    if (first == null || !canStartAlbum(first)) return null;
 
     final album = <ChatMessage>[first];
     for (int j = start + 1; j < merged.length; j++) {
@@ -3910,6 +3961,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     for (final m in _messages) {
       if ((m.contentType != 'image' && m.contentType != 'video') ||
           m.attachment == null ||
+          // Tệp còn đang tải lên thì chưa có gì để mở.
+          m.attachment!.url.isEmpty ||
           m.isRecalled ||
           // Ảnh đã "xoá ở phía tôi" không còn trong khung chat thì cũng không
           // được nằm trong danh sách ảnh của khung chat đó.
@@ -4961,6 +5014,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                                       controller: controller,
                                                       messageReaders:
                                                           messageReaders,
+                                                      seenUpToTs: seenUpToTs,
+                                                      dmAvatar: dmAvatar,
+                                                      openMessageMenu:
+                                                          openMessageMenu,
+                                                    );
+                                                  }
+                                                  if (item.isAlbumHeader) {
+                                                    return _buildAlbumHeaderItem(
+                                                      item,
+                                                      interactions:
+                                                          interactions,
+                                                      controller: controller,
                                                       dmAvatar: dmAvatar,
                                                       openMessageMenu:
                                                           openMessageMenu,
@@ -5128,33 +5193,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                                     // ROOM: chỉ highlight @tên là thành
                                                     // viên THẬT. DM giữ rỗng → không
                                                     // highlight @từ bừa bãi.
-                                                    mentionNames: _isRoom
-                                                        ? {
-                                                            ..._roomMembers
-                                                                .values
-                                                                .map(
-                                                                  (
-                                                                    member,
-                                                                  ) => member
-                                                                      .displayName,
-                                                                ),
-                                                            ..._roomMembers
-                                                                .values
-                                                                .map(
-                                                                  (
-                                                                    member,
-                                                                  ) => member
-                                                                      .username,
-                                                                ),
-                                                            if (m
-                                                                    .replyTo
-                                                                    ?.senderName !=
-                                                                null)
-                                                              m
-                                                                  .replyTo!
-                                                                  .senderName!,
-                                                          }.toList()
-                                                        : const [],
+                                                    mentionNames:
+                                                        _mentionNamesOf(m),
                                                     senderAvatar:
                                                         _senderAvatarOf(
                                                           m,
@@ -5494,6 +5534,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           onTyping: _handleTyping,
           onQuickLike: () => _send(kReactionEmojis[0]),
           onPickImages: _pickAndSendGalleryMedia,
+          onPickDraftImages: _pickDraftImages,
           onPickFile: _pickAndSendFile,
           onPickSticker: _sendStickerDirectly,
           onPickGif: _sendGifDirectly,
@@ -5552,6 +5593,82 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     );
   }
 
+  /// Các tên được tô màu khi nhắc tới trong [message]: thành viên THẬT của
+  /// nhóm và người được trích dẫn. DM trả rỗng để không tô @từ bừa bãi.
+  List<String> _mentionNamesOf(ChatMessage message) {
+    if (!_isRoom) return const [];
+    final quotedSenderName = message.replyTo?.senderName;
+    return {
+      for (final member in _roomMembers.values) ...[
+        member.displayName,
+        member.username,
+      ],
+      ?quotedSenderName,
+    }.toList();
+  }
+
+  /// Bong bóng chữ đứng trên một cụm ảnh: lời nhắn và trích dẫn gửi kèm.
+  ///
+  /// Nội dung thuộc về ảnh MỞ ĐẦU cụm, nên trả lời / chuyển tiếp / menu ở đây
+  /// tác động lên chính tin đó. Cảm xúc, dấu ghim và dấu sao thì nằm trên ô ảnh
+  /// đầu, không nhân đôi ở bong bóng này.
+  Widget _buildAlbumHeaderItem(
+    ChatItem item, {
+    required ChatInteractionsState interactions,
+    required ChatInteractionsNotifier controller,
+    required Avatar? dmAvatar,
+    required Future<void> Function(ChatMessage, BubbleAnchor) openMessageMenu,
+  }) {
+    final message = item.message!;
+    final isMe = message.from == _myId;
+    final isSelecting = interactions.selectionMode;
+    final isSent = message.status == MessageStatus.sent;
+    final senderBadge = _senderBadge(message);
+
+    return RepaintBoundary(
+      child: MessageBubble(
+        text: message.text,
+        format: message.format,
+        mentionNames: _mentionNamesOf(message),
+        roomMembers: _roomMemberList,
+        linkPreview: message.linkPreview,
+        replyTo: _quoteRefOf(message),
+        onTapQuote: _applyHighlight,
+        timestamp: message.dateTime,
+        // Trạng thái gửi của cả lượt ("Đang gửi…", ✓ / ✓✓) đã hiện ở lưới ảnh,
+        // không lặp lại ở đây.
+        showDeliveryTick: false,
+        isMe: isMe,
+        isClusterHead: item.isClusterHead,
+        isClusterTail: item.isClusterTail,
+        isLastFromMe: item.isLastFromMe,
+        peerDisplayName: _displayName,
+        peerSeed: widget.peerId,
+        isRoom: _isRoom,
+        senderHeaderName: _senderHeaderNameOf(message, isMe: isMe),
+        senderSeed: _isRoom ? message.from : null,
+        onSenderAvatarTap: isMe ? null : () => _openSenderProfile(message.from),
+        senderRoleLabel: senderBadge?.label,
+        senderLeftRoom: senderBadge?.isFormerMember ?? false,
+        senderAvatar: _senderAvatarOf(message, isMe: isMe, dmAvatar: dmAvatar),
+        myUserId: _myId ?? '',
+        isHighlighted: _highlightedId == message.id,
+        selectionMode: isSelecting,
+        isSelected: interactions.selectedIds.contains(message.id),
+        onTap: isSelecting ? () => controller.toggleSelected(message.id) : null,
+        onReply: (isSelecting || !isSent)
+            ? null
+            : () => controller.startReply(message.id),
+        onForward: (isSelecting || !isSent || !message.isForwardable)
+            ? null
+            : () => context.push('/forward', extra: <ChatMessage>[message]),
+        onLongPressAt: isSelecting
+            ? null
+            : (anchor) => openMessageMenu(message, anchor),
+      ),
+    );
+  }
+
   /// Một cụm ảnh gửi liền nhau — lưới thay cho nhiều bong bóng ảnh rời.
   ///
   /// Khung ngoài (avatar, tên người gửi, giờ, "Đã gửi") vẫn do [MessageBubble]
@@ -5563,47 +5680,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     required ChatInteractionsState interactions,
     required ChatInteractionsNotifier controller,
     required Map<String, List<RoomMember>> messageReaders,
+    required int? seenUpToTs,
     required Avatar? dmAvatar,
     required Future<void> Function(ChatMessage, BubbleAnchor) openMessageMenu,
   }) {
     final images = item.albumMessages!;
     final last = images.last;
     final isMe = last.from == _myId;
+    final sentImages = [
+      for (final image in images)
+        if (image.status == MessageStatus.sent) image,
+    ];
 
     final cells = [
       for (final image in images)
-        AlbumImageCell(
-          messageId: image.id,
-          attachment: image.attachment!,
-          cellKey: _messageKeys.putIfAbsent(image.id, () => GlobalKey()),
-          isSelected: interactions.selectedIds.contains(image.id),
-          isHighlighted: _highlightedId == image.id,
-          reactionEmojis: interactions.emojisOf(image.id),
-          reactionCount: interactions.countOf(image.id),
-          reactionUsers: _reactionUsersOf(
-            interactions.messageReactions[image.id],
-          ),
-          mySelectedEmoji: _myId != null
-              ? interactions.reactionOf(image.id, _myId!)
-              : null,
-          onReactionSelect: interactions.selectionMode
-              ? null
-              : (emoji) => _toggleReaction(controller, image.id, emoji),
-          onTap: interactions.selectionMode
-              ? () => controller.toggleSelected(image.id)
-              : () => _openImageGallery(image),
-          onLongPressAt: interactions.selectionMode
-              ? null
-              : (anchor) => openMessageMenu(image, anchor),
-          // Thanh hover của cụm dùng hai callback này cho ô đang được trỏ, nên
-          // trả lời / chuyển tiếp nhắm đúng ảnh chứ không phải ảnh cuối cụm.
-          onReply: (interactions.selectionMode || image.isRecalled)
-              ? null
-              : () => controller.startReply(image.id),
-          onForward: (interactions.selectionMode || !image.isForwardable)
-              ? null
-              : () => context.push('/forward', extra: <ChatMessage>[image]),
-        ),
+        image.status == MessageStatus.sent
+            ? _sentAlbumCell(
+                image,
+                interactions: interactions,
+                controller: controller,
+                openMessageMenu: openMessageMenu,
+              )
+            : _unsentAlbumCell(image, openMessageMenu: openMessageMenu),
     ];
 
     final albumSenderBadge = _senderBadge(last);
@@ -5616,6 +5714,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       isLastFromMe: item.isLastFromMe,
       status: last.status,
       readers: messageReaders[last.id] ?? const [],
+      isSeen: isMe && seenUpToTs != null && last.ts <= seenUpToTs,
       peerDisplayName: _displayName,
       peerSeed: widget.peerId,
       isRoom: _isRoom,
@@ -5635,12 +5734,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       // cuối thay vì ảnh người dùng đang nhìn.
       selectionMode: interactions.selectionMode,
       isSelected: interactions.selectedIds.contains(last.id),
-      onReply: (interactions.selectionMode || last.isRecalled)
+      onReply: (interactions.selectionMode || sentImages.isEmpty)
           ? null
-          : () => controller.startReply(last.id),
-      onForward: (interactions.selectionMode || !last.isForwardable)
+          : () => controller.startReply(sentImages.last.id),
+      onForward: (interactions.selectionMode || sentImages.isEmpty)
           ? null
-          : () => context.push('/forward', extra: images),
+          : () => context.push('/forward', extra: sentImages),
       onLongPressAt: interactions.selectionMode
           ? null
           : (anchor) => openMessageMenu(last, anchor),
@@ -5663,6 +5762,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     return RepaintBoundary(child: albumBubble);
   }
 
+  AlbumImageCell _sentAlbumCell(
+    ChatMessage image, {
+    required ChatInteractionsState interactions,
+    required ChatInteractionsNotifier controller,
+    required Future<void> Function(ChatMessage, BubbleAnchor) openMessageMenu,
+  }) {
+    final isSelecting = interactions.selectionMode;
+    return AlbumImageCell(
+      messageId: image.id,
+      attachment: image.attachment!,
+      cellKey: _messageKeys.putIfAbsent(image.id, () => GlobalKey()),
+      isSelected: interactions.selectedIds.contains(image.id),
+      isHighlighted: _highlightedId == image.id,
+      isPinned: interactions.isPinned(image.id),
+      isBookmarked: interactions.bookmarkedIds.contains(image.id),
+      reactionEmojis: interactions.emojisOf(image.id),
+      reactionCount: interactions.countOf(image.id),
+      reactionUsers: _reactionUsersOf(interactions.messageReactions[image.id]),
+      mySelectedEmoji: _myId != null
+          ? interactions.reactionOf(image.id, _myId!)
+          : null,
+      onReactionSelect: isSelecting
+          ? null
+          : (emoji) => _toggleReaction(controller, image.id, emoji),
+      onTap: isSelecting
+          ? () => controller.toggleSelected(image.id)
+          : () => _openImageGallery(image),
+      onLongPressAt: isSelecting
+          ? null
+          : (anchor) => openMessageMenu(image, anchor),
+      // Thanh hover của cụm dùng hai callback này cho ô đang được trỏ, nên trả
+      // lời / chuyển tiếp nhắm đúng ảnh chứ không phải ảnh cuối cụm.
+      onReply: (isSelecting || image.isRecalled)
+          ? null
+          : () => controller.startReply(image.id),
+      onForward: (isSelecting || !image.isForwardable)
+          ? null
+          : () => context.push('/forward', extra: <ChatMessage>[image]),
+    );
+  }
+
+  /// Ảnh chưa được server nhận chỉ có một việc làm được là huỷ gửi (menu của
+  /// nó, xem [_openUnsentActions]); mọi thao tác khác cần id thật của server.
+  AlbumImageCell _unsentAlbumCell(
+    ChatMessage image, {
+    required Future<void> Function(ChatMessage, BubbleAnchor) openMessageMenu,
+  }) => AlbumImageCell(
+    messageId: image.id,
+    attachment: image.attachment!,
+    cellKey: _messageKeys.putIfAbsent(image.id, () => GlobalKey()),
+    // Tải lên xong thì đã có URL dù tin còn đang gửi nốt.
+    isUploading: image.attachment!.id == null,
+    onLongPressAt: (anchor) => openMessageMenu(image, anchor),
+  );
+
   double _estimateItemHeight(
     ChatItem item,
     ChatInteractionsState interactions,
@@ -5684,7 +5838,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       height += 18.0;
     }
 
-    // Cụm ảnh: các ảnh xếp chồng dọc, mỗi ảnh cao theo tỉ lệ của chính nó.
+    // Cụm ảnh: cao theo cách xếp hàng của lưới, vốn tuỳ dáng từng ảnh.
     //
     // Tính theo bề ngang TRẦN của cụm, trong khi lúc vẽ nó co theo chỗ thật còn
     // lại trong bong bóng — nên trên màn hẹp con số này lớn hơn thực tế. Chấp
@@ -5706,9 +5860,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       height += lines * 20.0;
     }
 
-    // Đính kèm ảnh/video/file
-    if (m.attachment != null) {
-      height += 160.0;
+    // Đính kèm ảnh/video/file. Bong bóng lời nhắn của cụm ảnh không vẽ ảnh.
+    final attachment = m.attachment;
+    if (attachment != null && !item.isAlbumHeader) {
+      final isMedia = m.contentType == 'image' || m.contentType == 'video';
+      height += isMedia
+          ? singleMediaBoxSize(
+              aspectRatio: attachment.aspectRatio ?? 1,
+              naturalWidth: attachment.width,
+            ).height
+          : 160.0;
     }
 
     // Sticker

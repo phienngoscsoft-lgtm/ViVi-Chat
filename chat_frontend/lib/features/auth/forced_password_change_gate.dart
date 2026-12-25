@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/status_bar_style.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../data/api_client.dart' show ApiException;
 import '../../data/auth_repository.dart';
@@ -93,134 +95,141 @@ class _ForcedPasswordChangeScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.paneAltBg,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Container(
-              padding: const EdgeInsets.all(28),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Icon(
-                      Icons.lock_reset_rounded,
-                      size: 40,
-                      color: AppColors.brandBlue,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      AppLocalizations.of(context)!.forcedChangeTitle,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: darkStatusBarIcons,
+      child: Scaffold(
+        backgroundColor: AppColors.paneAltBg,
+        body: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Container(
+                padding: const EdgeInsets.all(28),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(
+                        Icons.lock_reset_rounded,
+                        size: 40,
+                        color: AppColors.brandBlue,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      AppLocalizations.of(context)!.forcedChangeBody,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    _PasswordField(
-                      controller: _currentPassword,
-                      label: AppLocalizations.of(context)!.oldPassword,
-                      enabled: !_submitting,
-                      validator: (value) => (value == null || value.isEmpty)
-                          ? AppLocalizations.of(
-                              context,
-                            )!.currentPasswordRequired
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    _PasswordField(
-                      controller: _newPassword,
-                      label: AppLocalizations.of(context)!.newPassword,
-                      enabled: !_submitting,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppLocalizations.of(
-                            context,
-                          )!.newPasswordRequired;
-                        }
-                        if (value.length < 8)
-                          return AppLocalizations.of(context)!.adminMin8Chars;
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    _PasswordField(
-                      controller: _confirmPassword,
-                      label: AppLocalizations.of(context)!.retypeNewPassword,
-                      enabled: !_submitting,
-                      validator: (value) => value != _newPassword.text
-                          ? AppLocalizations.of(context)!.retypePasswordMismatch
-                          : null,
-                    ),
-                    if (_error != null) ...[
                       const SizedBox(height: 16),
                       Text(
-                        _error!,
+                        AppLocalizations.of(context)!.forcedChangeTitle,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.unreadRed,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        AppLocalizations.of(context)!.forcedChangeBody,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
                           fontSize: 13,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      _PasswordField(
+                        controller: _currentPassword,
+                        label: AppLocalizations.of(context)!.oldPassword,
+                        enabled: !_submitting,
+                        validator: (value) => (value == null || value.isEmpty)
+                            ? AppLocalizations.of(
+                                context,
+                              )!.currentPasswordRequired
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      _PasswordField(
+                        controller: _newPassword,
+                        label: AppLocalizations.of(context)!.newPassword,
+                        enabled: !_submitting,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return AppLocalizations.of(
+                              context,
+                            )!.newPasswordRequired;
+                          }
+                          if (value.length < 8)
+                            return AppLocalizations.of(context)!.adminMin8Chars;
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      _PasswordField(
+                        controller: _confirmPassword,
+                        label: AppLocalizations.of(context)!.retypeNewPassword,
+                        enabled: !_submitting,
+                        validator: (value) => value != _newPassword.text
+                            ? AppLocalizations.of(
+                                context,
+                              )!.retypePasswordMismatch
+                            : null,
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.unreadRed,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      ElevatedButton(
+                        onPressed: _submitting ? null : _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.brandBlue,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: _submitting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                AppLocalizations.of(context)!.changePassword,
+                              ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: _submitting
+                            ? null
+                            : () => ref.read(authRepositoryProvider).logout(),
+                        child: Text(
+                          AppLocalizations.of(context)!.logout,
+                          style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ),
                     ],
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: _submitting ? null : _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.brandBlue,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: _submitting
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                          : Text(AppLocalizations.of(context)!.changePassword),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: _submitting
-                          ? null
-                          : () => ref.read(authRepositoryProvider).logout(),
-                      child: Text(
-                        AppLocalizations.of(context)!.logout,
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

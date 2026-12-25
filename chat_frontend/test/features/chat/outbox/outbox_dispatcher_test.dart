@@ -1,11 +1,15 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:chat_frontend/data/attachment_repository.dart';
+import 'package:chat_frontend/data/conversation_repository.dart';
 import 'package:chat_frontend/data/message_repository.dart';
+import 'package:chat_frontend/data/models/conversation_summary.dart';
 import 'package:chat_frontend/data/models/message.dart';
 import 'package:chat_frontend/data/outbox/outbox_blob_store.dart';
 import 'package:chat_frontend/data/outbox/outbox_entry.dart';
 import 'package:chat_frontend/features/chat/outbox/outbox_dispatcher.dart';
+import 'package:chat_frontend/services/auth_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +43,33 @@ class _RecordingAttachmentRepo implements AttachmentRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+/// Máy chủ không bao giờ trả danh sách hội thoại — mạng yếu nhìn từ phía app.
+class _HangingConversationRepo implements ConversationRepository {
+  int syncCount = 0;
+
+  @override
+  List<ConversationSummary> getCachedConversationsSync() => const [];
+
+  @override
+  Future<List<ConversationSummary>> syncConversationsDirect() {
+    syncCount++;
+    return Completer<List<ConversationSummary>>().future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 class _AcceptingMessageRepo implements MessageRepository {
+  final List<String> cachedMessageIds = [];
+
+  @override
+  Future<void> replaceTempMessage(
+    String chatId,
+    String tempId,
+    ChatMessage serverMessage,
+  ) async => cachedMessageIds.add(serverMessage.id);
+
   @override
   Future<ChatMessage> sendDm(
     String peerId,
@@ -71,6 +101,8 @@ void main() {
   late Directory tempDir;
   late FakeNativeVideoCompressor native;
   late _RecordingAttachmentRepo attachments;
+  late _AcceptingMessageRepo messages;
+  late _HangingConversationRepo conversations;
   late ProviderContainer container;
   late OutboxBlobStore blobs;
 
@@ -79,10 +111,14 @@ void main() {
     native = FakeNativeVideoCompressor(tempDir)..install();
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     attachments = _RecordingAttachmentRepo();
+    messages = _AcceptingMessageRepo();
+    conversations = _HangingConversationRepo();
     container = ProviderContainer(
       overrides: [
         attachmentRepositoryProvider.overrideWithValue(attachments),
-        messageRepositoryProvider.overrideWithValue(_AcceptingMessageRepo()),
+        messageRepositoryProvider.overrideWithValue(messages),
+        conversationRepositoryProvider.overrideWithValue(conversations),
+        currentAccountIdProvider.overrideWithValue('u_me'),
       ],
     );
     blobs = OutboxBlobStore.inMemory();
@@ -129,6 +165,36 @@ void main() {
         onAttachmentReady: (_) async {},
         onUploadProgress: (_) {},
       );
+
+  test('Danh sách hội thoại tải mãi không xong → vẫn báo tin đã gửi ngay, '
+      'không chặn tin kế tiếp', () async {
+    // given
+    final entry = await entryWithFile(
+      'report.pdf',
+      mime: 'application/pdf',
+      sizeBytes: 1024,
+    );
+    const delivered = ChatMessage(
+      id: 'm_1',
+      from: 'u_me',
+      to: 'u_peer',
+      text: '',
+      ts: 0,
+    );
+
+    // when / then — còn chờ lượt đồng bộ thì timeout ném lỗi
+    await container
+        .read(outboxDispatcherProvider)
+        .afterDelivered(entry, delivered)
+        .timeout(const Duration(seconds: 2));
+
+    expect(messages.cachedMessageIds, ['m_1']);
+    expect(
+      conversations.syncCount,
+      greaterThan(0),
+      reason: 'vẫn phải nhờ danh sách hội thoại đồng bộ lại',
+    );
+  });
 
   group('Chuẩn bị tệp trước khi tải lên', () {
     test(

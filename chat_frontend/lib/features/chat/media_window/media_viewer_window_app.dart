@@ -6,12 +6,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:screen_retriever/screen_retriever.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/l10n/current_l10n.dart';
+import '../../../services/visible_screen_areas.dart';
 import '../../../services/window_full_screen.dart';
 import '../widgets/media_viewer.dart';
 import '../widgets/media_viewer_actions.dart';
@@ -215,12 +215,7 @@ class MediaViewerWindowController with WindowListener {
       (rawAnchor['width'] as num).toDouble(),
       (rawAnchor['height'] as num).toDouble(),
     );
-    final displays = await screenRetriever.getAllDisplays();
-    final visibleAreas = [
-      for (final display in displays)
-        (display.visiblePosition ?? Offset.zero) &
-            (display.visibleSize ?? display.size),
-    ];
+    final visibleAreas = await readVisibleScreenAreas();
     await windowManager.setBounds(
       _fillScreenByMaximizing
           ? viewerWindowNormalBounds(

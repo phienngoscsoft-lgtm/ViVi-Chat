@@ -1,170 +1,169 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
-
-/// Khung hiển thị của một ảnh trong cụm — luôn đúng tỉ lệ gốc của ảnh đó.
-@immutable
-class AlbumTileBox {
-  const AlbumTileBox({required this.width, required this.height});
-
-  final double width;
-  final double height;
-}
-
-/// Một hàng của cụm: các ảnh cùng chiều cao, bề ngang chia theo tỉ lệ ảnh.
-@immutable
-class AlbumRowLayout {
-  const AlbumRowLayout({required this.tiles, required this.height});
-
-  final List<AlbumTileBox> tiles;
-  final double height;
-}
-
-@immutable
-class AlbumLayout {
-  const AlbumLayout({required this.rows, required this.height});
-
-  final List<AlbumRowLayout> rows;
-
-  /// Chiều cao cả cụm, đã tính cả khe giữa các hàng.
-  final double height;
-}
+import 'package:flutter/widgets.dart';
 
 /// Khe giữa hai ảnh trong cụm (đừng nhầm với `kAlbumGap` — khoảng thời gian
 /// tối đa giữa hai tin để được gộp cụm).
 const double kAlbumTileGap = 2;
 
-/// Tối đa 3 ảnh một hàng — nhiều hơn thì mỗi ảnh bé tới mức không nhìn ra gì.
-const int _maxImagesPerRow = 3;
+/// Số ảnh tối đa trên một hàng, theo Zalo.
+const int kAlbumMaxImagesPerRow = 4;
+
+/// Từ chừng này ảnh dọc liền nhau trở lên thì xếp ô vuông: giữ nguyên tỉ lệ thì
+/// một lượt gửi ảnh chụp điện thoại dài hơn cả màn hình.
+const int kAlbumMinPortraitsForSquares = 4;
+
+/// Cạnh ô vuông tối đa khi cả cụm là ảnh dọc — đủ nhận ra ảnh mà vẫn gọn.
+const double kAlbumMaxSquareTile = 90;
 
 /// Hàng thấp hơn mốc này (theo bề ngang cụm) thì ảnh chỉ còn là một dải mỏng,
-/// nên thà bớt ảnh trên hàng đó đi.
-const double _minRowHeightFactor = 0.3;
+/// nên ảnh kế tiếp xuống hàng mới. Mốc 0.3 khớp các cụm ảnh chụp từ Zalo PC.
+const double _minSharedRowHeightFactor = 0.3;
 
-/// Ảnh dọc quá khổ mà để tự do sẽ cao hơn cả màn hình chat; chạm trần thì hàng
-/// hẹp lại chứ ảnh không bị cắt.
-const double _maxRowHeightFactor = 1.6;
+/// Trần chiều cao một hàng: vừa đủ để hai ảnh chụp điện thoại đứng cạnh nhau
+/// lấp kín bề ngang; ảnh dọc đứng một mình thì hẹp lại chứ không bị cắt.
+const double _maxRowHeightFactor = 1.1;
 
-/// Hai ảnh coi là "cùng dáng" khi tỉ lệ chênh nhau không quá mốc này — chỉ
-/// những ảnh cùng dáng mới xếp chung hàng, nếu không ảnh ngang sẽ nuốt gần hết
-/// bề ngang và ảnh dọc bên cạnh còn lại một vệt bé xíu.
-const double _sameShapeTolerance = 0.25;
+/// Sàn chiều cao một hàng: ảnh dài như dải băng mà giữ đúng tỉ lệ thì mỏng tới
+/// mức không bấm trúng, nên chấp nhận cắt bớt hai đầu.
+const double _minRowHeightFactor = 0.15;
 
 /// Tỉ lệ dùng khi ảnh thiếu metadata kích thước.
 const double _fallbackAspectRatio = 1.0;
 
-/// Xếp các ảnh của một cụm thành từng hàng kiểu Zalo: ảnh cùng dáng và đủ chỗ
-/// thì đứng chung hàng (cùng chiều cao, bề ngang theo tỉ lệ từng ảnh); ảnh lẻ
-/// dáng hoặc quá khổ thì chiếm trọn một hàng.
+@immutable
+class AlbumLayout {
+  const AlbumLayout({required this.rows, required this.height});
+
+  /// Khung của từng ảnh, theo hàng từ trên xuống; ảnh cùng hàng cao bằng nhau.
+  final List<List<Size>> rows;
+
+  /// Chiều cao cả cụm, đã tính cả khe giữa các hàng.
+  final double height;
+}
+
+/// Xếp ảnh của một cụm theo dáng ảnh, kiểu Zalo, giữ nguyên thứ tự gửi:
 ///
-/// Mọi ô đều giữ ĐÚNG tỉ lệ gốc — không ảnh nào bị cắt hay kéo giãn.
+/// - Ảnh giữ đúng tỉ lệ gốc; các ảnh liền nhau đứng chung hàng (cùng chiều cao,
+///   bề ngang theo tỉ lệ) chừng nào hàng còn đủ cao để nhìn rõ. Ảnh chụp màn
+///   hình máy tính rất ngang vì thế thường chiếm trọn một hàng.
+/// - Từ [kAlbumMinPortraitsForSquares] ảnh dọc liền nhau thì thành lưới ô vuông,
+///   [kAlbumMaxImagesPerRow] ảnh một hàng, ảnh bị cắt bớt cho vừa ô.
 AlbumLayout computeAlbumLayout({
   required List<double?> aspectRatios,
   required double width,
   double gap = kAlbumTileGap,
 }) {
-  if (aspectRatios.isEmpty) {
-    return const AlbumLayout(rows: [], height: 0);
-  }
-
   final aspects = [
     for (final ratio in aspectRatios)
       (ratio == null || ratio <= 0) ? _fallbackAspectRatio : ratio,
   ];
 
-  final rows = <AlbumRowLayout>[];
-  var totalHeight = 0.0;
-  for (final group in _groupBySameShape(aspects)) {
-    for (final rowAspects in _splitEvenly(group, width: width, gap: gap)) {
-      final row = _layoutRow(rowAspects, width: width, gap: gap);
-      if (rows.isNotEmpty) totalHeight += gap;
-      totalHeight += row.height;
-      rows.add(row);
-    }
+  final rows = <List<Size>>[];
+  var pending = <double>[];
+  void flushPending() {
+    rows.addAll(_layoutByAspect(pending, width: width, gap: gap));
+    pending = [];
   }
-  return AlbumLayout(rows: rows, height: totalHeight);
+
+  for (var start = 0; start < aspects.length;) {
+    final portraits = _portraitRunLength(aspects, start);
+    if (portraits < kAlbumMinPortraitsForSquares) {
+      final end = start + math.max<int>(1, portraits);
+      pending.addAll(aspects.sublist(start, end));
+      start = end;
+      continue;
+    }
+    flushPending();
+    rows.addAll(
+      _layoutSquares(
+        portraits,
+        width: width,
+        gap: gap,
+        // Đứng chung cụm với ảnh ngang thì lưới phải rộng bằng các hàng kia.
+        maxTile: portraits == aspects.length
+            ? kAlbumMaxSquareTile
+            : double.infinity,
+      ),
+    );
+    start += portraits;
+  }
+  flushPending();
+
+  return AlbumLayout(rows: rows, height: _totalHeight(rows, gap));
 }
 
-/// Gom các ảnh LIÊN TIẾP có tỉ lệ gần nhau — giữ nguyên thứ tự gửi.
-List<List<double>> _groupBySameShape(List<double> aspects) {
-  final groups = <List<double>>[];
-  for (final aspect in aspects) {
-    final current = groups.isEmpty ? null : groups.last;
-    if (current != null && _isSameShape(current.first, aspect)) {
-      current.add(aspect);
-    } else {
-      groups.add([aspect]);
-    }
+/// Số ảnh dọc liên tiếp tính từ [start].
+int _portraitRunLength(List<double> aspects, int start) {
+  var end = start;
+  while (end < aspects.length && aspects[end] < 1) {
+    end++;
   }
-  return groups;
+  return end - start;
 }
 
-bool _isSameShape(double a, double b) =>
-    (a - b).abs() / math.max(a, b) <= _sameShapeTolerance;
+List<List<Size>> _layoutSquares(
+  int imageCount, {
+  required double width,
+  required double gap,
+  required double maxTile,
+}) {
+  const columns = kAlbumMaxImagesPerRow;
+  final tile = math.min((width - gap * (columns - 1)) / columns, maxTile);
+  return [
+    for (var start = 0; start < imageCount; start += columns)
+      List.filled(math.min(columns, imageCount - start), Size.square(tile)),
+  ];
+}
 
-/// Chia một nhóm ảnh cùng dáng thành các hàng có số ảnh chênh nhau tối đa 1 —
-/// chia đều nhìn cân hơn hẳn kiểu nhồi đầy hàng trên rồi bỏ một ảnh to lạc
-/// lõng ở hàng cuối.
-List<List<double>> _splitEvenly(
-  List<double> group, {
+/// Dồn ảnh vào từng hàng cho tới khi thêm một ảnh nữa là hàng quá mỏng.
+List<List<Size>> _layoutByAspect(
+  List<double> aspects, {
   required double width,
   required double gap,
 }) {
-  final perRow = _imagesPerRowFor(group, width: width, gap: gap);
-  final rowCount = (group.length / perRow).ceil();
-  final base = group.length ~/ rowCount;
-  final remainder = group.length % rowCount;
-
+  final minSharedHeight = width * _minSharedRowHeightFactor;
   final rows = <List<double>>[];
-  var start = 0;
-  for (var i = 0; i < rowCount; i++) {
-    final size = base + (i < remainder ? 1 : 0);
-    rows.add(group.sublist(start, start + size));
-    start += size;
+  for (final aspect in aspects) {
+    if (rows.isNotEmpty && rows.last.length < kAlbumMaxImagesPerRow) {
+      final candidate = [...rows.last, aspect];
+      if (_rowHeight(candidate, width: width, gap: gap) >= minSharedHeight) {
+        rows.last = candidate;
+        continue;
+      }
+    }
+    rows.add([aspect]);
   }
-  return rows;
+  return [for (final row in rows) _sizeRow(row, width: width, gap: gap)];
 }
 
-/// Số ảnh tối đa một hàng của nhóm này chịu được trước khi hàng mỏng quá mức.
-int _imagesPerRowFor(
-  List<double> group, {
-  required double width,
-  required double gap,
-}) {
-  final minHeight = width * _minRowHeightFactor;
-  var fit = 1;
-  for (var count = 2; count <= _maxImagesPerRow; count++) {
-    final sample = group.take(count);
-    if (sample.length < count) break;
-    if (_rowHeight(sample.toList(), width: width, gap: gap) < minHeight) break;
-    fit = count;
-  }
-  return fit;
-}
-
+/// Chiều cao để các ảnh giữ đúng tỉ lệ và cùng nhau lấp kín bề ngang.
 double _rowHeight(
   List<double> aspects, {
   required double width,
   required double gap,
-}) {
-  final content = width - gap * (aspects.length - 1);
-  return content / aspects.reduce((sum, aspect) => sum + aspect);
-}
+}) =>
+    (width - gap * (aspects.length - 1)) /
+    aspects.reduce((sum, aspect) => sum + aspect);
 
-AlbumRowLayout _layoutRow(
+List<Size> _sizeRow(
   List<double> aspects, {
   required double width,
   required double gap,
 }) {
-  final height = math.min(
-    _rowHeight(aspects, width: width, gap: gap),
-    width * _maxRowHeightFactor,
-  );
-  return AlbumRowLayout(
-    tiles: [
-      for (final aspect in aspects)
-        AlbumTileBox(width: height * aspect, height: height),
-    ],
-    height: height,
-  );
+  final height = _rowHeight(
+    aspects,
+    width: width,
+    gap: gap,
+  ).clamp(width * _minRowHeightFactor, width * _maxRowHeightFactor);
+  return [
+    for (final aspect in aspects)
+      Size(math.min(height * aspect, width), height),
+  ];
+}
+
+double _totalHeight(List<List<Size>> rows, double gap) {
+  if (rows.isEmpty) return 0;
+  final rowHeights = rows.fold(0.0, (sum, row) => sum + row.first.height);
+  return rowHeights + gap * (rows.length - 1);
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_preparing">Đang chuẩn bị tệp để chia sẻ. Vui lòng giữ nguyên màn hình này…</string>
+    <string name="share_cancelled">Đã dừng chia sẻ vì tệp chưa chuẩn bị xong. Hãy chia sẻ lại.</string>
+</resources>

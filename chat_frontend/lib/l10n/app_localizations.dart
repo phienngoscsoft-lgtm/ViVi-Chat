@@ -2006,6 +2006,18 @@ abstract class AppLocalizations {
   /// **'Nhập từ khóa để tìm kiếm liên hệ, tin nhắn'**
   String get globalSearchInitialHint;
 
+  /// No description provided for @globalSearchRecentTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm gần đây'**
+  String get globalSearchRecentTitle;
+
+  /// No description provided for @globalSearchRecentRemove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá khỏi danh sách tìm gần đây'**
+  String get globalSearchRecentRemove;
+
   /// No description provided for @globalSearchFilterFileType.
   ///
   /// In vi, this message translates to:
@@ -3727,6 +3739,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm lời nhắn...'**
   String get addNoteHint;
+
+  /// No description provided for @forwardIncludeCaption.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính kèm mô tả'**
+  String get forwardIncludeCaption;
+
+  /// No description provided for @forwardImagesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count, plural, =1{Chia sẻ hình ảnh} other{Chia sẻ {count} hình ảnh}}'**
+  String forwardImagesTitle(int count);
 
   /// No description provided for @shareSystemTitle.
   ///
@@ -6673,6 +6697,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cấp quyền'**
   String get grantPermission;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh'**
+  String get takePhoto;
 
   /// No description provided for @photoLimitedAccessNotice.
   ///
@@ -9661,6 +9691,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xoá dữ liệu cá nhân'**
   String get auditActionUserDataErased;
+
+  /// No description provided for @draftImageCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} ảnh'**
+  String draftImageCount(int count);
+
+  /// No description provided for @draftFileCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} tệp'**
+  String draftFileCount(int count);
+
+  /// No description provided for @draftRemoveAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá tất cả'**
+  String get draftRemoveAll;
+
+  /// No description provided for @draftAddImages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ảnh'**
+  String get draftAddImages;
 }
 
 class _AppLocalizationsDelegate

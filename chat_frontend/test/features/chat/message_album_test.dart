@@ -39,12 +39,12 @@ void main() {
     status: status,
   );
 
-  group('isAlbumImage — ảnh nào được vào lưới', () {
-    test('Ảnh thuần, đã gửi xong → vào được lưới', () {
-      expect(isAlbumImage(image()), isTrue);
+  group('canStartAlbum — ảnh nào mở đầu được một cụm', () {
+    test('Ảnh thuần, đã gửi xong → mở được cụm', () {
+      expect(canStartAlbum(image()), isTrue);
     });
 
-    test('Tin không phải ảnh → không vào lưới', () {
+    test('Tin không phải ảnh → không mở được cụm', () {
       final text = ChatMessage(
         id: 'm2',
         from: 'alice',
@@ -53,33 +53,51 @@ void main() {
         ts: DateTime(2026, 8, 5, 10).millisecondsSinceEpoch,
       );
 
-      expect(isAlbumImage(text), isFalse);
+      expect(canStartAlbum(text), isFalse);
     });
 
-    test(
-      'Ảnh có lời nhắn kèm → giữ bong bóng riêng để còn chỗ hiện caption',
-      () {
-        expect(isAlbumImage(image(text: 'ảnh đẹp quá')), isFalse);
-      },
-    );
+    test('Ảnh có lời nhắn kèm → vẫn mở được cụm, lời nhắn nằm trên lưới', () {
+      expect(canStartAlbum(image(text: 'ảnh đẹp quá')), isTrue);
+    });
 
     test('Ảnh đã thu hồi → giữ bong bóng riêng cho placeholder', () {
-      expect(isAlbumImage(image(isRecalled: true)), isFalse);
+      expect(canStartAlbum(image(isRecalled: true)), isFalse);
     });
 
     test('Ảnh chuyển tiếp → giữ bong bóng riêng cho nhãn "Đã chuyển tiếp"', () {
-      expect(isAlbumImage(image(isForwarded: true)), isFalse);
+      expect(canStartAlbum(image(isForwarded: true)), isFalse);
     });
 
-    test('Ảnh trả lời một tin → giữ bong bóng riêng cho khối trích dẫn', () {
+    test('Ảnh trả lời một tin → vẫn mở được cụm, trích dẫn nằm trên lưới', () {
       expect(
-        isAlbumImage(image(replyTo: const ReplyToRef(messageId: 'm0'))),
-        isFalse,
+        canStartAlbum(image(replyTo: const ReplyToRef(messageId: 'm0'))),
+        isTrue,
       );
     });
 
+    test('Ảnh đang gửi → vào lưới luôn, khỏi đợi gửi xong mới gom', () {
+      expect(canStartAlbum(image(status: MessageStatus.sending)), isTrue);
+    });
+
     test('Ảnh gửi lỗi → giữ bong bóng riêng cho nút thử lại', () {
-      expect(isAlbumImage(image(status: MessageStatus.failed)), isFalse);
+      expect(canStartAlbum(image(status: MessageStatus.failed)), isFalse);
+    });
+  });
+
+  group('albumNeedsHeader — khi nào có bong bóng chữ trên lưới', () {
+    test('Ảnh thuần → không cần', () {
+      expect(albumNeedsHeader(image()), isFalse);
+    });
+
+    test('Có lời nhắn → cần', () {
+      expect(albumNeedsHeader(image(text: 'xem nè')), isTrue);
+    });
+
+    test('Trả lời một tin mà không gõ chữ → vẫn cần để hiện trích dẫn', () {
+      expect(
+        albumNeedsHeader(image(replyTo: const ReplyToRef(messageId: 'm0'))),
+        isTrue,
+      );
     });
   });
 
@@ -117,7 +135,28 @@ void main() {
       expect(canJoinAlbum(lateNight, afterMidnight), isFalse);
     });
 
-    test('Ảnh kèm lời nhắn xen giữa → không gộp', () {
+    test('Ảnh đầu kèm lời nhắn, ảnh sau là ảnh thuần → gộp', () {
+      final captioned = image(
+        id: 'm1',
+        at: DateTime(2026, 8, 5, 10, 0),
+        text: 'xem nè',
+      );
+      final next = image(id: 'm2', at: DateTime(2026, 8, 5, 10, 0, 5));
+
+      expect(canJoinAlbum(captioned, next), isTrue);
+    });
+
+    test('Ảnh sau trả lời một tin khác → không gộp, để nó mở cụm mới', () {
+      final reply = image(
+        id: 'm2',
+        at: DateTime(2026, 8, 5, 10, 0, 5),
+        replyTo: const ReplyToRef(messageId: 'm0'),
+      );
+
+      expect(canJoinAlbum(first, reply), isFalse);
+    });
+
+    test('Ảnh sau có lời nhắn riêng → không gộp, để nó mở cụm mới', () {
       final captioned = image(
         id: 'm2',
         at: DateTime(2026, 8, 5, 10, 0, 5),
