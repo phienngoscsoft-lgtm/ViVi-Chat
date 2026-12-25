@@ -926,11 +926,14 @@ Chuyển tiếp N tin tới M người nhận trong 1 batch atomic, idempotent t
   "messageIds": ["m_42", "m_43"],
   "recipientUserIds": ["u_carol", "u_dave"],
   "recipientRoomIds": ["c_room_1"],
-  "clientBatchId": "fwd-2026-05-17-001"
+  "clientBatchId": "fwd-2026-05-17-001",
+  "includeCaption": true
 }
 ```
 
 Người nhận là DM (`recipientUserIds`) và/hoặc nhóm (`recipientRoomIds`) — cần ít nhất một, caller phải là thành viên của mọi nhóm đích. Limit: `messageIds` ≤ 20, tổng người nhận ≤ 10. Tin mới có flag `isForwarded=true` → UI render nhãn "Đã chuyển tiếp".
+
+`includeCaption` (tuỳ chọn, mặc định `true`) — công tắc "Đính kèm mô tả": `false` thì tin có tệp đính kèm (ảnh/video/tệp) chỉ gửi tệp, bỏ chữ đi kèm cùng định dạng và thẻ link của chữ đó. Tin chỉ có chữ không bị ảnh hưởng. App bản cũ không gửi field này nên vẫn chuyển tiếp kèm chữ như trước.
 
 **Theo loại nội dung**:
 - **Nhắc hẹn (`appointment`) không chuyển tiếp được** → `400 FORWARD_NOT_SUPPORTED`; nhắc hẹn gắn với hội thoại tạo ra nó (người được giao, lịch nhắc, quyền sửa/huỷ).

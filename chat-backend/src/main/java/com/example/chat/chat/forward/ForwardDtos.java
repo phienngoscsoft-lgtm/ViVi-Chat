@@ -17,13 +17,17 @@ public final class ForwardDtos {
      * NO_RECIPIENTS nếu cả hai rỗng. Giới hạn số lượng do service tự throw
      * BATCH_TOO_LARGE (không dùng @Size cứng để giữ error code thống nhất + cho
      * phép đổi qua config).
+     *
+     * `includeCaption` chỉ tác động lên lời nhắn đi kèm tệp đính kèm; tin chỉ có
+     * chữ luôn được gửi nguyên văn.
      */
     public record ForwardRequest(
             @NotEmpty
             List<@Size(max = 40) String> messageIds,
             List<@Size(max = 40) String> recipientUserIds,
             List<@Size(max = 40) String> recipientRoomIds,
-            @NotBlank @Size(max = 64) String clientBatchId
+            @NotBlank @Size(max = 64) String clientBatchId,
+            Boolean includeCaption
     ) {
         /** Non-null accessor: JSON thiếu field → list rỗng, service xử lý thống nhất. */
         public List<String> recipientUserIds() {
@@ -33,6 +37,11 @@ public final class ForwardDtos {
         /** Non-null accessor cho danh sách nhóm nhận. */
         public List<String> recipientRoomIds() {
             return recipientRoomIds == null ? List.of() : recipientRoomIds;
+        }
+
+        /** App cũ không gửi field này → giữ hành vi cũ là chuyển tiếp kèm lời nhắn. */
+        public Boolean includeCaption() {
+            return includeCaption == null || includeCaption;
         }
     }
 

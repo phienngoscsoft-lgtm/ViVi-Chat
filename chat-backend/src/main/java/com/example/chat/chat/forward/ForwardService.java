@@ -146,6 +146,7 @@ public class ForwardService {
         // 4. Load messages, validate thuộc DM của caller + chưa recall.
         var distinctMessageIds = new java.util.LinkedHashSet<>(req.messageIds());
         var orderedMessages = loadCopyableMessages(callerId, distinctMessageIds);
+        boolean includeCaption = req.includeCaption();
 
         // 5. Sinh batchId server-side. Tạo (find-or-create) DM với mỗi recipient.
         String batchId = "fb_" + UlidCreator.nextUlid();
@@ -160,7 +161,7 @@ public class ForwardService {
             for (var src : orderedMessages) {
                 entries.add(forwardMessageTo(
                         callerId, conv.getId(), channel, recipientId,
-                        null, src, batchId, recipientId));
+                        null, src, batchId, recipientId, includeCaption));
             }
         }
 
@@ -174,7 +175,7 @@ public class ForwardService {
             for (var src : orderedMessages) {
                 entries.add(forwardMessageTo(
                         callerId, roomId, channel, roomId,
-                        senderName, src, batchId, null));
+                        senderName, src, batchId, null, includeCaption));
             }
         }
 
@@ -224,7 +225,7 @@ public class ForwardService {
         for (var src : orderedMessages) {
             entries.add(forwardMessageTo(
                     callerId, targetConversationId, channel, targetConversationId,
-                    null, src, batchId, null));
+                    null, src, batchId, null, true));
         }
 
         var response = new ForwardDtos.ForwardResponse(batchId, entries);
@@ -328,11 +329,13 @@ public class ForwardService {
      *                    preview "&lt;sender&gt;: &lt;text&gt;"), null với DM.
      * @param recipientUserIdForEntry recipientUserId ghi vào response entry — null
      *                    với room (không có single recipient).
+     * @param includeCaption {@code false} → tin có tệp đính kèm chỉ gửi tệp, bỏ
+     *                    lời nhắn đi kèm; tin không có tệp không bị ảnh hưởng.
      */
     private ForwardDtos.ForwardedMessageEntry forwardMessageTo(
             String callerId, String targetConversationId, String channel,
             String to, String senderName, MessageEntity src, String batchId,
-            String recipientUserIdForEntry) {
+            String recipientUserIdForEntry, boolean includeCaption) {
         String newId = "m_" + UlidCreator.nextUlid();
         // BE-04 — Forward lưu tin mới với ĐẦY ĐỦ content_type + field tham chiếu
         // của tin gốc (attachment/sticker/contact/link), thay vì hạ mọi loại
@@ -341,12 +344,14 @@ public class ForwardService {
         // forward ảnh/file bị lưu "text" rỗng → reload mất nội dung).
         var newMsg = new MessageEntity(
                 newId, targetConversationId, callerId, null,
-                src.getContentType(), src.getText(), Instant.now());
+                src.getContentType(), null, Instant.now());
         newMsg.setForwardedFromMessageId(src.getId());
         newMsg.setForwardBatchId(batchId);
         // Feature 008/009 — attachment (ảnh/video/audio/file): copy đủ field để
         // render + xuất hiện trong mục Media/Files khi reload.
-        if (src.getAttachmentObjectKey() != null || src.getAttachmentUrl() != null) {
+        boolean hasAttachment =
+                src.getAttachmentObjectKey() != null || src.getAttachmentUrl() != null;
+        if (hasAttachment) {
             // Feature 016 — forward dùng CHUNG attachment row/object với tin gốc
             // (không copy file); GC chỉ xoá object khi tin sống cuối cùng bị purge.
             newMsg.setAttachmentId(src.getAttachmentId());
@@ -375,16 +380,9 @@ public class ForwardService {
         if (MessageContentType.POLL.equals(src.getContentType())) {
             newMsg.setPollId(src.getPollId());
         }
-        // Feature 013 + 017 — copy link metadata để tin forward cũng
-        // hiển thị trong Link section + rich card; không tự fetch lại.
-        newMsg.setHasUrl(src.isHasUrl());
-        newMsg.setFirstUrl(src.getFirstUrl());
-        newMsg.setLinkTitle(src.getLinkTitle());
-        newMsg.setLinkDescription(src.getLinkDescription());
-        newMsg.setLinkImageUrl(src.getLinkImageUrl());
-        newMsg.setLinkSiteName(src.getLinkSiteName());
-        // Feature 040 — chuyển tiếp giữ nguyên định dạng chữ (FR-030).
-        newMsg.setTextFormat(src.getTextFormat());
+        if (includeCaption || !hasAttachment) {
+            copyTextContent(src, newMsg);
+        }
         messageRepo.jdbcSave(newMsg);
 
         // BE-04 — Payload realtime build từ chính entity vừa lưu qua
@@ -403,5 +401,23 @@ public class ForwardService {
 
         return new ForwardDtos.ForwardedMessageEntry(
                 newId, recipientUserIdForEntry, targetConversationId, src.getId());
+    }
+
+    /**
+     * Chép chữ của tin gốc cùng mọi thứ suy ra từ chữ đó. Đi chung một chỗ để khi
+     * bỏ lời nhắn thì không sót lại định dạng hay thẻ link của phần chữ đã bỏ.
+     */
+    private static void copyTextContent(MessageEntity src, MessageEntity target) {
+        target.setText(src.getText());
+        // Feature 040 — chuyển tiếp giữ nguyên định dạng chữ (FR-030).
+        target.setTextFormat(src.getTextFormat());
+        // Feature 013 + 017 — copy link metadata để tin forward cũng
+        // hiển thị trong Link section + rich card; không tự fetch lại.
+        target.setHasUrl(src.isHasUrl());
+        target.setFirstUrl(src.getFirstUrl());
+        target.setLinkTitle(src.getLinkTitle());
+        target.setLinkDescription(src.getLinkDescription());
+        target.setLinkImageUrl(src.getLinkImageUrl());
+        target.setLinkSiteName(src.getLinkSiteName());
     }
 }

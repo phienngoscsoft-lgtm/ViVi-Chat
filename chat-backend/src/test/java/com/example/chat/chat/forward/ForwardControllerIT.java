@@ -9,6 +9,7 @@ import com.example.chat.chat.conversation.ConversationRepository;
 import com.example.chat.chat.dm.ChannelNames;
 import com.example.chat.chat.message.MessageEntity;
 import com.example.chat.chat.message.MessageRepository;
+import com.example.chat.chat.message.format.MessageTextFormat;
 import com.example.chat.user.UserEntity;
 import com.example.chat.user.UserJpaRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,6 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -577,6 +579,102 @@ class ForwardControllerIT {
             // realtime vẫn publish trên channel DM đích (payload build từ entity đã lưu).
             verify(centrifugoClient, timeout(2000)).publish(
                     eq(ChannelNames.dm(aliceId, carolId)), any());
+        }
+    }
+
+    @Nested
+    @DisplayName("Chọn có đính kèm mô tả của ảnh hay không")
+    class IncludeCaption {
+
+        private static final String CAPTION = "Bảng giá mới https://example.com/gia";
+        private static final MessageTextFormat BOLD_FIRST_WORDS = new MessageTextFormat(
+                MessageTextFormat.CURRENT_VERSION,
+                List.of(new MessageTextFormat.Span(
+                        0, 8, true, null, null, null, null, null, null)),
+                List.of());
+
+        @Test
+        @DisplayName("includeCaption=false với ảnh kèm chữ → tin mới giữ ảnh, không còn chữ, định dạng lẫn thẻ link")
+        void forwardImage_captionExcluded_keepsOnlyAttachment() throws Exception {
+            var captionedImage = seedCaptionedImage();
+
+            var forwarded = forwardToCarol(captionedImage, false);
+
+            assertThat(forwarded.getContentType()).isEqualTo("image");
+            assertThat(forwarded.getAttachmentUrl()).isEqualTo(captionedImage.getAttachmentUrl());
+            assertThat(forwarded.getText()).as("chữ của ảnh gốc không được gửi đi").isNull();
+            assertThat(forwarded.getTextFormat()).as("định dạng thuộc về phần chữ đã bỏ").isNull();
+            assertThat(forwarded.isHasUrl()).as("link nằm trong phần chữ đã bỏ").isFalse();
+            assertThat(forwarded.getFirstUrl()).isNull();
+            assertThat(forwarded.getLinkTitle()).isNull();
+        }
+
+        @Test
+        @DisplayName("includeCaption=true với ảnh kèm chữ → tin mới giữ cả ảnh, chữ, định dạng và thẻ link")
+        void forwardImage_captionIncluded_keepsCaption() throws Exception {
+            var captionedImage = seedCaptionedImage();
+
+            var forwarded = forwardToCarol(captionedImage, true);
+
+            assertThat(forwarded.getAttachmentUrl()).isEqualTo(captionedImage.getAttachmentUrl());
+            assertThat(forwarded.getText()).isEqualTo(CAPTION);
+            assertThat(forwarded.getTextFormat()).isEqualTo(captionedImage.getTextFormat());
+            assertThat(forwarded.getFirstUrl()).isEqualTo("https://example.com/gia");
+            assertThat(forwarded.getLinkTitle()).isEqualTo("Bảng giá");
+        }
+
+        @Test
+        @DisplayName("App cũ không gửi includeCaption → vẫn chuyển tiếp kèm chữ như trước")
+        void forwardImage_fieldMissing_keepsCaption() throws Exception {
+            var forwarded = forwardToCarol(seedCaptionedImage(), null);
+
+            assertThat(forwarded.getText()).isEqualTo(CAPTION);
+        }
+
+        @Test
+        @DisplayName("includeCaption=false với tin chỉ có chữ → vẫn gửi nguyên văn, không tạo tin rỗng")
+        void forwardTextMessage_captionExcluded_keepsText() throws Exception {
+            var textMessage = seedMessage(dmAliceBob, bobId, "hẹn 9h sáng mai");
+
+            var forwarded = forwardToCarol(textMessage, false);
+
+            assertThat(forwarded.getText()).isEqualTo("hẹn 9h sáng mai");
+        }
+
+        private MessageEntity seedCaptionedImage() {
+            var image = new MessageEntity(
+                    "m_" + UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                    dmAliceBob.getId(), bobId, null, "image", CAPTION, Instant.now());
+            image.setAttachmentUrl("https://cdn.example.com/bang-gia.jpg");
+            image.setAttachmentMime("image/jpeg");
+            image.setAttachmentSize(2048L);
+            image.setAttachmentName("bang-gia.jpg");
+            image.setTextFormat(BOLD_FIRST_WORDS);
+            image.setHasUrl(true);
+            image.setFirstUrl("https://example.com/gia");
+            image.setLinkTitle("Bảng giá");
+            return messageRepo.save(image);
+        }
+
+        /** @param includeCaption null → không gửi field, giống app bản cũ. */
+        private MessageEntity forwardToCarol(MessageEntity source, Boolean includeCaption)
+                throws Exception {
+            var body = new HashMap<String, Object>(Map.of(
+                    "messageIds", List.of(source.getId()),
+                    "recipientUserIds", List.of(carolId),
+                    "clientBatchId", "fwd-caption-001"));
+            if (includeCaption != null) {
+                body.put("includeCaption", includeCaption);
+            }
+            var result = mvc.perform(post("/api/chat/messages/forward")
+                            .header("Authorization", "Bearer " + aliceToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(json.writeValueAsString(body)))
+                    .andExpect(status().isOk())
+                    .andReturn();
+            String forwardedId = json.readTree(result.getResponse().getContentAsString())
+                    .get("created").get(0).get("messageId").asText();
+            return messageRepo.jdbcFindById(forwardedId).orElseThrow();
         }
     }
 

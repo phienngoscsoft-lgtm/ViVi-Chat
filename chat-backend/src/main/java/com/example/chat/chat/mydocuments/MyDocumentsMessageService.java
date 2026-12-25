@@ -1,8 +1,10 @@
 package com.example.chat.chat.mydocuments;
 
+import com.example.chat.chat.bookmark.MessageBookmarkRepository;
 import com.example.chat.chat.dm.ChannelNames;
 import com.example.chat.chat.dm.DmDtos;
 import com.example.chat.chat.linkpreview.LinkPreviewTaskPayload;
+import com.example.chat.chat.message.MessageEntity;
 import com.example.chat.chat.message.MessageHistoryWindow;
 import com.example.chat.chat.message.MessageRepository;
 import com.example.chat.chat.message.MessageService;
@@ -12,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Feature 030 — Gửi và đọc nội dung trong kho cá nhân.
@@ -36,6 +40,7 @@ public class MyDocumentsMessageService {
     private final BackgroundTaskService backgroundTaskService;
     private final MyDocumentsItemWriter itemWriter;
     private final MyDocumentsItemRepository itemRepo;
+    private final MessageBookmarkRepository bookmarkRepo;
 
     public MyDocumentsMessageService(MyDocumentsProvisioningService provisioningService,
                                      MessageService messageService,
@@ -43,7 +48,8 @@ public class MyDocumentsMessageService {
                                      OutboxService outboxService,
                                      BackgroundTaskService backgroundTaskService,
                                      MyDocumentsItemWriter itemWriter,
-                                     MyDocumentsItemRepository itemRepo) {
+                                     MyDocumentsItemRepository itemRepo,
+                                     MessageBookmarkRepository bookmarkRepo) {
         this.provisioningService = provisioningService;
         this.messageService = messageService;
         this.messageRepo = messageRepo;
@@ -51,6 +57,7 @@ public class MyDocumentsMessageService {
         this.backgroundTaskService = backgroundTaskService;
         this.itemWriter = itemWriter;
         this.itemRepo = itemRepo;
+        this.bookmarkRepo = bookmarkRepo;
     }
 
     /**
@@ -108,10 +115,21 @@ public class MyDocumentsMessageService {
                 messageRepo, store.getId(), callerId, before, until,
                 null /* kho cá nhân chỉ có một thành viên */, pageSize).rows();
 
+        var bookmarkedIds = bookmarkedIdsOf(rows, callerId);
         return rows.stream()
                 .map(message -> withStorageClass(messageService.buildPayload(
-                        message, callerId, store.getId(), List.of(), null, false)))
+                        message, callerId, store.getId(), List.of(), null,
+                        bookmarkedIds.contains(message.getId()))))
                 .toList();
+    }
+
+    /** Tra một lần cho cả trang — hỏi từng tin là N+1 truy vấn. */
+    private Set<String> bookmarkedIdsOf(List<MessageEntity> rows, String callerId) {
+        if (rows.isEmpty()) {
+            return Set.of();
+        }
+        var messageIds = rows.stream().map(MessageEntity::getId).toList();
+        return new HashSet<>(bookmarkRepo.findBookmarkedMessageIds(callerId, messageIds));
     }
 
     /**

@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
@@ -37,6 +38,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -317,6 +319,54 @@ class MyDocumentsControllerIT {
                             .header("Authorization", "Bearer " + bobToken))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        @DisplayName("Đánh dấu một tin trong kho → đọc lại lịch sử thấy đúng tin đó được đánh dấu")
+        void read_bookmarkedMessage_returnsBookmarkFlag() throws Exception {
+            // given
+            String bookmarkedId = sendAndGetId("cần nhớ");
+            String plainId = sendAndGetId("không đánh dấu");
+            setBookmark(bookmarkedId, true);
+
+            // when / then
+            readStore()
+                    .andExpect(jsonPath("$[?(@.id == '%s')].isBookmarked".formatted(bookmarkedId))
+                            .value(true))
+                    .andExpect(jsonPath("$[?(@.id == '%s')].isBookmarked".formatted(plainId))
+                            .value(false));
+        }
+
+        @Test
+        @DisplayName("Bỏ đánh dấu tin trong kho → đọc lại lịch sử không còn dấu")
+        void read_unbookmarkedMessage_returnsNoBookmarkFlag() throws Exception {
+            // given
+            String messageId = sendAndGetId("đánh dấu rồi bỏ");
+            setBookmark(messageId, true);
+            setBookmark(messageId, false);
+
+            // when / then
+            readStore().andExpect(jsonPath("$[0].isBookmarked").value(false));
+        }
+
+        private String sendAndGetId(String text) throws Exception {
+            var response = mvc.perform(asyncDispatch(sendToStore(aliceToken, text)))
+                    .andExpect(status().isOk()).andReturn().getResponse();
+            return json.readTree(response.getContentAsString()).get("id").asText();
+        }
+
+        private void setBookmark(String messageId, boolean bookmarked) throws Exception {
+            mvc.perform(put("/api/chat/messages/{messageId}/bookmark", messageId)
+                            .header("Authorization", "Bearer " + aliceToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{ \"bookmarked\": %s }".formatted(bookmarked)))
+                    .andExpect(status().isOk());
+        }
+
+        private ResultActions readStore() throws Exception {
+            return mvc.perform(get("/api/me/documents/messages")
+                            .header("Authorization", "Bearer " + aliceToken))
+                    .andExpect(status().isOk());
         }
 
         @Test
